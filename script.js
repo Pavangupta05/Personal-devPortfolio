@@ -1468,12 +1468,7 @@ document.querySelectorAll('.nav-links a, #terminalNavBtn').forEach(el => {
   });
 });
 
-const bootScreen = document.getElementById('boot-screen');
-const bootProgress = document.querySelector('.boot-progress');
-if (bootScreen && bootProgress) {
-  setTimeout(() => { bootProgress.style.width = '100%'; }, 600);
-  setTimeout(() => { bootScreen.classList.add('hidden'); }, 1800);
-}
+// Instant load: legacy boot screen disabled for immediate hero visibility.
 
 
 // ── ASTEROIDS MINI-GAME ───────────────────────────────────────────────────
@@ -1775,23 +1770,36 @@ document.addEventListener("DOMContentLoaded", () => {
 // FEATURE: AI VOICE ASSISTANT & CHATBOT
 // ========================================================
 (function initAIAssistantModule() {
-  // AI Brain / NLP Responses
+  // AI Brain / NLP Responses (Siri · Pavan AI)
   const responses = {
-    greetings: ["Hello!", "Hi there! I'm Pavan's AI Assistant.", "Hey! How can I help you explore Pavan's portfolio?"],
-    skills: ["Pavan is highly skilled in React.js, Node.js, Express, MongoDB, Python, and C++. Shall I scroll down to the skills section?"],
-    projects: ["Pavan has built incredible platforms like StarNote AI, TalkNow Chat, Civic Eye, ArtSpace Drawing App, Weather App, and Pomodoro Timer. Want me to take you there?"],
-    contact: ["You can reach Pavan at vinodguptamertiya05@gmail.com, or check his LinkedIn/GitHub in the contact section!"],
-    experience: ["Pavan has worked as a Web Developer Intern at Internshala, building modern UIs and optimizing backend services."],
-    default: ["I'm a simple AI! You can ask me about Pavan's skills, projects, contact info, or experience."]
+    greetings: [
+      "Hi! I'm Siri for Pavan's portfolio. Ask me about his projects, tech stack, experience, or how to contact him.",
+      "Hey there! Ready to help — want to see Pavan's featured projects, skills, or work experience?"
+    ],
+    skills: [
+      "Pavan builds with React.js, Next.js, Node.js, Express, MongoDB, Tailwind CSS, Python, and C++. Jumping to Skills for you!"
+    ],
+    projects: [
+      "Pavan engineered StarNote AI (MERN + Gemini), TalkNow Chat (Socket.io real-time messaging), Smart Civic Eye (AI issue routing), ArtSpace, and Weather App!"
+    ],
+    contact: [
+      "You can reach Pavan at pavangupta150605@gmail.com, use the interactive New Message composer in Contact, or call +91 93722 72998."
+    ],
+    experience: [
+      "Pavan is a Web Developer Intern at TechSaksham (Edunet Foundation × Microsoft & SAP) and has freelance UI engineering experience in React and Node.js."
+    ],
+    default: [
+      "Try asking me about Pavan's featured projects, tech stack, internship experience, or contact details!"
+    ]
   };
 
   function matchIntent(text) {
     const lower = text.toLowerCase();
     if (lower.includes('skill') || lower.includes('stack') || lower.includes('tech')) return 'skills';
-    if (lower.includes('project') || lower.includes('work') || lower.includes('portfolio')) return 'projects';
-    if (lower.includes('contact') || lower.includes('email') || lower.includes('reach')) return 'contact';
-    if (lower.includes('experience') || lower.includes('intern') || lower.includes('work')) return 'experience';
-    if (lower.includes('hi') || lower.includes('hello') || lower.includes('hey')) return 'greetings';
+    if (lower.includes('project') || lower.includes('work') || lower.includes('portfolio') || lower.includes('starnote') || lower.includes('talknow')) return 'projects';
+    if (lower.includes('contact') || lower.includes('email') || lower.includes('reach') || lower.includes('hire')) return 'contact';
+    if (lower.includes('experience') || lower.includes('intern') || lower.includes('edunet') || lower.includes('education')) return 'experience';
+    if (lower.includes('hi') || lower.includes('hello') || lower.includes('hey') || lower.includes('siri')) return 'greetings';
     return 'default';
   }
 
@@ -1800,12 +1808,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!msgContainer) return;
     const msgDiv = document.createElement('div');
     msgDiv.className = `ai-message ${isUser ? 'user' : 'bot'}`;
-    
+
     if (isUser) {
       msgDiv.innerHTML = `<div class="msg-bubble">${text}</div>`;
     } else {
       msgDiv.innerHTML = `
-        <div class="msg-avatar"><i class="fa-solid fa-robot"></i></div>
+        <div class="msg-avatar">
+          <span class="siri-orb siri-orb-xs" aria-hidden="true">
+            <span class="siri-orb-layer siri-l1"></span>
+            <span class="siri-orb-layer siri-l2"></span>
+            <span class="siri-orb-core"></span>
+          </span>
+        </div>
         <div class="msg-bubble">${text}</div>
       `;
     }
@@ -1817,10 +1831,17 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!text.trim()) return;
     appendMessage(text, true);
     const inputEl = document.getElementById('ai-chat-input');
+    const chatWin = document.getElementById('ai-chat-window');
+    const statusText = document.getElementById('siriStatusText');
     if (inputEl) inputEl.value = '';
+    if (chatWin) chatWin.classList.add('siri-thinking');
+    if (statusText) statusText.textContent = 'Thinking…';
 
-    // Show typing effect
+    // Show Siri thinking wave
     setTimeout(() => {
+      if (chatWin) chatWin.classList.remove('siri-thinking');
+      if (statusText) statusText.textContent = 'How can I help?';
+
       const intent = matchIntent(text);
       const possibleReplies = responses[intent];
       const reply = possibleReplies[Math.floor(Math.random() * possibleReplies.length)];
@@ -1829,8 +1850,9 @@ document.addEventListener("DOMContentLoaded", () => {
       // Scroll logic
       if (intent === 'skills') document.getElementById('skills')?.scrollIntoView({ behavior: 'smooth' });
       if (intent === 'projects') document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
+      if (intent === 'experience') document.getElementById('experience')?.scrollIntoView({ behavior: 'smooth' });
       if (intent === 'contact') document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-    }, 600);
+    }, 520);
   }
 
   // Global Function for Direct Inline onclick="toggleAIChatWindow(event)"
@@ -1844,24 +1866,27 @@ document.addEventListener("DOMContentLoaded", () => {
     const isHidden = chatWin.classList.contains('hidden');
     if (isHidden) {
       chatWin.classList.remove('hidden');
-      chatWin.style.setProperty('display', 'flex', 'important');
-      chatWin.style.setProperty('opacity', '1', 'important');
-      chatWin.style.setProperty('pointer-events', 'all', 'important');
-      chatWin.style.setProperty('transform', 'translateY(0) scale(1)', 'important');
-      chatWin.style.setProperty('visibility', 'visible', 'important');
+      chatWin.setAttribute('aria-hidden', 'false');
+      // Clear legacy inline overrides so Siri CSS spring-blur transition runs cleanly
+      chatWin.style.removeProperty('display');
+      chatWin.style.removeProperty('opacity');
+      chatWin.style.removeProperty('pointer-events');
+      chatWin.style.removeProperty('transform');
+      chatWin.style.removeProperty('visibility');
       const input = document.getElementById('ai-chat-input');
-      if (input) setTimeout(() => input.focus(), 100);
+      if (input) setTimeout(() => input.focus(), 140);
     } else {
       chatWin.classList.add('hidden');
-      chatWin.style.setProperty('opacity', '0', 'important');
-      chatWin.style.setProperty('pointer-events', 'none', 'important');
-      chatWin.style.setProperty('transform', 'translateY(20px) scale(0.92)', 'important');
+      chatWin.setAttribute('aria-hidden', 'true');
+      chatWin.style.removeProperty('opacity');
+      chatWin.style.removeProperty('pointer-events');
+      chatWin.style.removeProperty('transform');
     }
   };
 
   // Global AI Chat Assistant Toggle Delegation
   document.addEventListener('click', (e) => {
-    const toggle = e.target.closest('#ai-chat-toggle, .ai-floating-btn');
+    const toggle = e.target.closest('#siriDockBtn, #ai-chat-toggle, .ai-floating-btn');
     const close = e.target.closest('#ai-chat-close, .ai-close-btn');
     const sendBtn = e.target.closest('#ai-send-btn, .ai-send-btn');
     const chipBtn = e.target.closest('.ai-chip-btn');
@@ -1876,9 +1901,10 @@ document.addEventListener("DOMContentLoaded", () => {
       e.preventDefault();
       e.stopPropagation();
       chatWin.classList.add('hidden');
-      chatWin.style.setProperty('opacity', '0', 'important');
-      chatWin.style.setProperty('pointer-events', 'none', 'important');
-      chatWin.style.setProperty('transform', 'translateY(20px) scale(0.92)', 'important');
+      chatWin.setAttribute('aria-hidden', 'true');
+      chatWin.style.removeProperty('opacity');
+      chatWin.style.removeProperty('pointer-events');
+      chatWin.style.removeProperty('transform');
     }
 
     if (sendBtn && input) {
@@ -1901,32 +1927,33 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Web Speech API for Voice Input
+  const micBtn = document.getElementById('ai-mic-btn');
+  const voiceInputEl = document.getElementById('ai-chat-input');
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (SpeechRecognition) {
+  if (SpeechRecognition && micBtn) {
     const recognition = new SpeechRecognition();
     recognition.continuous = false;
     recognition.interimResults = false;
-    
+
     recognition.onstart = function() {
       micBtn.classList.add('recording');
-      inputEl.placeholder = "Listening...";
+      if (voiceInputEl) voiceInputEl.placeholder = "Listening…";
     };
 
     recognition.onresult = function(event) {
       const transcript = event.results[0][0].transcript;
-      inputEl.value = transcript;
+      if (voiceInputEl) voiceInputEl.value = transcript;
       handleUserMessage(transcript);
     };
 
-    recognition.onerror = function(event) {
-      console.error("Speech recognition error", event.error);
+    recognition.onerror = function() {
       micBtn.classList.remove('recording');
-      inputEl.placeholder = "Ask anything...";
+      if (voiceInputEl) voiceInputEl.placeholder = "Ask Siri anything…";
     };
 
     recognition.onend = function() {
       micBtn.classList.remove('recording');
-      inputEl.placeholder = "Ask anything...";
+      if (voiceInputEl) voiceInputEl.placeholder = "Ask Siri anything…";
     };
 
     micBtn.addEventListener('click', () => {
@@ -1937,7 +1964,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   } else {
-    // Hide mic button if not supported
     if (micBtn) micBtn.style.display = 'none';
   }
 
@@ -2219,7 +2245,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
           if (overlay && nextCard) {
             gsap.to(overlay, {
-              opacity: 0.7,
+              opacity: 0.14,
               scrollTrigger: {
                 trigger: nextCard,
                 start: "top 85%",
@@ -2587,53 +2613,65 @@ document.addEventListener('mousemove', (e) => {
     });
   }
 
-  // 5. AI Assistant Quick Action Chips
-  const aiChips = document.querySelectorAll('.ai-chip-btn');
-  const aiInput = document.getElementById('ai-chat-input');
-  const aiSendBtn = document.getElementById('ai-send-btn');
+  // (AI quick action chips are handled cleanly via global delegation above)
 
-  if (aiChips.length && aiInput && aiSendBtn) {
-    aiChips.forEach(chip => {
-      chip.addEventListener('click', () => {
-        const prompt = chip.getAttribute('data-prompt');
-        if (prompt) {
-          aiInput.value = prompt;
-          aiSendBtn.click();
-        }
-      });
-    });
-  }
-
-  // 6. Fullscreen Image Lightbox Handler (Global Event Delegation)
-  window.openPortfolioLightbox = function(imageSrc, imageAlt) {
+  // 6. Fullscreen macOS Quick Look Preview Handler (Global Event Delegation)
+  window.openPortfolioLightbox = function(imageSrc, imageAlt, sourceEl) {
     let lightboxOverlay = document.getElementById('portfolio-lightbox');
     if (!lightboxOverlay) {
       lightboxOverlay = document.createElement('div');
-      lightboxOverlay.className = 'image-lightbox-overlay';
+      lightboxOverlay.className = 'image-lightbox-overlay mac-quicklook-overlay';
       lightboxOverlay.id = 'portfolio-lightbox';
       lightboxOverlay.innerHTML = `
-        <div class="lightbox-content-wrap">
-          <button class="lightbox-close-btn" aria-label="Close Lightbox"><i class="fa-solid fa-xmark"></i></button>
+        <div class="lightbox-content-wrap mac-quicklook-window">
+          <div class="mac-quicklook-bar">
+            <div class="mac-window-dots">
+              <button type="button" class="mac-dot dot-close lightbox-close-btn" aria-label="Close Quick Look"></button>
+              <span class="mac-dot dot-min"></span>
+              <span class="mac-dot dot-max"></span>
+            </div>
+            <span class="mac-quicklook-title">Quick Look · Preview</span>
+            <button type="button" class="lightbox-close-btn mac-quicklook-done" aria-label="Close Preview">Done</button>
+          </div>
           <img src="" alt="Fullscreen Preview" class="lightbox-image" />
         </div>
       `;
       document.body.appendChild(lightboxOverlay);
 
-      const closeBtn = lightboxOverlay.querySelector('.lightbox-close-btn');
       const closeLb = () => lightboxOverlay.classList.remove('active');
-      if (closeBtn) closeBtn.addEventListener('click', closeLb);
+      lightboxOverlay.querySelectorAll('.lightbox-close-btn').forEach((btn) => {
+        btn.addEventListener('click', closeLb);
+      });
       lightboxOverlay.addEventListener('click', (e) => {
-        if (e.target === lightboxOverlay || e.target.classList.contains('lightbox-close-btn') || e.target.closest('.lightbox-close-btn')) {
-          closeLb();
-        }
+        if (e.target === lightboxOverlay) closeLb();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && lightboxOverlay.classList.contains('active')) closeLb();
       });
     }
 
+    const qlWindow = lightboxOverlay.querySelector('.mac-quicklook-window');
+    if (qlWindow) {
+      let dx = 0;
+      let dy = 20;
+      if (sourceEl && typeof sourceEl.getBoundingClientRect === 'function') {
+        const r = sourceEl.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          dx = Math.round((r.left + r.width * 0.5) - window.innerWidth * 0.5);
+          dy = Math.round((r.top + r.height * 0.5) - window.innerHeight * 0.5);
+        }
+      }
+      qlWindow.style.setProperty('--ql-dx', `${dx}px`);
+      qlWindow.style.setProperty('--ql-dy', `${dy}px`);
+    }
+
     const lightboxImg = lightboxOverlay.querySelector('.lightbox-image');
+    const titleEl = lightboxOverlay.querySelector('.mac-quicklook-title');
+    if (titleEl) titleEl.textContent = imageAlt ? `Quick Look — ${imageAlt}` : 'Quick Look · Preview';
     if (lightboxImg && imageSrc) {
       lightboxImg.src = imageSrc;
       lightboxImg.alt = imageAlt || 'Project Preview';
-      lightboxOverlay.classList.add('active');
+      requestAnimationFrame(() => lightboxOverlay.classList.add('active'));
     }
   };
 
@@ -2642,7 +2680,7 @@ document.addEventListener('mousemove', (e) => {
     if (mockupTarget && !e.target.closest('.image-lightbox-overlay')) {
       const imgEl = mockupTarget.tagName === 'IMG' ? mockupTarget : mockupTarget.querySelector('img');
       if (imgEl && imgEl.src) {
-        window.openPortfolioLightbox(imgEl.src, imgEl.alt);
+        window.openPortfolioLightbox(imgEl.src, imgEl.alt, mockupTarget);
       }
     }
   });
@@ -2759,7 +2797,6 @@ document.addEventListener('mousemove', (e) => {
       }
     });
   }
-});
 
 /* ==========================================================
    1-PAGE SMOOTH SCROLL NAVIGATION & ACTIVE SECTION OBSERVER
@@ -2857,6 +2894,8 @@ document.addEventListener('mousemove', (e) => {
     }, observerOptions);
 
     sections.forEach(sec => sectionObserver.observe(sec));
+  }
+
   // Interactive Hover & Mouseleave
   const navItems = document.querySelectorAll(
     '.desktop-navbar .nav-links-pill .nav-icon-link, ' +
@@ -2874,38 +2913,7 @@ document.addEventListener('mousemove', (e) => {
     });
   }
 
-  // Click ripple burst
-  navItems.forEach(item => {
-    item.addEventListener('click', () => {
-      const ripple = document.createElement('span');
-      ripple.style.cssText = `
-        position:absolute;
-        left:50%; top:50%;
-        transform:translate(-50%,-50%) scale(0);
-        width:38px; height:38px;
-        border-radius:50%;
-        background:radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 70%);
-        pointer-events:none;
-        animation: lgRipple 0.5s cubic-bezier(0.25,1,0.5,1) forwards;
-        z-index:10;
-      `;
-      item.style.position = 'relative';
-      item.appendChild(ripple);
-      setTimeout(() => ripple.remove(), 550);
-    });
-  });
-
-  // Inject ripple keyframe once
-  if (!document.getElementById('lgRippleStyle')) {
-    const s = document.createElement('style');
-    s.id = 'lgRippleStyle';
-    s.textContent = `
-      @keyframes lgRipple {
-        to { transform: translate(-50%,-50%) scale(2.6); opacity: 0; }
-      }
-    `;
-    document.head.appendChild(s);
-  }
+  // (Dock press & spring bounce handled by spatial-glass.js)
 
   // Initial placement after layout paints
   setTimeout(() => {

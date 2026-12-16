@@ -1,0 +1,1766 @@
+/**
+ * Proper macOS Spatial System (Sonoma / Sequoia / Tahoe Style)
+ * - macOS Top Menu Bar + Control Center (Icon Styles: Normal / Dark / Liquid + 5 Wallpapers)
+ * - macOS Window Chrome traffic-light titlebars for Project & Section windows
+ * - Cmd+K / Ctrl+K Spotlight Command Palette
+ * - Live Jaipur IST status clock & specular sheen tracking
+ */
+(function () {
+  'use strict';
+
+  const WALLPAPER_SWATCHES = [
+    { id: 'sequoia', name: 'Sequoia', preview: 'linear-gradient(135deg, #080c16 0%, #0e3262 50%, #0a7094 100%)' },
+    { id: 'sonoma', name: 'Sonoma', preview: 'linear-gradient(135deg, #0f0814 0%, #581c4f 50%, #9d3c65 100%)' },
+    { id: 'ventura', name: 'Ventura', preview: 'linear-gradient(135deg, #070a18 0%, #163a78 50%, #3a2d88 100%)' },
+    { id: 'monterey', name: 'Monterey', preview: 'linear-gradient(135deg, #061012 0%, #0a4745 50%, #11695e 100%)' },
+    { id: 'obsidian', name: 'Obsidian', preview: 'linear-gradient(135deg, #06070a 0%, #141824 55%, #232a3b 100%)' }
+  ];
+
+  // ── 1. LIVE JAIPUR IST & MACOS MENU BAR CLOCK ───────────────────────────────
+  function updateClocks() {
+    const heroClock = document.getElementById('jaipurLiveTime');
+    const menuClock = document.getElementById('macMenuBarClock');
+    const now = new Date();
+
+    if (heroClock) {
+      try {
+        const timeStr = new Intl.DateTimeFormat('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true
+        }).format(now);
+        heroClock.textContent = `Jaipur, IN · ${timeStr}`;
+      } catch (_) {
+        heroClock.textContent = 'Jaipur, IN';
+      }
+    }
+
+    if (menuClock) {
+      try {
+        const datePart = new Intl.DateTimeFormat('en-US', {
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric'
+        }).format(now).replace(',', '');
+        const timePart = new Intl.DateTimeFormat('en-US', {
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true
+        }).format(now);
+        menuClock.textContent = `${datePart}  ${timePart}`;
+      } catch (_) {
+        menuClock.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+    }
+  }
+  updateClocks();
+  setInterval(updateClocks, 15000);
+
+  // ── 2. MACOS TOP MENU BAR ───────────────────────────────────────────────────
+  function injectMacMenuBar() {
+    if (document.getElementById('macMenuBar')) return;
+    const bar = document.createElement('header');
+    bar.id = 'macMenuBar';
+    bar.className = 'mac-menubar';
+    bar.innerHTML = `
+      <div class="mac-menubar-left">
+        <button type="button" class="mac-menubar-brand" id="macAppleMenuBtn" aria-haspopup="true" aria-expanded="false" title="Apple Menu">
+          <i class="fa-brands fa-apple" aria-hidden="true"></i>
+          <span>Pavan.dev</span>
+        </button>
+        <nav class="mac-menubar-links" aria-label="macOS Menu Bar">
+          <a href="#home" data-mac-jump="#home" data-fallback="index.html">Home</a>
+          <a href="#about" data-mac-jump="#about" data-fallback="about.html">About</a>
+          <a href="#projects" data-mac-jump="#projects" data-fallback="projects.html">Projects</a>
+          <a href="#skills" data-mac-jump="#skills" data-fallback="skills.html">Skills</a>
+          <a href="#experience" data-mac-jump="#experience" data-fallback="experience.html">Experience</a>
+          <a href="#contact" data-mac-jump="#contact" data-fallback="contact.html">Contact</a>
+        </nav>
+      </div>
+      <div class="mac-menubar-right">
+        <button type="button" class="mac-menubar-icon mac-menubar-siri" id="macMenuSiriBtn" title="Ask Siri (Pavan AI)" aria-label="Open Siri Assistant">
+          <span class="siri-orb siri-orb-sm" aria-hidden="true">
+            <span class="siri-orb-layer siri-l1"></span>
+            <span class="siri-orb-layer siri-l2"></span>
+            <span class="siri-orb-core"></span>
+          </span>
+        </button>
+        <button type="button" class="mac-menubar-icon" id="macMenuSpotlightBtn" title="Spotlight Search (⌘K)" aria-label="Spotlight Search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+        <button type="button" class="mac-menubar-icon" id="macMenuTermBtn" title="Terminal (⌘J)" aria-label="Open Terminal">
+          <i class="fa-solid fa-terminal"></i>
+        </button>
+        <button type="button" class="mac-menubar-icon" id="macMenuControlBtn" title="Control Center — Icons & Wallpapers" aria-label="Open Control Center">
+          <i class="fa-solid fa-sliders"></i>
+        </button>
+        <span class="mac-menubar-clock" id="macMenuBarClock"></span>
+      </div>
+    `;
+    document.body.prepend(bar);
+    updateClocks();
+
+    bar.querySelectorAll('[data-mac-jump]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        const hash = link.getAttribute('data-mac-jump');
+        const fallback = link.getAttribute('data-fallback');
+        const target = document.querySelector(hash);
+        if (target) {
+          e.preventDefault();
+          scrollToSection(hash, fallback);
+        } else if (fallback) {
+          e.preventDefault();
+          window.location.href = fallback;
+        }
+      });
+    });
+
+    const siriBtn = document.getElementById('macMenuSiriBtn');
+    if (siriBtn) {
+      siriBtn.addEventListener('click', (e) => {
+        if (typeof window.toggleAIChatWindow === 'function') {
+          window.toggleAIChatWindow(e);
+        }
+      });
+    }
+
+    const spotBtn = document.getElementById('macMenuSpotlightBtn');
+    if (spotBtn) spotBtn.addEventListener('click', () => { if (window.openSpatialPalette) window.openSpatialPalette(); });
+
+    const termBtn = document.getElementById('macMenuTermBtn');
+    if (termBtn) termBtn.addEventListener('click', () => { if (typeof window.openTerminal === 'function') window.openTerminal(termBtn); });
+
+    const ccBtn = document.getElementById('macMenuControlBtn');
+    if (ccBtn) {
+      ccBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleControlCenter();
+      });
+    }
+
+    // Active Menu Bar indicator (both subpages & index scroll sections)
+    const menuLinks = Array.from(bar.querySelectorAll('.mac-menubar-links a'));
+    const path = (window.location.pathname || '').split('/').pop() || 'index.html';
+    const setMenuActive = (key) => {
+      menuLinks.forEach((lnk) => {
+        const href = lnk.getAttribute('href') || '';
+        const fb = lnk.getAttribute('data-fallback') || '';
+        lnk.classList.toggle('mac-nav-active', href === `#${key}` || fb === key);
+      });
+    };
+
+    if (path !== 'index.html' && path !== '') {
+      setMenuActive(path);
+    } else {
+      const sections = ['home', 'about', 'projects', 'skills', 'experience', 'contact']
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+      if (sections.length && 'IntersectionObserver' in window) {
+        const obs = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) setMenuActive(entry.target.id);
+          });
+        }, { rootMargin: '-32% 0px -55% 0px', threshold: 0 });
+        sections.forEach((sec) => obs.observe(sec));
+      } else {
+        setMenuActive('home');
+      }
+    }
+  }
+
+  // ── 3. CENTERED MACOS COMMAND CENTER & WALLPAPER STUDIO ─────────────────────
+  function injectControlCenter() {
+    if (document.getElementById('macControlCenter')) return;
+    const backdrop = document.createElement('div');
+    backdrop.id = 'macControlBackdrop';
+    backdrop.className = 'mac-control-backdrop';
+    backdrop.setAttribute('aria-hidden', 'true');
+
+    const panel = document.createElement('aside');
+    panel.id = 'macControlCenter';
+    panel.className = 'mac-control-center';
+    panel.setAttribute('aria-hidden', 'true');
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'macOS Command Center & Wallpaper Studio');
+    panel.innerHTML = `
+      <div class="cc-iphone-bar">
+        <span class="cc-iphone-pill"><i class="fa-brands fa-apple"></i> Control Center</span>
+        <button type="button" class="cc-iphone-power" id="ccMobileCloseBtn" aria-label="Close Control Center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="cc-ios-top-row">
+        <div class="cc-tile cc-conn-tile" aria-label="Quick Apps">
+          <button type="button" class="cc-circle-app cc-app-siri" data-cc-cmd="siri" title="Ask Siri">
+            <span class="siri-orb siri-orb-md" aria-hidden="true">
+              <span class="siri-orb-layer siri-l1"></span>
+              <span class="siri-orb-layer siri-l2"></span>
+              <span class="siri-orb-core"></span>
+            </span>
+            <span>Siri</span>
+          </button>
+          <button type="button" class="cc-circle-app cc-app-term" data-cc-cmd="terminal" title="Terminal (⌘J)">
+            <span class="cc-circle-ic"><i class="fa-solid fa-terminal"></i></span>
+            <span>Terminal</span>
+          </button>
+          <button type="button" class="cc-circle-app cc-app-spot" data-cc-cmd="spotlight" title="Spotlight (⌘K)">
+            <span class="cc-circle-ic"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <span>Search</span>
+          </button>
+          <button type="button" class="cc-circle-app cc-app-about" data-cc-cmd="about" title="About Portfolio">
+            <span class="cc-circle-ic"><i class="fa-brands fa-apple"></i></span>
+            <span>Specs</span>
+          </button>
+        </div>
+
+        <div class="cc-right-col">
+          <div class="cc-tile cc-appearance-tile">
+            <div class="cc-mini-label">Icon Style</div>
+            <div class="cc-style-grid">
+              <button type="button" class="cc-style-card" data-cc-style="normal" title="Default Icons">
+                <span class="cc-preview-tile preview-normal"><i class="fa-solid fa-compass"></i></span>
+                <span class="cc-style-name">Default</span>
+              </button>
+              <button type="button" class="cc-style-card" data-cc-style="dark" title="Dark Icons">
+                <span class="cc-preview-tile preview-dark"><i class="fa-solid fa-compass"></i></span>
+                <span class="cc-style-name">Dark</span>
+              </button>
+              <button type="button" class="cc-style-card" data-cc-style="liquid" title="Liquid Glass">
+                <span class="cc-preview-tile preview-liquid"><i class="fa-solid fa-compass"></i></span>
+                <span class="cc-style-name">Liquid</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="cc-tile cc-particles-tile" id="ccParticlesToggle" aria-pressed="true">
+            <span class="cc-bento-icon ic-purple"><i class="fa-solid fa-sparkles"></i></span>
+            <span class="cc-bento-copy">
+              <strong>Particles</strong>
+              <small id="ccParticlesLabel">Interactive · On</small>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="cc-tile cc-brightness-tile" id="ccBrightnessTile" style="--cc-fill: 74%;">
+        <div class="cc-brightness-fill" aria-hidden="true"></div>
+        <div class="cc-brightness-content">
+          <i class="fa-solid fa-sun"></i>
+          <span>Aurora Glow</span>
+          <strong id="ccIntensityVal">100%</strong>
+        </div>
+        <input type="range" id="ccIntensityRange" class="cc-brightness-input" min="45" max="140" value="100" aria-label="Aurora Brightness">
+      </div>
+
+      <div class="cc-tile cc-wallpaper-tile">
+        <div class="cc-wp-head">
+          <div class="cc-mini-label">Wallpaper</div>
+          <span class="cc-wp-active-label" id="ccActiveWallpaperName">Sequoia Dynamic</span>
+        </div>
+        <div class="cc-wallpaper-grid">
+          ${WALLPAPER_SWATCHES.map((w) => `
+            <button type="button" class="cc-wp-btn" data-cc-wp="${w.id}" title="${w.name} Wallpaper">
+              <span class="cc-wp-swatch" style="background: ${w.preview};">
+                <span class="cc-wp-mini-bar"></span>
+                <span class="cc-wp-mini-dock"></span>
+              </span>
+              <span class="cc-wp-name">${w.name}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <button type="button" class="cc-float-close" id="ccCloseDot" aria-label="Close Control Center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <button type="button" class="cc-iphone-homebar" id="ccIphoneHomeBar" aria-label="Swipe up to close">
+        <span></span>
+      </button>
+    `;
+
+    backdrop.appendChild(panel);
+    document.body.appendChild(backdrop);
+
+    function syncActiveStates() {
+      const activeStyle = (typeof window.getMacIconStyle === 'function')
+        ? window.getMacIconStyle()
+        : (localStorage.getItem('mac_icon_style') || 'normal');
+      const activeWp = (typeof window.getActiveMacWallpaper === 'function')
+        ? window.getActiveMacWallpaper()
+        : (localStorage.getItem('mac_wallpaper') || 'sequoia');
+      const particlesOn = (typeof window.getMacParticlesEnabled === 'function')
+        ? window.getMacParticlesEnabled()
+        : (localStorage.getItem('mac_particles') !== '0');
+      const intensity = (typeof window.getMacWallpaperIntensity === 'function')
+        ? window.getMacWallpaperIntensity()
+        : parseFloat(localStorage.getItem('mac_wp_intensity') || '1');
+
+      panel.querySelectorAll('[data-cc-style]').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-cc-style') === activeStyle);
+      });
+      panel.querySelectorAll('[data-cc-wp]').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-cc-wp') === activeWp);
+      });
+
+      const wpObj = WALLPAPER_SWATCHES.find((w) => w.id === activeWp);
+      const wpLabel = document.getElementById('ccActiveWallpaperName');
+      if (wpLabel && wpObj) wpLabel.textContent = `${wpObj.name} Dynamic`;
+
+      const rangeEl = document.getElementById('ccIntensityRange');
+      const valEl = document.getElementById('ccIntensityVal');
+      const brightTile = document.getElementById('ccBrightnessTile');
+      const pct = Math.round((Number.isFinite(intensity) ? intensity : 1) * 100);
+      if (rangeEl) rangeEl.value = String(pct);
+      if (valEl) valEl.textContent = `${pct}%`;
+      if (brightTile) {
+        const fillPct = Math.max(8, Math.min(100, ((pct - 45) / (140 - 45)) * 100));
+        brightTile.style.setProperty('--cc-fill', `${fillPct.toFixed(1)}%`);
+      }
+
+      const ptBtn = document.getElementById('ccParticlesToggle');
+      const ptLabel = document.getElementById('ccParticlesLabel');
+      if (ptBtn) {
+        ptBtn.classList.toggle('active', particlesOn);
+        ptBtn.setAttribute('aria-pressed', particlesOn ? 'true' : 'false');
+      }
+      if (ptLabel) ptLabel.textContent = particlesOn ? 'Interactive · On' : 'Paused · Off';
+    }
+
+    panel.querySelectorAll('[data-cc-style]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const style = btn.getAttribute('data-cc-style');
+        if (typeof window.setMacIconStyle === 'function') window.setMacIconStyle(style);
+        syncActiveStates();
+      });
+    });
+
+    panel.querySelectorAll('[data-cc-wp]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const wp = btn.getAttribute('data-cc-wp');
+        if (typeof window.setMacWallpaper === 'function') window.setMacWallpaper(wp);
+        syncActiveStates();
+      });
+    });
+
+    const intensitySlider = document.getElementById('ccIntensityRange');
+    if (intensitySlider) {
+      intensitySlider.addEventListener('input', () => {
+        const val = parseFloat(intensitySlider.value) / 100;
+        if (typeof window.setMacWallpaperIntensity === 'function') window.setMacWallpaperIntensity(val);
+        syncActiveStates();
+      });
+    }
+
+    const particlesToggle = document.getElementById('ccParticlesToggle');
+    if (particlesToggle) {
+      particlesToggle.addEventListener('click', () => {
+        const next = !(typeof window.getMacParticlesEnabled === 'function' ? window.getMacParticlesEnabled() : true);
+        if (typeof window.setMacParticlesEnabled === 'function') window.setMacParticlesEnabled(next);
+        syncActiveStates();
+      });
+    }
+
+    panel.querySelectorAll('[data-cc-cmd]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cmd = btn.getAttribute('data-cc-cmd');
+        closeControlCenter();
+        if (cmd === 'siri' && typeof window.toggleAIChatWindow === 'function') window.toggleAIChatWindow();
+        if (cmd === 'terminal' && typeof window.openTerminal === 'function') window.openTerminal();
+        if (cmd === 'spotlight' && typeof window.openSpatialPalette === 'function') window.openSpatialPalette();
+        if (cmd === 'about' && typeof window.openMacAboutDialog === 'function') window.openMacAboutDialog();
+      });
+    });
+
+    const closeDot = document.getElementById('ccCloseDot');
+    if (closeDot) closeDot.addEventListener('click', () => closeControlCenter());
+
+    const mobileCloseBtn = document.getElementById('ccMobileCloseBtn');
+    if (mobileCloseBtn) mobileCloseBtn.addEventListener('click', () => closeControlCenter());
+
+    const homeBarBtn = document.getElementById('ccIphoneHomeBar');
+    if (homeBarBtn) homeBarBtn.addEventListener('click', () => closeControlCenter());
+
+    let touchStartY = 0;
+    panel.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches[0]) touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    panel.addEventListener('touchend', (e) => {
+      if (!touchStartY || !e.changedTouches || !e.changedTouches[0]) return;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      touchStartY = 0;
+      if (dy < -55) closeControlCenter();
+    }, { passive: true });
+
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeControlCenter();
+    });
+
+    let dockBtn = document.getElementById('controlCenterDockBtn');
+    if (!dockBtn) {
+      const dockList = document.querySelector('.desktop-navbar .nav-links-pill');
+      const legacyThemeBtn = document.getElementById('themeToggleDesktop');
+      if (dockList) {
+        dockBtn = document.createElement('button');
+        dockBtn.type = 'button';
+        dockBtn.id = 'controlCenterDockBtn';
+        dockBtn.className = 'nav-theme-circle-btn';
+        dockBtn.setAttribute('data-tooltip', 'System Settings');
+        dockBtn.setAttribute('aria-label', 'Open Control Center');
+        dockBtn.innerHTML = `
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icSetBgSub" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9CA3AF"/><stop offset="100%" stop-color="#4B5563"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icSetBgSub)"/>
+            <circle cx="24" cy="24" r="13.5" fill="#1F2937" stroke="#E5E7EB" stroke-width="2.2"/>
+            <circle cx="24" cy="24" r="5.2" fill="#9CA3AF" stroke="#F9FAFB" stroke-width="1.8"/>
+            <path d="M24 8.5V12.5M24 35.5V39.5M8.5 24H12.5M35.5 24H39.5M13.1 13.1L15.9 15.9M32.1 32.1L34.9 34.9M34.9 13.1L32.1 15.9M15.9 32.1L13.1 34.9" stroke="#F3F4F6" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+        `;
+        if (legacyThemeBtn && legacyThemeBtn.parentElement === dockList) {
+          dockList.replaceChild(dockBtn, legacyThemeBtn);
+        } else {
+          dockList.appendChild(dockBtn);
+        }
+      }
+    }
+    if (dockBtn) {
+      dockBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleControlCenter();
+      });
+    }
+
+    // Dismiss Control Center cleanly when clicking outside on the live desktop
+    document.addEventListener('click', (e) => {
+      if (!panel.classList.contains('open')) return;
+      if (
+        e.target.closest('#macControlCenter') ||
+        e.target.closest('#macMenuControlBtn') ||
+        e.target.closest('#controlCenterDockBtn') ||
+        e.target.closest('[data-apple-act]')
+      ) return;
+      closeControlCenter();
+    });
+
+    window.addEventListener('mac:iconstylechange', syncActiveStates);
+    window.addEventListener('mac:wallpaperchange', syncActiveStates);
+    window.addEventListener('mac:visualchange', syncActiveStates);
+    syncActiveStates();
+  }
+
+  function toggleControlCenter(forceOpen) {
+    const backdrop = document.getElementById('macControlBackdrop');
+    const panel = document.getElementById('macControlCenter');
+    if (!panel || !backdrop) return;
+    const isOpen = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('open');
+    backdrop.classList.toggle('open', isOpen);
+    panel.classList.toggle('open', isOpen);
+    backdrop.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+    panel.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+    if (typeof window.closeMacMenus === 'function') window.closeMacMenus();
+  }
+
+  function closeControlCenter() {
+    toggleControlCenter(false);
+  }
+
+  window.toggleControlCenter = toggleControlCenter;
+  window.closeControlCenter = closeControlCenter;
+
+  // ── 4. MACOS WINDOW TITLEBARS ON PROJECT & SECTION CARDS ───────────────────
+  function enhanceMacWindows() {
+    document.querySelectorAll('.stack-project-card').forEach((card, idx) => {
+      if (card.querySelector('.mac-window-titlebar')) return;
+      const titleText = card.querySelector('h3')?.textContent?.trim() || `Project ${idx + 1}`;
+      const slug = titleText.replace(/\s+/g, '_');
+      const bar = document.createElement('div');
+      bar.className = 'mac-window-titlebar mac-card-titlebar';
+      bar.innerHTML = `
+        <div class="mac-window-dots">
+          <span class="mac-dot dot-close"></span>
+          <span class="mac-dot dot-min"></span>
+          <span class="mac-dot dot-max"></span>
+        </div>
+        <div class="mac-window-title"><i class="fa-regular fa-window-maximize"></i> ${slug}.app</div>
+        <div class="mac-window-meta">Case Study 0${idx + 1}</div>
+      `;
+      card.prepend(bar);
+    });
+
+    const windowCards = [
+      { sel: '.category-card[data-category="frontend"]', title: 'Frontend_Stack.tsx', meta: 'UI Layer' },
+      { sel: '.category-card[data-category="backend"]', title: 'Backend_Runtime.js', meta: 'API & DB' },
+      { sel: '.category-card[data-category="tools"]', title: 'Dev_Toolchain.sh', meta: 'Workflow' },
+      { sel: '.recruiter-card', title: 'Quick_Connect.app', meta: 'Calendly & vCard' },
+      { sel: '#contactForm', title: 'New_Message.mail', meta: 'Direct Inbox' }
+    ];
+
+    windowCards.forEach(({ sel, title, meta }) => {
+      const el = document.querySelector(sel);
+      if (!el || el.querySelector('.mac-window-titlebar')) return;
+      const bar = document.createElement('div');
+      bar.className = 'mac-window-titlebar mac-card-titlebar';
+      bar.innerHTML = `
+        <div class="mac-window-dots">
+          <span class="mac-dot dot-close"></span>
+          <span class="mac-dot dot-min"></span>
+          <span class="mac-dot dot-max"></span>
+        </div>
+        <div class="mac-window-title">${title}</div>
+        <div class="mac-window-meta">${meta}</div>
+      `;
+      el.prepend(bar);
+    });
+
+    initMacTrafficLights();
+  }
+
+  function initMacTrafficLights() {
+    let zoomScrim = document.getElementById('macWinZoomScrim');
+    if (!zoomScrim) {
+      zoomScrim = document.createElement('div');
+      zoomScrim.id = 'macWinZoomScrim';
+      zoomScrim.className = 'mac-zoom-scrim';
+      document.body.appendChild(zoomScrim);
+    }
+
+    const clearZoomed = () => {
+      document.querySelectorAll('.mac-win-zoomed').forEach((w) => w.classList.remove('mac-win-zoomed'));
+      zoomScrim.classList.remove('open');
+    };
+    zoomScrim.addEventListener('click', clearZoomed);
+
+    document.querySelectorAll('.mac-window-titlebar').forEach((bar) => {
+      if (bar.dataset.dotsBound === '1') return;
+      bar.dataset.dotsBound = '1';
+      const win = bar.closest('.stack-project-card, .mac-window-card, .category-card, .recruiter-card, #contactForm, .exp-mac-window, .edu-mac-window, .mac-terminal-card');
+      if (!win) return;
+
+      const dotClose = bar.querySelector('.dot-close');
+      const dotMin = bar.querySelector('.dot-min');
+      const dotMax = bar.querySelector('.dot-max');
+
+      if (dotMin) {
+        dotMin.setAttribute('title', 'Minimize / Collapse');
+        dotMin.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (win.classList.contains('mac-win-zoomed')) clearZoomed();
+          win.classList.toggle('mac-win-minimized');
+        });
+      }
+
+      if (dotMax) {
+        dotMax.setAttribute('title', 'Zoom Focus');
+        dotMax.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const willZoom = !win.classList.contains('mac-win-zoomed');
+          clearZoomed();
+          win.classList.remove('mac-win-minimized');
+          if (willZoom) {
+            win.classList.add('mac-win-zoomed');
+            zoomScrim.classList.add('open');
+          }
+        });
+      }
+
+      if (dotClose) {
+        dotClose.setAttribute('title', 'Close Window');
+        dotClose.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (win.classList.contains('mac-win-zoomed')) clearZoomed();
+          if (win.dataset.closed === '1') return;
+          win.dataset.closed = '1';
+          win.classList.add('mac-win-closing');
+          const title = bar.querySelector('.mac-window-title')?.textContent?.trim() || 'Window';
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'mac-reopen-pill';
+          pill.innerHTML = `<i class="fa-regular fa-window-restore"></i> Reopen ${title}`;
+          win.parentNode.insertBefore(pill, win.nextSibling);
+          pill.addEventListener('click', () => {
+            pill.remove();
+            win.dataset.closed = '0';
+            win.classList.remove('mac-win-closing');
+          });
+        });
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && zoomScrim.classList.contains('open')) clearZoomed();
+    });
+  }
+
+  // ── 9B. APPLE MENU (), ABOUT THIS PORTFOLIO & DESKTOP CONTEXT MENU ───────
+  function initAppleAndDesktopMenus() {
+    // 1. Apple Menu Dropdown
+    let appleMenu = document.getElementById('macAppleMenu');
+    if (!appleMenu) {
+      appleMenu = document.createElement('div');
+      appleMenu.id = 'macAppleMenu';
+      appleMenu.className = 'mac-context-menu mac-apple-dropdown';
+      appleMenu.setAttribute('aria-hidden', 'true');
+      appleMenu.innerHTML = `
+        <button type="button" class="mac-ctx-item" data-apple-act="about"><i class="fa-brands fa-apple"></i> About This Portfolio</button>
+        <div class="mac-ctx-sep"></div>
+        <button type="button" class="mac-ctx-item" data-apple-act="control"><i class="fa-solid fa-sliders"></i> Command Center…</button>
+        <button type="button" class="mac-ctx-item" data-apple-act="wallpaper"><i class="fa-regular fa-image"></i> Change Wallpaper…</button>
+        <div class="mac-ctx-sep"></div>
+        <button type="button" class="mac-ctx-item" data-apple-act="spotlight"><i class="fa-solid fa-magnifying-glass"></i> Spotlight Search <span>⌘K</span></button>
+        <button type="button" class="mac-ctx-item" data-apple-act="switcher"><i class="fa-solid fa-layer-group"></i> App Switcher <span>⌥Tab</span></button>
+        <button type="button" class="mac-ctx-item" data-apple-act="terminal"><i class="fa-solid fa-terminal"></i> Terminal <span>⌘J</span></button>
+        <button type="button" class="mac-ctx-item" data-apple-act="siri"><i class="fa-solid fa-wand-magic-sparkles"></i> Ask Siri</button>
+        <div class="mac-ctx-sep"></div>
+        <button type="button" class="mac-ctx-item" data-apple-act="resume"><i class="fa-solid fa-file-arrow-down"></i> Download Resume</button>
+      `;
+      document.body.appendChild(appleMenu);
+    }
+
+    // 2. Desktop Right-Click Context Menu
+    let deskMenu = document.getElementById('macDesktopMenu');
+    if (!deskMenu) {
+      deskMenu = document.createElement('div');
+      deskMenu.id = 'macDesktopMenu';
+      deskMenu.className = 'mac-context-menu';
+      deskMenu.setAttribute('aria-hidden', 'true');
+      deskMenu.innerHTML = `
+        <button type="button" class="mac-ctx-item" data-apple-act="control"><i class="fa-solid fa-sliders"></i> Open Command Center</button>
+        <button type="button" class="mac-ctx-item" data-apple-act="wallpaper"><i class="fa-regular fa-image"></i> Wallpaper Studio</button>
+        <button type="button" class="mac-ctx-item" data-apple-act="style"><i class="fa-solid fa-icons"></i> Cycle Icon Style</button>
+        <div class="mac-ctx-sep"></div>
+        <button type="button" class="mac-ctx-item" data-apple-act="siri"><i class="fa-solid fa-wand-magic-sparkles"></i> Ask Siri</button>
+        <button type="button" class="mac-ctx-item" data-apple-act="terminal"><i class="fa-solid fa-terminal"></i> New Terminal Window</button>
+        <button type="button" class="mac-ctx-item" data-apple-act="top"><i class="fa-solid fa-arrow-up"></i> Clean Up / Top</button>
+      `;
+      document.body.appendChild(deskMenu);
+    }
+
+    // 3. About This Portfolio ("About This Mac" Sequoia Specs Modal)
+    let aboutOverlay = document.getElementById('macAboutOverlay');
+    if (!aboutOverlay) {
+      aboutOverlay = document.createElement('div');
+      aboutOverlay.id = 'macAboutOverlay';
+      aboutOverlay.className = 'mac-about-overlay';
+      aboutOverlay.setAttribute('aria-hidden', 'true');
+      aboutOverlay.innerHTML = `
+        <div class="mac-about-dialog" role="dialog" aria-label="About Pavan Portfolio">
+          <div class="mac-window-titlebar">
+            <div class="mac-window-dots">
+              <button type="button" class="mac-dot dot-close" id="macAboutCloseBtn" aria-label="Close About"></button>
+              <span class="mac-dot dot-min"></span>
+              <span class="mac-dot dot-max"></span>
+            </div>
+            <span class="mac-window-title">About This Portfolio</span>
+            <span class="mac-window-meta">PavanOS</span>
+          </div>
+          <div class="mac-about-body">
+            <div class="mac-about-crest"><i class="fa-brands fa-apple"></i></div>
+            <h3>Pavan Kumar Gupta</h3>
+            <p class="mac-about-os">macOS Sequoia · Spatial Edition 15.4</p>
+            <div class="mac-about-specs">
+              <div><span>Role</span><strong>Full-Stack &amp; AI Engineer</strong></div>
+              <div><span>Stack</span><strong>MERN · Next.js · TypeScript</strong></div>
+              <div><span>Location</span><strong>Jaipur, Rajasthan, IN</strong></div>
+              <div><span>GitHub</span><strong>@Pavangupta05</strong></div>
+            </div>
+            <button type="button" class="mac-about-more-btn" id="macAboutMoreBtn">More Info…</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(aboutOverlay);
+      document.getElementById('macAboutCloseBtn').addEventListener('click', () => {
+        aboutOverlay.classList.remove('open');
+        aboutOverlay.setAttribute('aria-hidden', 'true');
+      });
+      aboutOverlay.addEventListener('click', (e) => {
+        if (e.target === aboutOverlay) {
+          aboutOverlay.classList.remove('open');
+          aboutOverlay.setAttribute('aria-hidden', 'true');
+        }
+      });
+      document.getElementById('macAboutMoreBtn').addEventListener('click', () => {
+        aboutOverlay.classList.remove('open');
+        aboutOverlay.setAttribute('aria-hidden', 'true');
+        scrollToSection('#about', 'about.html');
+      });
+    }
+
+    window.openMacAboutDialog = () => {
+      closeMacMenus();
+      aboutOverlay.classList.add('open');
+      aboutOverlay.setAttribute('aria-hidden', 'false');
+    };
+
+    function closeMacMenus() {
+      appleMenu.classList.remove('open');
+      appleMenu.setAttribute('aria-hidden', 'true');
+      deskMenu.classList.remove('open');
+      deskMenu.setAttribute('aria-hidden', 'true');
+      const brand = document.getElementById('macAppleMenuBtn');
+      if (brand) brand.setAttribute('aria-expanded', 'false');
+    }
+    window.closeMacMenus = closeMacMenus;
+
+    const brandBtn = document.getElementById('macAppleMenuBtn');
+    if (brandBtn) {
+      brandBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const willOpen = !appleMenu.classList.contains('open');
+        closeMacMenus();
+        if (willOpen) {
+          appleMenu.classList.add('open');
+          appleMenu.setAttribute('aria-hidden', 'false');
+          brandBtn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    }
+
+    function runMenuAction(act) {
+      closeMacMenus();
+      if (act === 'about') window.openMacAboutDialog();
+      if (act === 'control' || act === 'wallpaper') toggleControlCenter(true);
+      if (act === 'style' && typeof window.toggleTheme === 'function') window.toggleTheme();
+      if (act === 'spotlight' && typeof window.openSpatialPalette === 'function') window.openSpatialPalette();
+      if (act === 'switcher' && typeof window.openMacAppSwitcher === 'function') window.openMacAppSwitcher();
+      if (act === 'terminal' && typeof window.openTerminal === 'function') window.openTerminal();
+      if (act === 'siri' && typeof window.toggleAIChatWindow === 'function') window.toggleAIChatWindow();
+      if (act === 'resume') window.open('https://drive.google.com/file/d/1lHUpTwmB_lh70vVUDstkVhUbc4LURoE6/view?usp=drive_link', '_blank', 'noopener');
+      if (act === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    [appleMenu, deskMenu].forEach((menu) => {
+      menu.querySelectorAll('[data-apple-act]').forEach((btn) => {
+        btn.addEventListener('click', () => runMenuAction(btn.getAttribute('data-apple-act')));
+      });
+    });
+
+    document.addEventListener('contextmenu', (e) => {
+      if (e.target.closest('input, textarea, a, button, .mac-window-card, .stack-project-card, .category-card, .recruiter-card, .exp-mac-window, .edu-mac-window, .desktop-navbar, .mac-menubar, .mac-control-center, .siri-sheet, .spatial-cmd-overlay, .terminal-overlay')) {
+        return;
+      }
+      e.preventDefault();
+      closeMacMenus();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const mw = 230;
+      const mh = 240;
+      const left = Math.min(Math.max(10, e.clientX), Math.max(10, vw - mw - 10));
+      const top = Math.min(Math.max(36, e.clientY), Math.max(36, vh - mh - 14));
+      deskMenu.style.left = `${left}px`;
+      deskMenu.style.top = `${top}px`;
+      deskMenu.classList.add('open');
+      deskMenu.setAttribute('aria-hidden', 'false');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#macAppleMenu') && !e.target.closest('#macAppleMenuBtn') && !e.target.closest('#macDesktopMenu')) {
+        closeMacMenus();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeMacMenus();
+        aboutOverlay.classList.remove('open');
+        aboutOverlay.setAttribute('aria-hidden', 'true');
+      }
+    });
+  }
+
+  // ── 5. SPATIAL SPECULAR LIGHT TRACKING ─────────────────────────────────────
+  const GLASS_SELECTORS = [
+    '.stack-project-card',
+    '.mac-terminal-card',
+    '.mac-window-card',
+    '.category-card',
+    '.exp-role-card',
+    '.stat-card',
+    '.touch-item'
+  ].join(', ');
+
+  document.addEventListener('pointermove', (e) => {
+    const target = e.target.closest(GLASS_SELECTORS);
+    if (!target) return;
+    const rect = target.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    target.style.setProperty('--sx', `${x.toFixed(1)}%`);
+    target.style.setProperty('--sy', `${y.toFixed(1)}%`);
+  }, { passive: true });
+
+  // ── 6. MACOS SPOTLIGHT COMMAND PALETTE (⌘K / Ctrl+K) ───────────────────────
+  const COMMANDS = [
+    { group: 'Navigate', icon: 'fa-solid fa-house', title: 'Home', hint: '#home', action: () => scrollToSection('#home', 'index.html') },
+    { group: 'Navigate', icon: 'fa-solid fa-user', title: 'About Me', hint: '#about', action: () => scrollToSection('#about', 'about.html') },
+    { group: 'Navigate', icon: 'fa-regular fa-folder-open', title: 'Featured Projects', hint: '#projects', action: () => scrollToSection('#projects', 'projects.html') },
+    { group: 'Navigate', icon: 'fa-solid fa-code', title: 'Tech Skills & Stack', hint: '#skills', action: () => scrollToSection('#skills', 'skills.html') },
+    { group: 'Navigate', icon: 'fa-solid fa-briefcase', title: 'Work Experience', hint: '#experience', action: () => scrollToSection('#experience', 'experience.html') },
+    { group: 'Navigate', icon: 'fa-solid fa-envelope', title: 'Contact & Schedule Call', hint: '#contact', action: () => scrollToSection('#contact', 'contact.html') },
+
+    { group: 'Icon & UI Style', icon: 'fa-solid fa-icons', title: 'Icons: Default Colorful macOS', hint: 'Normal', action: () => { if (window.setMacIconStyle) window.setMacIconStyle('normal'); } },
+    { group: 'Icon & UI Style', icon: 'fa-solid fa-moon', title: 'Icons: Dark Obsidian Tiles', hint: 'Dark', action: () => { if (window.setMacIconStyle) window.setMacIconStyle('dark'); } },
+    { group: 'Icon & UI Style', icon: 'fa-solid fa-droplet', title: 'Icons: Apple Liquid Glass', hint: 'Liquid', action: () => { if (window.setMacIconStyle) window.setMacIconStyle('liquid'); } },
+
+    { group: 'Wallpapers', icon: 'fa-solid fa-image', title: 'Wallpaper: Sequoia Aurora', hint: 'Blue / Teal', action: () => { if (window.setMacWallpaper) window.setMacWallpaper('sequoia'); } },
+    { group: 'Wallpapers', icon: 'fa-solid fa-image', title: 'Wallpaper: Sonoma Sunset', hint: 'Rose / Violet', action: () => { if (window.setMacWallpaper) window.setMacWallpaper('sonoma'); } },
+    { group: 'Wallpapers', icon: 'fa-solid fa-image', title: 'Wallpaper: Ventura Dusk', hint: 'Cobalt / Indigo', action: () => { if (window.setMacWallpaper) window.setMacWallpaper('ventura'); } },
+    { group: 'Wallpapers', icon: 'fa-solid fa-image', title: 'Wallpaper: Monterey Deep', hint: 'Emerald / Ocean', action: () => { if (window.setMacWallpaper) window.setMacWallpaper('monterey'); } },
+    { group: 'Wallpapers', icon: 'fa-solid fa-image', title: 'Wallpaper: Obsidian Pro', hint: 'Minimal Slate', action: () => { if (window.setMacWallpaper) window.setMacWallpaper('obsidian'); } },
+
+    { group: 'Applications & Case Studies', icon: 'fa-solid fa-brain', title: 'StarNote AI — Smart Study Platform', hint: 'MERN · Gemini', action: () => openProjectOrScroll('starnote', 'https://starnote-ai.vercel.app') },
+    { group: 'Applications & Case Studies', icon: 'fa-solid fa-bolt', title: 'TalkNow Chat — Real-Time Messaging', hint: 'Socket.io · MERN', action: () => openProjectOrScroll('talknow', 'https://chat-app-frontend-kappa-tan.vercel.app') },
+    { group: 'Applications & Case Studies', icon: 'fa-solid fa-map-location-dot', title: 'Smart Civic Eye — AI Issue Routing', hint: 'MERN · AI', action: () => openProjectOrScroll('civiceye', '#projects') },
+    { group: 'Applications & Case Studies', icon: 'fa-solid fa-paintbrush', title: 'ArtSpace — HTML5 Canvas Studio', hint: 'React · Canvas', action: () => window.open('https://art-space-drawing-app.vercel.app/', '_blank', 'noopener') },
+    { group: 'Applications & Case Studies', icon: 'fa-solid fa-cloud-sun', title: 'Weather App — Live Meteorological UI', hint: 'React · API', action: () => window.open('https://weather-app-snowy-sigma-22.vercel.app/', '_blank', 'noopener') },
+
+    { group: 'System Actions', icon: 'fa-solid fa-wand-magic-sparkles', title: 'Ask Siri (Pavan AI)', hint: 'Voice & Chat', action: () => { if (typeof window.toggleAIChatWindow === 'function') window.toggleAIChatWindow(); } },
+    { group: 'System Actions', icon: 'fa-solid fa-layer-group', title: 'Open App Switcher HUD', hint: '⌥Tab', action: () => { if (typeof window.openMacAppSwitcher === 'function') window.openMacAppSwitcher(); } },
+    { group: 'System Actions', icon: 'fa-solid fa-sliders', title: 'Open Control Center', hint: 'Icons & Wallpapers', action: () => toggleControlCenter() },
+    { group: 'System Actions', icon: 'fa-solid fa-terminal', title: 'Open Interactive Terminal', hint: '⌘J', action: () => { if (typeof window.openTerminal === 'function') window.openTerminal(); } },
+    { group: 'System Actions', icon: 'fa-regular fa-copy', title: 'Copy Email Address', hint: 'pavangupta150605@gmail.com', action: () => copyText('pavangupta150605@gmail.com', 'Email copied to clipboard!') },
+    { group: 'System Actions', icon: 'fa-solid fa-file-arrow-down', title: 'Open Resume / CV', hint: 'PDF', action: () => window.open('https://drive.google.com/file/d/1lHUpTwmB_lh70vVUDstkVhUbc4LURoE6/view?usp=drive_link', '_blank', 'noopener') },
+    { group: 'System Actions', icon: 'fa-brands fa-github', title: 'Visit GitHub Profile', hint: '@Pavangupta05', action: () => window.open('https://github.com/Pavangupta05', '_blank', 'noopener') }
+  ];
+
+  function scrollToSection(hash, fallbackUrl) {
+    const target = document.querySelector(hash);
+    if (target) {
+      if (window.lenis) {
+        window.lenis.scrollTo(target, { offset: -54, duration: 1.05 });
+      } else {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    } else if (fallbackUrl) {
+      window.location.href = fallbackUrl;
+    }
+  }
+
+  function openProjectOrScroll(projectKey, liveUrl) {
+    const archBtn = document.querySelector(`.arch-toggle-btn[data-target-project="${projectKey}"]`);
+    if (archBtn) {
+      scrollToSection('#projects');
+      setTimeout(() => archBtn.click(), 450);
+    } else if (liveUrl && liveUrl.startsWith('http')) {
+      window.open(liveUrl, '_blank', 'noopener');
+    } else {
+      scrollToSection('#projects', 'projects.html');
+    }
+  }
+
+  // macOS Sequoia Top-Right Notification Center Banner
+  function showSpatialToast(message, subtitle = 'PavanOS · Just now') {
+    let toast = document.getElementById('spatialToast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'spatialToast';
+      toast.className = 'spatial-toast mac-notification-banner';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toast);
+    }
+    toast.innerHTML = `
+      <span class="mac-notif-icon"><i class="fa-brands fa-apple"></i></span>
+      <span class="mac-notif-copy">
+        <strong>${message}</strong>
+        <small>${subtitle}</small>
+      </span>
+      <span class="mac-notif-check"><i class="fa-solid fa-circle-check"></i></span>
+    `;
+    toast.classList.remove('visible');
+    void toast.offsetWidth;
+    toast.classList.add('visible');
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => toast.classList.remove('visible'), 2800);
+  }
+  window.showSpatialToast = showSpatialToast;
+
+  function copyText(text, toastMsg) {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => showSpatialToast(toastMsg)).catch(() => {});
+    }
+  }
+
+  function createPaletteModal() {
+    if (document.getElementById('spatialCmdPalette')) return;
+    const modal = document.createElement('div');
+    modal.id = 'spatialCmdPalette';
+    modal.className = 'spatial-cmd-overlay';
+    modal.setAttribute('aria-hidden', 'true');
+    modal.innerHTML = `
+      <div class="spatial-cmd-dialog" role="dialog" aria-modal="true" aria-label="Spotlight Search">
+        <div class="spatial-cmd-search-row">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="spatialCmdInput" placeholder="Spotlight Search — sections, wallpapers, icon styles..." autocomplete="off" spellcheck="false" />
+          <kbd class="spatial-cmd-esc">ESC</kbd>
+        </div>
+        <div class="spatial-cmd-list" id="spatialCmdList"></div>
+        <div class="spatial-cmd-footer">
+          <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+          <span><kbd>↵</kbd> Open</span>
+          <span><kbd>ESC</kbd> Close</span>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    const input = document.getElementById('spatialCmdInput');
+    const listEl = document.getElementById('spatialCmdList');
+    let filtered = COMMANDS.slice();
+    let activeIdx = 0;
+
+    function renderList() {
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="spatial-cmd-empty">No Spotlight results found.</div>`;
+        return;
+      }
+
+      let html = '';
+      let lastGroup = '';
+      filtered.forEach((cmd, idx) => {
+        if (cmd.group !== lastGroup) {
+          html += `<div class="spatial-cmd-group-label">${cmd.group}</div>`;
+          lastGroup = cmd.group;
+        }
+        html += `
+          <button type="button" class="spatial-cmd-item ${idx === activeIdx ? 'active' : ''}" data-cmd-idx="${idx}">
+            <span class="spatial-cmd-item-left">
+              <span class="spatial-cmd-icon"><i class="${cmd.icon}"></i></span>
+              <span class="spatial-cmd-title">${cmd.title}</span>
+            </span>
+            <span class="spatial-cmd-hint">${cmd.hint}</span>
+          </button>
+        `;
+      });
+      listEl.innerHTML = html;
+
+      listEl.querySelectorAll('.spatial-cmd-item').forEach((btn) => {
+        btn.addEventListener('mouseenter', () => {
+          activeIdx = parseInt(btn.getAttribute('data-cmd-idx'), 10);
+          listEl.querySelectorAll('.spatial-cmd-item').forEach((b, i) => b.classList.toggle('active', i === activeIdx));
+        });
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.getAttribute('data-cmd-idx'), 10);
+          runCommand(i);
+        });
+      });
+    }
+
+    function runCommand(idx) {
+      const cmd = filtered[idx];
+      if (!cmd) return;
+      closePalette();
+      cmd.action();
+    }
+
+    function openPalette() {
+      filtered = COMMANDS.slice();
+      activeIdx = 0;
+      input.value = '';
+      renderList();
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      setTimeout(() => input.focus(), 40);
+    }
+
+    function closePalette() {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    window.openSpatialPalette = openPalette;
+    window.closeSpatialPalette = closePalette;
+
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      filtered = COMMANDS.filter((c) =>
+        !q ||
+        c.title.toLowerCase().includes(q) ||
+        c.group.toLowerCase().includes(q) ||
+        c.hint.toLowerCase().includes(q)
+      );
+      activeIdx = 0;
+      renderList();
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (filtered.length) {
+          activeIdx = (activeIdx + 1) % filtered.length;
+          renderList();
+          const activeEl = listEl.querySelector('.spatial-cmd-item.active');
+          if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (filtered.length) {
+          activeIdx = (activeIdx - 1 + filtered.length) % filtered.length;
+          renderList();
+          const activeEl = listEl.querySelector('.spatial-cmd-item.active');
+          if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
+        }
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        runCommand(activeIdx);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closePalette();
+      }
+    });
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closePalette();
+    });
+
+    const triggerBtn = document.getElementById('cmdPaletteTrigger');
+    if (triggerBtn) {
+      triggerBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        openPalette();
+      });
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (modal.classList.contains('open')) closePalette();
+        else openPalette();
+      } else if (e.key === 'Escape') {
+        if (modal.classList.contains('open')) closePalette();
+        closeControlCenter();
+      }
+    });
+  }
+
+  // ── 7. ZERO-JITTER IOS / MACOS DOCK MAGNIFICATION, TOOLTIP & BOUNCE ────────
+  function initMacDockMagnification() {
+    const capsule = document.getElementById('navGlassCapsule');
+    const pill = document.querySelector('.desktop-navbar .nav-links-pill');
+    if (!pill || !capsule) return;
+    const items = Array.from(pill.querySelectorAll('.nav-icon-link, .nav-theme-circle-btn'));
+    if (!items.length) return;
+
+    // Standalone Dock tooltip (never scales/jitters with icon transform)
+    let dockTip = document.getElementById('macDockTooltip');
+    if (!dockTip) {
+      dockTip = document.createElement('div');
+      dockTip.id = 'macDockTooltip';
+      dockTip.className = 'mac-dock-tooltip';
+      capsule.appendChild(dockTip);
+    }
+
+    // Tap compression + launch hop on inner icon
+    items.forEach((item) => {
+      item.addEventListener('pointerdown', () => item.classList.add('ios-pressed'), { passive: true });
+      const release = () => item.classList.remove('ios-pressed');
+      item.addEventListener('pointerup', release, { passive: true });
+      item.addEventListener('pointerleave', release, { passive: true });
+      item.addEventListener('pointercancel', release, { passive: true });
+
+      item.addEventListener('click', () => {
+        item.classList.remove('ios-bouncing');
+        void item.offsetWidth;
+        item.classList.add('ios-bouncing');
+        setTimeout(() => item.classList.remove('ios-bouncing'), 460);
+      });
+    });
+
+    const isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches &&
+      !window.matchMedia('(any-pointer: fine)').matches;
+    if (isCoarse) return;
+
+    // Cache resting layout coordinates so transform changes NEVER cause measurement feedback jitter
+    let restCenters = [];
+    let pillLeft = 0;
+
+    function measureRestCenters() {
+      const prevTransforms = items.map((el) => [
+        el.style.getPropertyValue('--dock-scale'),
+        el.style.getPropertyValue('--dock-y')
+      ]);
+      items.forEach((el) => {
+        el.style.setProperty('--dock-scale', '1');
+        el.style.setProperty('--dock-y', '0px');
+      });
+      pillLeft = capsule.getBoundingClientRect().left;
+      restCenters = items.map((el) => {
+        const r = el.getBoundingClientRect();
+        return (r.left - pillLeft) + r.width * 0.5;
+      });
+      items.forEach((el, i) => {
+        if (prevTransforms[i][0]) el.style.setProperty('--dock-scale', prevTransforms[i][0]);
+        if (prevTransforms[i][1]) el.style.setProperty('--dock-y', prevTransforms[i][1]);
+      });
+    }
+
+    measureRestCenters();
+    window.addEventListener('resize', measureRestCenters, { passive: true });
+
+    const curScales = items.map(() => 1);
+    const tgtScales = items.map(() => 1);
+    const curYs = items.map(() => 0);
+    const tgtYs = items.map(() => 0);
+    let rafId = null;
+
+    function tick() {
+      let moving = false;
+      for (let i = 0; i < items.length; i++) {
+        curScales[i] += (tgtScales[i] - curScales[i]) * 0.24;
+        curYs[i] += (tgtYs[i] - curYs[i]) * 0.24;
+        if (Math.abs(tgtScales[i] - curScales[i]) > 0.002 || Math.abs(tgtYs[i] - curYs[i]) > 0.02) {
+          moving = true;
+        } else {
+          curScales[i] = tgtScales[i];
+          curYs[i] = tgtYs[i];
+        }
+        items[i].style.setProperty('--dock-scale', curScales[i].toFixed(3));
+        items[i].style.setProperty('--dock-y', `${curYs[i].toFixed(2)}px`);
+      }
+      if (moving) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
+    }
+
+    function ensureTick() {
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    }
+
+    pill.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      if (!restCenters.length) measureRestCenters();
+      const capsuleRect = capsule.getBoundingClientRect();
+      const localX = e.clientX - capsuleRect.left;
+      const maxRange = 115;
+
+      // Subtle Apple Dock rubber-band capsule drift toward hovered edge
+      const rel = capsuleRect.width > 0 ? ((localX / capsuleRect.width) - 0.5) : 0;
+      const shiftPx = Math.max(-5, Math.min(5, rel * 9));
+      capsule.style.setProperty('--dock-shift', `${shiftPx.toFixed(2)}px`);
+
+      let closestIdx = -1;
+      let closestDist = 9999;
+
+      for (let i = 0; i < items.length; i++) {
+        const dist = Math.abs(localX - restCenters[i]);
+        if (dist < closestDist) {
+          closestDist = dist;
+          closestIdx = i;
+        }
+        if (dist < maxRange) {
+          const t = Math.cos((dist / maxRange) * (Math.PI * 0.5));
+          tgtScales[i] = 1 + t * 0.30;
+          tgtYs[i] = -(t * 9);
+        } else {
+          tgtScales[i] = 1;
+          tgtYs[i] = 0;
+        }
+      }
+
+      if (closestIdx >= 0 && closestDist < 36) {
+        const label = items[closestIdx].getAttribute('data-tooltip');
+        if (label) {
+          dockTip.textContent = label;
+          dockTip.style.left = `${restCenters[closestIdx]}px`;
+          dockTip.classList.add('visible');
+        }
+      } else {
+        dockTip.classList.remove('visible');
+      }
+
+      ensureTick();
+    }, { passive: true });
+
+    pill.addEventListener('pointerleave', () => {
+      capsule.style.setProperty('--dock-shift', '0px');
+      for (let i = 0; i < items.length; i++) {
+        tgtScales[i] = 1;
+        tgtYs[i] = 0;
+      }
+      dockTip.classList.remove('visible');
+      ensureTick();
+    });
+  }
+
+  // ── 8. INTERACTIVE CONTACT HUB & MAIL COMPOSE ENGINE ───────────────────────
+  function initInteractiveContact() {
+    const form = document.getElementById('contactForm');
+    const localTimeEl = document.getElementById('contactLocalTime');
+    const availTextEl = document.getElementById('contactAvailText');
+
+    // Update live Jaipur IST time & smart availability status
+    function refreshContactClock() {
+      if (!localTimeEl) return;
+      try {
+        const now = new Date();
+        const istTime = new Intl.DateTimeFormat('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true
+        }).format(now);
+        const hour24 = parseInt(new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Kolkata',
+          hour: '2-digit',
+          hour12: false
+        }).format(now), 10);
+
+        localTimeEl.textContent = `Jaipur, IN · ${istTime} IST`;
+        if (availTextEl) {
+          availTextEl.textContent = (hour24 >= 9 && hour24 <= 22)
+            ? 'Online & Available · Usually replies in < 2h'
+            : 'Open to SDE & Freelance · Replies within 12h';
+        }
+      } catch (_) {}
+    }
+    refreshContactClock();
+    setInterval(refreshContactClock, 30000);
+
+    // Copy phone button
+    const copyPhoneBtn = document.getElementById('copy-phone-btn');
+    if (copyPhoneBtn) {
+      copyPhoneBtn.addEventListener('click', () => {
+        const num = copyPhoneBtn.getAttribute('data-copy-phone') || '+918005872338';
+        copyText(num, 'Phone number copied!');
+        copyPhoneBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+        setTimeout(() => {
+          copyPhoneBtn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy';
+        }, 1800);
+      });
+    }
+
+    // Topic chips -> live Subject header
+    const topicWrap = document.getElementById('contactTopicChips');
+    const subjectInput = document.getElementById('contactSubjectInput');
+    const liveSubjectEl = document.getElementById('mailLiveSubject');
+    if (topicWrap) {
+      topicWrap.querySelectorAll('[data-topic]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          topicWrap.querySelectorAll('[data-topic]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const topic = btn.getAttribute('data-topic');
+          if (subjectInput) subjectInput.value = topic;
+          if (liveSubjectEl) liveSubjectEl.textContent = topic;
+        });
+      });
+    }
+
+    // Quick call slot picker
+    const slotWrap = document.getElementById('contactSlotPicker');
+    const slotInput = document.getElementById('contactSlotInput');
+    const msgInput = document.getElementById('messageInput');
+    if (slotWrap) {
+      slotWrap.querySelectorAll('[data-slot]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          slotWrap.querySelectorAll('[data-slot]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const slot = btn.getAttribute('data-slot');
+          if (slotInput) slotInput.value = slot;
+          showSpatialToast(`Preferred slot selected: ${slot}`);
+        });
+      });
+    }
+
+    // 1-click interactive message templates
+    const TEMPLATES = {
+      hire: "Hi Pavan, I came across your portfolio and would love to discuss a Full-Stack / SDE opportunity with our team. Let's connect!",
+      build: "Hi Pavan, we're looking to build a fast, modern web application using React & Node.js. Would love to discuss scope and timeline with you.",
+      chat: "Hey Pavan! Really liked your StarNote & TalkNow projects. Would love to jump on a quick 15-minute intro call."
+    };
+
+    const tplWrap = document.getElementById('contactTemplateChips');
+    if (tplWrap && msgInput) {
+      tplWrap.querySelectorAll('[data-tpl]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-tpl');
+          if (TEMPLATES[key]) {
+            msgInput.value = TEMPLATES[key];
+            msgInput.focus();
+            updateFormProgress();
+          }
+        });
+      });
+    }
+
+    // Live completion progress meter & char counter
+    const nameInput = document.getElementById('nameInput');
+    const phoneInput = document.getElementById('phoneInput');
+    const emailInput = document.getElementById('emailInput');
+    const progressFill = document.getElementById('mailProgressFill');
+    const readyBadge = document.getElementById('mailReadyBadge');
+    const charCount = document.getElementById('mailCharCount');
+
+    function updateFormProgress() {
+      if (!form) return;
+      let score = 0;
+      if (nameInput && nameInput.value.trim().length >= 2) score += 25;
+      if (phoneInput && phoneInput.value.trim().length >= 6) score += 25;
+      if (emailInput && emailInput.value.includes('@') && emailInput.value.includes('.')) score += 25;
+      if (msgInput && msgInput.value.trim().length >= 10) score += 25;
+
+      if (progressFill) progressFill.style.width = `${score}%`;
+      if (readyBadge) {
+        readyBadge.textContent = score === 100 ? 'Ready ✓' : `${score}%`;
+        readyBadge.classList.toggle('ready', score === 100);
+      }
+      if (charCount && msgInput) {
+        charCount.textContent = `${msgInput.value.length} / 600`;
+      }
+    }
+
+    [nameInput, phoneInput, emailInput, msgInput].forEach((el) => {
+      if (el) el.addEventListener('input', updateFormProgress);
+    });
+    updateFormProgress();
+  }
+
+  // ── 9. APPLE SIRI / APPLE INTELLIGENCE ASSISTANT UPGRADE ──────────────────
+  function createSiriOrbMarkup(sizeClass = 'siri-orb-md') {
+    return `
+      <span class="siri-orb ${sizeClass}" aria-hidden="true">
+        <span class="siri-orb-layer siri-l1"></span>
+        <span class="siri-orb-layer siri-l2"></span>
+        <span class="siri-orb-layer siri-l3"></span>
+        <span class="siri-orb-core"></span>
+      </span>
+    `;
+  }
+
+  function initSiriAssistant() {
+    // 0. Ensure floating bottom-left trigger is completely removed
+    const legacyToggle = document.getElementById('ai-chat-toggle');
+    if (legacyToggle) legacyToggle.remove();
+
+    const chatWin = document.getElementById('ai-chat-window');
+    if (!chatWin) return;
+
+    // 1. Ensure Siri icon is present inside the macOS Dock (on every page)
+    const dockList = document.querySelector('.desktop-navbar .nav-links-pill');
+    let dockSiriBtn = document.getElementById('siriDockBtn');
+    if (dockList && !dockSiriBtn) {
+      dockSiriBtn = document.createElement('button');
+      dockSiriBtn.type = 'button';
+      dockSiriBtn.id = 'siriDockBtn';
+      dockSiriBtn.className = 'nav-icon-link nav-dock-utility siri-dock-btn';
+      dockSiriBtn.setAttribute('data-tooltip', 'Siri · Ask AI');
+      dockSiriBtn.setAttribute('aria-label', 'Activate Siri');
+      dockSiriBtn.innerHTML = `
+        <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+          <defs>
+            <linearGradient id="icSiriBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E1B4B"/><stop offset="100%" stop-color="#090D16"/></linearGradient>
+          </defs>
+          <rect class="ic-tile-base siri-dock-tile" x="0" y="0" width="48" height="48" rx="12" fill="url(#icSiriBg)"/>
+        </svg>
+        ${createSiriOrbMarkup('siri-orb-dock')}
+      `;
+      const ccDockBtn = document.getElementById('controlCenterDockBtn');
+      if (ccDockBtn && ccDockBtn.parentElement === dockList) {
+        dockList.insertBefore(dockSiriBtn, ccDockBtn);
+      } else {
+        dockList.appendChild(dockSiriBtn);
+      }
+    }
+
+    // 2. Apple Intelligence viewport edge halo & summon flash
+    let edgeGlow = document.getElementById('siriEdgeGlow');
+    if (!edgeGlow) {
+      edgeGlow = document.createElement('div');
+      edgeGlow.id = 'siriEdgeGlow';
+      edgeGlow.className = 'siri-edge-glow';
+      edgeGlow.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(edgeGlow);
+    }
+
+    // 3. Upgrade chat sheet inner structure into Apple Intelligence Siri UI
+    chatWin.classList.add('siri-sheet');
+    const headerInfo = chatWin.querySelector('.ai-header-info');
+    if (headerInfo) {
+      headerInfo.innerHTML = `
+        ${createSiriOrbMarkup('siri-orb-hero')}
+        <div class="siri-title-stack">
+          <span class="siri-title-main">Siri</span>
+          <span class="siri-title-sub" id="siriStatusText">How can I help?</span>
+        </div>
+      `;
+    }
+
+    const headerEl = chatWin.querySelector('.ai-chat-header');
+    if (headerEl) {
+      let wave = headerEl.querySelector('.siri-waveform');
+      if (!wave) {
+        wave = document.createElement('div');
+        wave.className = 'siri-waveform';
+        wave.setAttribute('aria-hidden', 'true');
+        const closeBtn = headerEl.querySelector('#ai-chat-close');
+        if (closeBtn) headerEl.insertBefore(wave, closeBtn);
+      }
+      wave.innerHTML = '<span></span><span></span><span></span><span></span><span></span><span></span><span></span>';
+    }
+
+    // Upgrade or inject 2x2 Apple Siri Action Cards across all pages
+    const msgBox = document.getElementById('ai-chat-messages');
+    let chipBox = chatWin.querySelector('.ai-chip-container');
+    const cardMeta = [
+      { prompt: "Show me Pavan's featured projects", icon: 'fa-solid fa-layer-group', title: 'Projects', sub: 'StarNote & builds' },
+      { prompt: "What is Pavan's tech stack?", icon: 'fa-solid fa-microchip', title: 'Tech Stack', sub: 'React, Node & AI' },
+      { prompt: "Tell me about Pavan's experience", icon: 'fa-solid fa-briefcase', title: 'Experience', sub: 'Internships & Ed' },
+      { prompt: 'How can I contact Pavan?', icon: 'fa-solid fa-paper-plane', title: 'Contact', sub: 'Email & links' }
+    ];
+    if (!chipBox && msgBox) {
+      chipBox = document.createElement('div');
+      chipBox.className = 'ai-chip-container siri-action-grid';
+      chipBox.innerHTML = cardMeta.map((meta) => `
+        <button class="ai-chip-btn" data-prompt="${meta.prompt}">
+          <span class="siri-chip-ic"><i class="${meta.icon}"></i></span>
+          <span class="siri-chip-copy"><strong>${meta.title}</strong><small>${meta.sub}</small></span>
+        </button>
+      `).join('');
+      chatWin.insertBefore(chipBox, msgBox);
+    } else if (chipBox) {
+      chipBox.classList.add('siri-action-grid');
+      chipBox.querySelectorAll('.ai-chip-btn').forEach((btn, idx) => {
+        if (!btn.querySelector('.siri-chip-ic')) {
+          const meta = cardMeta[idx] || { icon: 'fa-solid fa-sparkles', title: btn.textContent.trim(), sub: 'Ask Siri' };
+          btn.innerHTML = `
+            <span class="siri-chip-ic"><i class="${meta.icon}"></i></span>
+            <span class="siri-chip-copy"><strong>${meta.title}</strong><small>${meta.sub}</small></span>
+          `;
+        }
+      });
+    }
+
+    if (msgBox && chipBox) {
+      const msgObserver = new MutationObserver(() => {
+        if (msgBox.querySelectorAll('.ai-message.user').length > 0) {
+          chipBox.classList.add('compact-chips');
+        }
+      });
+      msgObserver.observe(msgBox, { childList: true });
+    }
+
+    const input = document.getElementById('ai-chat-input');
+    if (input) input.placeholder = 'Ask Siri anything…';
+
+    const sendBtn = document.getElementById('ai-send-btn');
+    if (sendBtn) sendBtn.innerHTML = '<i class="fa-solid fa-arrow-up"></i>';
+
+    // Upgrade any initial robot avatars in static subpage HTML
+    chatWin.querySelectorAll('.ai-message.bot .msg-avatar').forEach((av) => {
+      if (!av.querySelector('.siri-orb')) {
+        av.innerHTML = createSiriOrbMarkup('siri-orb-xs');
+      }
+    });
+
+    // 4. Sync Siri Activation Burst, Dock active state, and Menu Bar state
+    const menuSiriBtn = document.getElementById('macMenuSiriBtn');
+    let wasOpen = !chatWin.classList.contains('hidden');
+    let burstTimer = null;
+
+    const syncSiriVisualState = () => {
+      const isOpen = !chatWin.classList.contains('hidden');
+      if (dockSiriBtn) {
+        dockSiriBtn.classList.toggle('active', isOpen);
+        dockSiriBtn.classList.toggle('siri-active', isOpen);
+      }
+      if (menuSiriBtn) menuSiriBtn.classList.toggle('siri-active', isOpen);
+      edgeGlow.classList.toggle('active', isOpen);
+
+      if (isOpen && !wasOpen) {
+        // Trigger Siri summon wave burst & sheet activation glow
+        clearTimeout(burstTimer);
+        edgeGlow.classList.remove('siri-summon-burst');
+        void edgeGlow.offsetWidth;
+        edgeGlow.classList.add('siri-summon-burst');
+        chatWin.classList.remove('siri-just-activated');
+        void chatWin.offsetWidth;
+        chatWin.classList.add('siri-just-activated');
+        burstTimer = setTimeout(() => {
+          edgeGlow.classList.remove('siri-summon-burst');
+        }, 820);
+      }
+      wasOpen = isOpen;
+    };
+
+    const classObserver = new MutationObserver(syncSiriVisualState);
+    classObserver.observe(chatWin, { attributes: true, attributeFilter: ['class'] });
+    syncSiriVisualState();
+
+    // Pulse waveform when mic is recording
+    const statusText = document.getElementById('siriStatusText');
+    const micBtn = document.getElementById('ai-mic-btn');
+    if (micBtn) {
+      const micObs = new MutationObserver(() => {
+        const recording = micBtn.classList.contains('recording');
+        chatWin.classList.toggle('siri-listening', recording);
+        if (statusText) statusText.textContent = recording ? 'Listening to you…' : 'How can I help?';
+      });
+      micObs.observe(micBtn, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    // Escape key dismisses Siri cleanly like macOS
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !chatWin.classList.contains('hidden')) {
+        if (typeof window.toggleAIChatWindow === 'function') {
+          window.toggleAIChatWindow();
+        }
+      }
+    });
+  }
+
+  function initModernExperienceTabs() {
+    const tabBar = document.getElementById('expFilterTabs');
+    const feed = document.getElementById('expTimelineFeed');
+    if (!tabBar || !feed) return;
+    const streamSurface = feed.querySelector('.exp-stream-surface');
+
+    tabBar.querySelectorAll('[data-exp-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-exp-filter');
+        tabBar.querySelectorAll('[data-exp-filter]').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        feed.querySelectorAll('.exp-entry[data-exp-kind]').forEach((entry) => {
+          const match = filter === 'all' || entry.getAttribute('data-exp-kind') === filter;
+          entry.classList.toggle('exp-hidden', !match);
+        });
+
+        if (streamSurface) {
+          const visibleRows = streamSurface.querySelectorAll('.exp-stream-row:not(.exp-hidden)').length;
+          streamSurface.style.display = visibleRows > 0 ? '' : 'none';
+        }
+      });
+    });
+  }
+
+  // ── 10. LAUNCH-FROM-DOCK TERMINAL GENIE ORIGIN ─────────────────────────────
+  function initTerminalLaunchOrigin() {
+    const overlay = document.getElementById('terminalOverlay');
+    const win = overlay ? overlay.querySelector('.terminal-window') : null;
+    if (!overlay || !win) return;
+
+    function updateTerminalOrigin(sourceEl) {
+      const originEl = (sourceEl && typeof sourceEl.getBoundingClientRect === 'function')
+        ? sourceEl
+        : (document.getElementById('terminalNavBtn') || document.getElementById('macMenuTermBtn'));
+      let dx = 0;
+      let dy = 160;
+      if (originEl) {
+        const r = originEl.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          dx = Math.round((r.left + r.width * 0.5) - window.innerWidth * 0.5);
+          dy = Math.round((r.top + r.height * 0.5) - window.innerHeight * 0.5);
+        }
+      }
+      win.style.setProperty('--launch-dx', `${dx}px`);
+      win.style.setProperty('--launch-dy', `${dy}px`);
+    }
+
+    const origOpen = window.openTerminal;
+    if (typeof origOpen === 'function') {
+      window.openTerminal = function (sourceEl) {
+        updateTerminalOrigin(sourceEl);
+        return origOpen.apply(this, arguments);
+      };
+    }
+
+    const obs = new MutationObserver(() => {
+      if (overlay.classList.contains('open') && !win.style.getPropertyValue('--launch-dx')) {
+        updateTerminalOrigin();
+      }
+    });
+    obs.observe(overlay, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  // ── 11. MACOS APP SWITCHER HUD (ALT+TAB / CMD+SHIFT+A) ─────────────────────
+  function initMacAppSwitcher() {
+    if (document.getElementById('macAppSwitcher')) return;
+
+    const APPS = [
+      { id: 'home', label: 'Finder', icon: 'fa-solid fa-face-smile', bg: 'linear-gradient(145deg, #60B8FF, #0066FF)', action: () => scrollToSection('#home', 'index.html') },
+      { id: 'about', label: 'About', icon: 'fa-solid fa-user', bg: 'linear-gradient(145deg, #8B7DFF, #4F46E5)', action: () => scrollToSection('#about', 'about.html') },
+      { id: 'projects', label: 'Projects', icon: 'fa-solid fa-folder', bg: 'linear-gradient(145deg, #38BDF8, #0284C7)', action: () => scrollToSection('#projects', 'projects.html') },
+      { id: 'skills', label: 'Skills', icon: 'fa-solid fa-code', bg: 'linear-gradient(145deg, #3B9CFF, #1D4ED8)', action: () => scrollToSection('#skills', 'skills.html') },
+      { id: 'experience', label: 'Work', icon: 'fa-solid fa-briefcase', bg: 'linear-gradient(145deg, #FF5E57, #E11D48)', action: () => scrollToSection('#experience', 'experience.html') },
+      { id: 'contact', label: 'Mail', icon: 'fa-solid fa-envelope', bg: 'linear-gradient(145deg, #45C4FF, #007AFF)', action: () => scrollToSection('#contact', 'contact.html') },
+      { id: 'terminal', label: 'Terminal', icon: 'fa-solid fa-terminal', bg: 'linear-gradient(145deg, #34D399, #065F46)', action: () => { if (typeof window.openTerminal === 'function') window.openTerminal(); } },
+      { id: 'siri', label: 'Siri', icon: 'fa-solid fa-wand-magic-sparkles', bg: 'linear-gradient(145deg, #A855F7, #EC4899)', action: () => { if (typeof window.toggleAIChatWindow === 'function') window.toggleAIChatWindow(); } }
+    ];
+
+    const overlay = document.createElement('div');
+    overlay.id = 'macAppSwitcher';
+    overlay.className = 'mac-appswitcher-overlay';
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.innerHTML = `
+      <div class="mac-appswitcher-hud" role="dialog" aria-label="macOS App Switcher">
+        <div class="mac-switcher-list" id="macSwitcherList"></div>
+        <div class="mac-switcher-hint" id="macSwitcherHint">Tab / Arrows to switch · Enter to open · Esc to close</div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    const listEl = document.getElementById('macSwitcherList');
+    let selectedIdx = 0;
+
+    function renderSwitcher() {
+      listEl.innerHTML = APPS.map((app, i) => `
+        <button type="button" class="mac-switcher-item ${i === selectedIdx ? 'active' : ''}" data-sw-idx="${i}">
+          <span class="mac-switcher-tile" style="background: ${app.bg};"><i class="${app.icon}"></i></span>
+          <span class="mac-switcher-name">${app.label}</span>
+        </button>
+      `).join('');
+
+      listEl.querySelectorAll('[data-sw-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.getAttribute('data-sw-idx'), 10);
+          activateApp(idx);
+        });
+      });
+    }
+
+    function openSwitcher(initialIdx = 1) {
+      selectedIdx = ((initialIdx % APPS.length) + APPS.length) % APPS.length;
+      renderSwitcher();
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeSwitcher() {
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+    }
+
+    function activateApp(idx = selectedIdx) {
+      const target = APPS[idx];
+      closeSwitcher();
+      if (target && typeof target.action === 'function') target.action();
+    }
+
+    window.openMacAppSwitcher = openSwitcher;
+    window.closeMacAppSwitcher = closeSwitcher;
+
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) closeSwitcher();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const isOpen = overlay.classList.contains('open');
+      if (e.altKey && e.key === 'Tab') {
+        e.preventDefault();
+        if (!isOpen) openSwitcher(e.shiftKey ? APPS.length - 1 : 1);
+        else {
+          selectedIdx = (selectedIdx + (e.shiftKey ? -1 : 1) + APPS.length) % APPS.length;
+          renderSwitcher();
+        }
+        return;
+      }
+
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        if (isOpen) closeSwitcher();
+        else openSwitcher(0);
+        return;
+      }
+
+      if (!isOpen) return;
+      if (e.key === 'ArrowRight' || e.key === 'Tab') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % APPS.length;
+        renderSwitcher();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + APPS.length) % APPS.length;
+        renderSwitcher();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        activateApp(selectedIdx);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeSwitcher();
+      }
+    });
+
+    document.addEventListener('keyup', (e) => {
+      if (e.key === 'Alt' && overlay.classList.contains('open')) {
+        activateApp(selectedIdx);
+      }
+    });
+  }
+
+  // ── 12. AUTOMATIC CROSS-PLATFORM & VIEWPORT RESPONSIVENESS ENGINE ──────────
+  function initAdaptiveViewportEngine() {
+    const root = document.documentElement;
+    const ua = navigator.userAgent || '';
+    let osName = 'windows';
+    if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) osName = 'ios';
+    else if (/Mac/i.test(ua)) osName = 'mac';
+    else if (/Android/i.test(ua)) osName = 'android';
+    root.setAttribute('data-os', osName);
+
+    let timer = null;
+    function syncMetrics() {
+      const vw = window.innerWidth || 1440;
+      const vh = window.innerHeight || 900;
+      let tier = 'desktop';
+      if (vw <= 385) tier = 'phone-compact';
+      else if (vw <= 640) tier = 'phone';
+      else if (vw <= 1024) tier = 'tablet';
+
+      root.setAttribute('data-device', tier);
+      root.setAttribute('data-orientation', vw >= vh ? 'landscape' : 'portrait');
+
+      let dockSize = 44;
+      let dockGap = 10;
+      if (vw <= 640) {
+        // Fit all 8 phone Dock icons (6 sections + Siri + Control Center) with zero horizontal scroll
+        dockGap = vw <= 380 ? 5 : 6;
+        dockSize = Math.max(33, Math.min(42, Math.floor((vw - 26 - (dockGap * 7) - 18) / 8)));
+      } else if (vw <= 960) {
+        dockGap = 7;
+        dockSize = Math.max(36, Math.min(41, Math.floor((vw - 60) / 14)));
+      }
+
+      root.style.setProperty('--dock-size', `${dockSize}px`);
+      root.style.setProperty('--dock-gap', `${dockGap}px`);
+      root.style.setProperty('--vw-px', `${vw}px`);
+      root.style.setProperty('--vh-px', `${vh}px`);
+    }
+
+    syncMetrics();
+    const onResize = () => {
+      clearTimeout(timer);
+      timer = setTimeout(syncMetrics, 60);
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('orientationchange', onResize, { passive: true });
+  }
+
+  function initAll() {
+    initAdaptiveViewportEngine();
+    injectMacMenuBar();
+    injectControlCenter();
+    enhanceMacWindows();
+    createPaletteModal();
+    initSiriAssistant();
+    initMacDockMagnification();
+    initInteractiveContact();
+    initModernExperienceTabs();
+    initAppleAndDesktopMenus();
+    initTerminalLaunchOrigin();
+    initMacAppSwitcher();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAll);
+  } else {
+    initAll();
+  }
+})();

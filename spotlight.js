@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", () => {
+function initSpotlightReveal() {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (prefersReducedMotion) return;
 
@@ -103,4 +103,10 @@ document.addEventListener("DOMContentLoaded", () => {
     isHovering = false;
     revealImg.style.opacity = "0";
   });
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener("DOMContentLoaded", initSpotlightReveal);
+} else {
+  initSpotlightReveal();
+}

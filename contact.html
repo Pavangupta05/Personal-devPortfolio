@@ -26,17 +26,14 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Pavan's Portfolio" />
   <link rel="apple-touch-icon" href="/app-icon.png" />
-  <script>(function(){if(localStorage.getItem('theme')==='light'){document.documentElement.classList.add('light-mode');}})();</script>
+  <script>(function(){var s=localStorage.getItem('mac_icon_style')||'normal';document.documentElement.setAttribute('data-icon-style',s);document.documentElement.classList.remove('light-mode');})();</script>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
-    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;1,400;1,600&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="spatial-glass.css" />
   
   <!-- GSAP & Lenis -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -102,22 +99,7 @@
 <body>
   <div class="noise-overlay" aria-hidden="true"></div>
   <div class="page-transition-overlay"></div>
-  <script>if (localStorage.getItem('theme') === 'light') document.body.classList.add('light-mode');</script>
-
-  <!-- 3D BOOT SCREEN -->
-  <div id="boot-screen">
-    <div class="boot-content">
-      <div class="boot-logo">SYS.BOOT</div>
-      <div class="boot-bar"><div class="boot-progress"></div></div>
-      <div class="boot-text">INITIALIZING UNIVERSE...</div>
-    </div>
-  </div>
-
-  <!-- PLANET TOOLTIP -->
-  <div id="planet-tooltip" class="planet-tooltip hidden">
-    <div class="tooltip-title">UNKNOWN</div>
-    <div class="tooltip-sub">SECTOR</div>
-  </div>
+  <script>document.body.classList.remove('light-mode');document.body.setAttribute('data-icon-style',localStorage.getItem('mac_icon_style')||'normal');</script>
 
   <!-- Custom Cursor -->
   <div class="cursor"></div>
@@ -172,69 +154,158 @@
   </div>
 
   <div id="scroll-progress"></div>
-  <div class="mobile-nebula">
-    <!-- Aurora Borealis Layers -->
-    <div class="mobile-aurora aurora-1"></div>
-    <div class="mobile-aurora aurora-2"></div>
-    
-    <!-- Shooting Stars -->
-    <div class="shooting-star" style="top: 10%; left: 80%; animation-delay: 0s;"></div>
-    <div class="shooting-star" style="top: 40%; left: 20%; animation-delay: 3s;"></div>
-    <div class="shooting-star" style="top: 70%; left: 90%; animation-delay: 6s;"></div>
-    <div class="shooting-star" style="top: 25%; left: 10%; animation-delay: 9s;"></div>
-    
-    <!-- Cyberpunk Grid Floor -->
-    <div class="mobile-grid-floor"></div>
+  <div class="spatial-ambient-stage" aria-hidden="true">
+    <div class="spatial-orb spatial-orb-1"></div>
+    <div class="spatial-orb spatial-orb-2"></div>
+    <div class="spatial-orb spatial-orb-3"></div>
   </div>
   <canvas id="bg-canvas"></canvas>
 
-  <!-- Desktop Pill Navbar -->
+  <!-- macOS Tahoe / Sequoia Floating Dock -->
   <nav class="desktop-navbar">
-    <div class="nav-glass-container">
+    <div class="nav-glass-container" id="navGlassCapsule">
+      <div class="nav-liquid-circle" id="navLiquidCircle"></div>
+
       <div class="nav-links-pill">
-        <a href="index.html" class="nav-icon" data-page="index">
-          <i class="fa-solid fa-house"></i>
-          <span class="nav-tooltip">Home</span>
-        </a>
-        <a href="about.html" class="nav-icon" data-page="about">
-          <i class="fa-regular fa-user"></i>
-          <span class="nav-tooltip">About</span>
-        </a>
-        <a href="skills.html" class="nav-icon" data-page="skills">
-          <i class="fa-solid fa-code"></i>
-          <span class="nav-tooltip">Skills</span>
-        </a>
-        <a href="experience.html" class="nav-icon" data-page="experience">
-          <i class="fa-solid fa-briefcase"></i>
-          <span class="nav-tooltip">Experience</span>
-        </a>
-        <a href="projects.html" class="nav-icon" data-page="projects">
-          <i class="fa-regular fa-folder-open"></i>
-          <span class="nav-tooltip">Projects</span>
+        <a href="index.html" class="nav-icon-link" data-page="index" data-tooltip="Finder · Home" aria-label="Home">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icFinderL" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60B8FF"/><stop offset="100%" stop-color="#0066FF"/></linearGradient>
+              <linearGradient id="icFinderR" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F5FAFF"/><stop offset="100%" stop-color="#CBE3FF"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icFinderL)"/>
+            <path class="ic-finder-right" d="M25.5 0H36C42.6 0 48 5.4 48 12V36C48 42.6 42.6 48 36 48H24.2C20.4 37.2 21.8 29.8 25.8 26.2L22.6 25.5C22.4 17.5 23.6 8.5 25.5 0Z" fill="url(#icFinderR)"/>
+            <path class="ic-finder-nose" d="M25.5 0C23.6 8.5 22.4 17.5 22.6 25.5L25.8 26.2C21.8 29.8 20.4 37.2 24.2 48" stroke="#0F294A" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.72"/>
+            <rect class="ic-finder-eye" x="13" y="15.5" width="3.2" height="6.2" rx="1.6" fill="#0F294A"/>
+            <rect class="ic-finder-eye" x="31.8" y="15.5" width="3.2" height="6.2" rx="1.6" fill="#0F294A"/>
+            <path class="ic-finder-smile" d="M13 31.5C17.2 35.8 30.8 35.8 35 31.5" stroke="#0F294A" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          </svg>
         </a>
 
-        <a href="contact.html" class="nav-icon" data-page="contact">
-          <i class="fa-solid fa-envelope"></i>
-          <span class="nav-tooltip">Contact</span>
+        <a href="about.html" class="nav-icon-link" data-page="about" data-tooltip="About Me" aria-label="About">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icAboutBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8B7DFF"/><stop offset="100%" stop-color="#4F46E5"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icAboutBg)"/>
+            <rect class="ic-accent-tab" x="39" y="8" width="6" height="7" rx="1.5" fill="#FF5E57"/>
+            <rect class="ic-accent-tab" x="39" y="17" width="6" height="7" rx="1.5" fill="#FFBD2E"/>
+            <rect class="ic-accent-tab" x="39" y="26" width="6" height="7" rx="1.5" fill="#28CD41"/>
+            <rect class="ic-accent-tab" x="39" y="35" width="6" height="5" rx="1.5" fill="#38BDF8"/>
+            <circle class="ic-fg" cx="21.5" cy="18.5" r="6.2" fill="#FFFFFF"/>
+            <path class="ic-fg" d="M10.5 36.5C11.2 30.2 15.6 27 21.5 27C27.4 27 31.8 30.2 32.5 36.5C32.7 37.8 31.7 39 30.4 39H12.6C11.3 39 10.3 37.8 10.5 36.5Z" fill="#FFFFFF" fill-opacity="0.94"/>
+          </svg>
         </a>
-        <a href="javascript:void(0)" onclick="openTerminal()" class="nav-icon" id="terminalNavBtn">
-          <i class="fa-solid fa-terminal"></i>
-          <span class="nav-tooltip">Terminal</span>
-        </a>
-        <a href="javascript:void(0)" onclick="toggleCameraScroll()" class="nav-icon" id="cameraScrollBtn">
-          <i class="fa-solid fa-hand-pointer"></i>
-          <span class="nav-tooltip">Gesture</span>
-        </a>
-        
-        <div class="nav-divider"></div>
 
-        <button id="themeToggleDesktop" class="theme-slider-toggle" aria-label="Toggle Theme" onclick="toggleTheme()">
-          <span class="theme-slider-track">
-            <span class="theme-slider-knob">
-              <i id="themeIconDesktop" class="fa-solid fa-moon"></i>
-            </span>
+        <a href="projects.html" class="nav-icon-link" data-page="projects" data-tooltip="Projects" aria-label="Projects">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icFolderBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
+              <linearGradient id="icFolderFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9BE2FF"/><stop offset="100%" stop-color="#3FB8F6"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icFolderBg)"/>
+            <path class="ic-fg-soft" d="M9 13.5C9 11.8 10.3 10.5 12 10.5H19.2L22 13.5H36C37.7 13.5 39 14.8 39 16.5V22H9V13.5Z" fill="#0369A1"/>
+            <rect class="ic-paper" x="12" y="15.5" width="24" height="10" rx="2" fill="#FFFFFF" fill-opacity="0.92"/>
+            <rect class="ic-folder-plate" x="8" y="18.5" width="32" height="19.5" rx="3.8" fill="url(#icFolderFront)"/>
+            <path d="M9 21H39" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+          </svg>
+        </a>
+
+        <a href="skills.html" class="nav-icon-link" data-page="skills" data-tooltip="Tech Stack" aria-label="Skills">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icDevBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3B9CFF"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icDevBg)"/>
+            <path d="M8 16H40M8 24H40M8 32H40M16 8V40M24 8V40M32 8V40" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+            <path class="ic-fg" d="M17.5 18.2L11.2 24L17.5 29.8M30.5 18.2L36.8 24L30.5 29.8M26.6 15.2L21.4 32.8" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+        </a>
+
+        <a href="experience.html" class="nav-icon-link" data-page="experience" data-tooltip="Experience" aria-label="Experience">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icCalRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF5E57"/><stop offset="100%" stop-color="#E11D48"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base ic-cal-paper" x="0" y="0" width="48" height="48" rx="12" fill="#F8FAFC"/>
+            <path class="ic-cal-header" d="M0 12C0 5.4 5.4 0 12 0H36C42.6 0 48 5.4 48 12V15.5H0V12Z" fill="url(#icCalRed)"/>
+            <text class="ic-cal-month" x="24" y="11.2" text-anchor="middle" font-size="8.2" font-weight="800" fill="#FFFFFF" font-family="-apple-system, sans-serif" letter-spacing="1.1">EXP</text>
+            <text class="ic-cal-day" x="24" y="38.5" text-anchor="middle" font-size="23" font-weight="800" fill="#0F172A" font-family="-apple-system, sans-serif">26</text>
+          </svg>
+        </a>
+
+        <a href="contact.html" class="nav-icon-link active" data-page="contact" data-tooltip="Contact" aria-label="Contact">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icMailBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#45C4FF"/><stop offset="100%" stop-color="#007AFF"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icMailBg)"/>
+            <rect class="ic-fg" x="8" y="13.5" width="32" height="21" rx="3.4" fill="#FFFFFF"/>
+            <path class="ic-mail-flap" d="M9.5 15L24 25.6L38.5 15" stroke="#007AFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M9.8 33L18.2 24.8M38.2 33L29.8 24.8" stroke="rgba(0,122,255,0.35)" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </a>
+
+        <div class="nav-divider" aria-hidden="true"></div>
+
+        <a href="javascript:void(0)" onclick="openTerminal()" class="nav-icon-link" id="terminalNavBtn" data-tooltip="Terminal (⌘J)" aria-label="Terminal">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icTermFrame" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#52525B"/><stop offset="100%" stop-color="#27272A"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icTermFrame)"/>
+            <rect class="ic-term-screen" x="4" y="4" width="40" height="40" rx="9" fill="#0B0D12"/>
+            <path class="ic-term-arrow" d="M11.5 14.5L19.5 20.5L11.5 26.5" stroke="#34D399" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path class="ic-fg" d="M22.5 27.5H33.5" stroke="#F8FAFC" stroke-width="3.0" stroke-linecap="round"/>
+          </svg>
+        </a>
+
+        <a href="javascript:void(0)" onclick="toggleCameraScroll()" class="nav-icon-link" id="cameraScrollBtn" data-tooltip="Gesture Scroll" aria-label="Gesture Control">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icGestBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2DD4BF"/><stop offset="100%" stop-color="#0F766E"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icGestBg)"/>
+            <path class="ic-fg" d="M24 10.5V24.5M18 14.5V24.5M30 14.5V25.5M35 19.5V27C35 33 30.2 37 24.5 37C19.5 37 15.8 33.8 14.2 29L12.5 23.8" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+        </a>
+
+        <button type="button" id="cmdPaletteTrigger" class="nav-icon-link nav-dock-utility" data-tooltip="Spotlight (⌘K)" aria-label="Open Spotlight Search">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icSpotBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#64748B"/><stop offset="100%" stop-color="#334155"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icSpotBg)"/>
+            <circle cx="21.5" cy="21.5" r="9" fill="rgba(56,189,248,0.22)" stroke="#FFFFFF" stroke-width="3.2"/>
+            <path class="ic-fg" d="M28.2 28.2L36.5 36.5" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <button type="button" id="siriDockBtn" class="nav-icon-link nav-dock-utility siri-dock-btn" data-tooltip="Siri · Ask AI" aria-label="Activate Siri">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icSiriBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E1B4B"/><stop offset="100%" stop-color="#090D16"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base siri-dock-tile" x="0" y="0" width="48" height="48" rx="12" fill="url(#icSiriBg)"/>
+          </svg>
+          <span class="siri-orb siri-orb-dock" aria-hidden="true">
+            <span class="siri-orb-layer siri-l1"></span>
+            <span class="siri-orb-layer siri-l2"></span>
+            <span class="siri-orb-layer siri-l3"></span>
+            <span class="siri-orb-core"></span>
           </span>
-          <span class="nav-tooltip">Theme</span>
+        </button>
+
+        <button type="button" id="controlCenterDockBtn" class="nav-theme-circle-btn" data-tooltip="System Settings" aria-label="Open Control Center">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icSetBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9CA3AF"/><stop offset="100%" stop-color="#4B5563"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icSetBg)"/>
+            <circle cx="24" cy="24" r="13.5" fill="#1F2937" stroke="#E5E7EB" stroke-width="2.2"/>
+            <circle cx="24" cy="24" r="5.2" fill="#9CA3AF" stroke="#F9FAFB" stroke-width="1.8"/>
+            <path d="M24 8.5V12.5M24 35.5V39.5M8.5 24H12.5M35.5 24H39.5M13.1 13.1L15.9 15.9M32.1 32.1L34.9 34.9M34.9 13.1L32.1 15.9M15.9 32.1L13.1 34.9" stroke="#F3F4F6" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
         </button>
       </div>
     </div>
@@ -288,94 +359,121 @@
   <!-- Home Section -->
   
 <section id="contact" class="contact">
-    <h2 class="section-title text-reveal">Contact Me</h2>
-    <div class="get-in-touch">
-      <div class="touch-item">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-          <path fill="currentColor"
-            d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z" />
-        </svg>
-        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=pavangupta150605@gmail.com"
-          target="_blank" rel="noopener noreferrer">pavangupta150605@gmail.com</a>
-        <button id="copy-email-btn" onclick="copyEmail()" title="Copy email address" style="background: none; border: 1px solid rgba(0,230,255,0.3); color: #00e6ff; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; margin-left: 8px; transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center;">
-          <i class="fa-regular fa-copy"></i>
-        </button>
-      </div>
-      <div class="touch-item">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-          <path fill="currentColor"
-            d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8zm0 10.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" />
-        </svg>
-        <span>Jaipur, Rajasthan, India</span>
-      </div>
-      <div class="touch-item">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-          <path fill="currentColor"
-            d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.1.37 2.29.57 3.58.57a1 1 0 0 1 1 1V21a1 1 0 0 1-1 1C10.85 22 2 13.15 2 2a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.29.2 2.48.57 3.58a1 1 0 0 1-.24 1.01l-2.21 2.2z" />
-        </svg>
-        <span>+91-8005872338 (Available for Freelance Projects & Internship Opportunities)</span>
-      </div>
-    </div>
+    <div class="contact-modern-grid">
+      <div class="contact-modern-left">
+        <div class="contact-live-badge">
+          <span class="status-live-dot"></span>
+          <span id="contactAvailText">Available for SDE Roles &amp; Freelance</span>
+          <span class="contact-time-sep">&bull;</span>
+          <span id="contactLocalTime">Jaipur IST</span>
+        </div>
 
-    <!-- Calendly Integration for HR/Recruiters -->
-    <div class="recruiter-section">
-      <div class="recruiter-card">
-        <h3 style="margin-bottom: 12px; color: var(--accent); font-size: 1.4rem;">Get in Touch</h3>
-        <p style="margin-bottom: 24px; color: #d2d7e5; font-size: 1.05rem;">Let's Start the Conversation</p>
-        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
-          <a href="https://calendly.com/pavangupta150605/30min" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-calendly">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" style="margin-right: 8px;"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM9 14H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2zm-8 4H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2z"/></svg>
-            Schedule via Calendly
+        <h2 class="section-title text-reveal contact-modern-title">Let's build something <span class="serif-italic">remarkable.</span></h2>
+        <p class="contact-modern-sub">Have a product idea, engineering role, or collaboration in mind? Send a message or grab a quick call &mdash; I reply within 24 hours.</p>
+
+        <div class="contact-direct-links">
+          <div class="contact-direct-row">
+            <span class="contact-direct-ic ic-sky"><i class="fa-solid fa-envelope"></i></span>
+            <div class="contact-direct-meta">
+              <small>Email</small>
+              <a href="https://mail.google.com/mail/?view=cm&fs=1&to=pavangupta150605@gmail.com" target="_blank" rel="noopener noreferrer">pavangupta150605@gmail.com</a>
+            </div>
+            <button type="button" id="copy-email-btn" onclick="copyEmail()" class="contact-icon-action" title="Copy email address" aria-label="Copy email">
+              <i class="fa-regular fa-copy"></i> Copy
+            </button>
+          </div>
+
+          <div class="contact-direct-row">
+            <span class="contact-direct-ic ic-emerald"><i class="fa-solid fa-phone"></i></span>
+            <div class="contact-direct-meta">
+              <small>Phone &amp; WhatsApp</small>
+              <a href="tel:+918005872338">+91 80058 72338</a>
+            </div>
+            <div class="contact-direct-btns">
+              <button type="button" id="copy-phone-btn" class="contact-icon-action" data-copy-phone="+918005872338" title="Copy phone number" aria-label="Copy phone">
+                <i class="fa-regular fa-copy"></i> Copy
+              </button>
+              <a href="https://wa.me/918005872338" target="_blank" rel="noopener noreferrer" class="contact-icon-action ic-wa" title="Message on WhatsApp" aria-label="WhatsApp">
+                <i class="fa-brands fa-whatsapp"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-modern-cta-row">
+          <a href="https://calendly.com/pavangupta150605/30min" target="_blank" rel="noopener noreferrer" class="btn btn-primary contact-book-btn">
+            <i class="fa-regular fa-calendar-check"></i> Book a Call
           </a>
-          <a href="tel:+918005872338" class="btn btn-secondary btn-call">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" style="margin-right: 8px;"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>
-            Call Now
-          </a>
-          <a href="data:text/vcard;charset=utf-8,BEGIN:VCARD%0AVERSION:3.0%0AN:Gupta;Pavan%0AFN:Pavan Kumar Gupta%0ATITLE:Full Stack Developer%0AEMAIL:pavangupta150605@gmail.com%0ATEL:+918005872338%0AURL:https://github.com/Pavangupta05%0AEND:VCARD" download="Pavan_Kumar_Gupta.vcf" class="btn btn-secondary" style="border-color: rgba(48,209,88,0.3); color: #30D158;">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" style="margin-right: 8px;"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm5 12H7v-1.5c0-1.67 3.33-2.5 5-2.5s5 .83 5 2.5V18z"/></svg>
-            Save Contact
-          </a>
+          <div class="contact-social-circles">
+            <a href="https://github.com/Pavangupta05" target="_blank" rel="noopener noreferrer" class="contact-circle-link" title="GitHub" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+            <a href="https://www.linkedin.com/in/pavan-kumar-gupta-837089290/" target="_blank" rel="noopener noreferrer" class="contact-circle-link" title="LinkedIn" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="https://www.instagram.com/pavan.sync/?hl=en" target="_blank" rel="noopener noreferrer" class="contact-circle-link" title="Instagram" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="data:text/vcard;charset=utf-8,BEGIN:VCARD%0AVERSION:3.0%0AN:Gupta;Pavan%0AFN:Pavan Kumar Gupta%0ATITLE:Full Stack Developer%0AEMAIL:pavangupta150605@gmail.com%0ATEL:+918005872338%0AURL:https://github.com/Pavangupta05%0AEND:VCARD" download="Pavan_Kumar_Gupta.vcf" class="contact-circle-link" title="Save Contact vCard" aria-label="Save Contact vCard"><i class="fa-solid fa-address-book"></i></a>
+          </div>
         </div>
       </div>
+
+      <form class="contact-form contact-modern-form" id="contactForm" action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value="86f640ca-e776-49de-8471-917bc6cb8fd4">
+        <input type="hidden" name="subject" id="contactSubjectInput" value="Full-Stack SDE Opportunity">
+        <input type="hidden" name="preferred_slot" id="contactSlotInput" value="">
+
+        <div class="contact-form-head">
+          <div>
+            <h3>Send a note</h3>
+            <p id="mailLiveSubject">Full-Stack SDE Opportunity</p>
+          </div>
+          <span class="contact-form-status" id="mailReadyBadge">Ready</span>
+        </div>
+
+        <div class="contact-topic-pills" id="contactTopicChips">
+          <button type="button" class="contact-chip-btn active" data-topic="Full-Stack SDE Opportunity">SDE Role</button>
+          <button type="button" class="contact-chip-btn" data-topic="Freelance Web Project">Freelance</button>
+          <button type="button" class="contact-chip-btn" data-topic="AI / MERN Collaboration">AI / Collab</button>
+          <button type="button" class="contact-chip-btn" data-topic="Quick Intro / Coffee Chat">Quick Chat</button>
+        </div>
+
+        <div class="contact-modern-row2">
+          <div class="form-group">
+            <label for="nameInput" class="form-label">Your Name</label>
+            <input type="text" name="name" id="nameInput" placeholder="Pavan Gupta" required minlength="2" />
+            <span class="form-error" id="nameError"></span>
+          </div>
+          <div class="form-group">
+            <label for="emailInput" class="form-label">Email Address</label>
+            <input type="email" name="email" id="emailInput" placeholder="you@company.com" required />
+            <span class="form-error" id="emailError"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="phoneInput" class="form-label">Phone Number</label>
+          <input type="tel" name="phone" id="phoneInput" placeholder="+91 98765 43210" required />
+          <span class="form-error" id="phoneError"></span>
+        </div>
+
+        <div class="form-group">
+          <div class="contact-msg-top">
+            <label for="messageInput" class="form-label">Message</label>
+            <div class="contact-tpl-row" id="contactTemplateChips">
+              <button type="button" class="mail-mini-tpl" data-tpl="hire">Role Intro</button>
+              <button type="button" class="mail-mini-tpl" data-tpl="build">Project Scope</button>
+              <button type="button" class="mail-mini-tpl" data-tpl="chat">Quick Call</button>
+            </div>
+          </div>
+          <textarea name="message" id="messageInput" rows="4" maxlength="600" placeholder="Tell me about your role, project idea, or timeline..." required minlength="10"></textarea>
+          <div class="mail-msg-footer">
+            <span class="form-error" id="messageError"></span>
+            <span class="mail-char-count" id="mailCharCount">0 / 600</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary contact-submit-btn" id="submitBtn">
+          <span class="btn-text">Send Message <i class="fa-solid fa-arrow-right"></i></span>
+          <i class="fa-solid fa-circle-notch fa-spin spinner" style="display: none;"></i>
+        </button>
+      </form>
     </div>
-
-    <div class="contact-divider scroll-reveal">
-      <div class="divider-line"></div>
-      <span>OR SEND A MESSAGE</span>
-      <div class="divider-line"></div>
-    </div>
-    <form class="contact-form ios-form" id="contactForm" action="https://api.web3forms.com/submit" method="POST">
-      <!-- Web3Forms Access Key -->
-      <input type="hidden" name="access_key" value="86f640ca-e776-49de-8471-917bc6cb8fd4">
-      
-      
-
-      <div class="form-group">
-        <label for="nameInput" class="form-label">Full Name</label>
-        <input type="text" name="name" id="nameInput" placeholder="Enter your full name" required minlength="2" />
-        <span class="form-error" id="nameError"></span>
-      </div>
-      <div class="form-group">
-        <label for="emailInput" class="form-label">Email Address</label>
-        <input type="email" name="email" id="emailInput" placeholder="Enter your email" required />
-        <span class="form-error" id="emailError"></span>
-      </div>
-      <div class="form-group">
-        <label for="phoneInput" class="form-label">Phone Number</label>
-        <input type="tel" name="phone" id="phoneInput" placeholder="Enter your phone number" required />
-        <span class="form-error" id="phoneError"></span>
-      </div>
-      <div class="form-group">
-        <label for="messageInput" class="form-label">Message</label>
-        <textarea name="message" id="messageInput" rows="5" placeholder="Share your query or message here..." required minlength="10"></textarea>
-        <span class="form-error" id="messageError"></span>
-      </div>
-      <button type="submit" class="btn btn-primary" id="submitBtn">
-        <span class="btn-text">Send Message</span>
-        <i class="fa-solid fa-circle-notch fa-spin spinner" style="display: none;"></i>
-      </button>
-    </form>
-
   </section>
 
 
@@ -1000,12 +1098,7 @@
   <!-- Interactive Skill Level Tooltip -->
   <div id="skill-tooltip" class="skill-tooltip"></div>
 
-  <!-- AI Voice Assistant & Chatbot UI -->
-  <button id="ai-chat-toggle" class="ai-floating-btn" aria-label="Open AI Assistant" onclick="toggleAIChatWindow(event)">
-    <i class="fa-solid fa-robot"></i>
-  </button>
-
-  <div id="ai-chat-window" class="ai-chat-window hidden" aria-hidden="true">
+  <div id="ai-chat-window" class="ai-chat-window siri-sheet hidden" aria-hidden="true">
     <div class="ai-chat-header">
       <div class="ai-header-info">
         <i class="fa-solid fa-robot" style="color:#00E6FF;"></i>
@@ -1031,9 +1124,10 @@
       </button>
     </div>
   </div>
-  <script src="theme.js"></script>
-
-  <script src="text-reveal.js"></script>
-  <script src="magic-cursor.js"></script>
+  <script type="module" src="theme.js"></script>
+  <script type="module" src="fluid-shader.js"></script>
+  <script type="module" src="text-reveal.js"></script>
+  <script type="module" src="magic-cursor.js"></script>
+  <script type="module" src="spatial-glass.js"></script>
 </body>
 </html>

@@ -26,17 +26,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Pavan's Portfolio" />
   <link rel="apple-touch-icon" href="/app-icon.png" />
-  <script>(function(){if(localStorage.getItem('theme')==='light'){document.documentElement.classList.add('light-mode');}})();</script>
+  <script>(function(){var s=localStorage.getItem('mac_icon_style')||'normal';document.documentElement.setAttribute('data-icon-style',s);document.documentElement.classList.remove('light-mode');})();</script>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
-    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;1,400;1,600&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="spatial-glass.css" />
   
   <!-- GSAP & Lenis -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -102,22 +98,7 @@
 <body>
   <div class="noise-overlay" aria-hidden="true"></div>
   <div class="page-transition-overlay"></div>
-  <script>if (localStorage.getItem('theme') === 'light') document.body.classList.add('light-mode');</script>
-
-  <!-- 3D BOOT SCREEN -->
-  <div id="boot-screen">
-    <div class="boot-content">
-      <div class="boot-logo">SYS.BOOT</div>
-      <div class="boot-bar"><div class="boot-progress"></div></div>
-      <div class="boot-text">INITIALIZING UNIVERSE...</div>
-    </div>
-  </div>
-
-  <!-- PLANET TOOLTIP -->
-  <div id="planet-tooltip" class="planet-tooltip hidden">
-    <div class="tooltip-title">UNKNOWN</div>
-    <div class="tooltip-sub">SECTOR</div>
-  </div>
+  <script>document.body.classList.remove('light-mode');document.body.setAttribute('data-icon-style',localStorage.getItem('mac_icon_style')||'normal');</script>
 
   <!-- Custom Cursor -->
   <div class="cursor"></div>
@@ -172,65 +153,158 @@
   </div>
 
   <div id="scroll-progress"></div>
-  <div class="mobile-nebula">
-    <!-- Aurora Borealis Layers -->
-    <div class="mobile-aurora aurora-1"></div>
-    <div class="mobile-aurora aurora-2"></div>
-    
-    <!-- Shooting Stars -->
-    <div class="shooting-star" style="top: 10%; left: 80%; animation-delay: 0s;"></div>
-    <div class="shooting-star" style="top: 40%; left: 20%; animation-delay: 3s;"></div>
-    <div class="shooting-star" style="top: 70%; left: 90%; animation-delay: 6s;"></div>
-    <div class="shooting-star" style="top: 25%; left: 10%; animation-delay: 9s;"></div>
-    
-    <!-- Cyberpunk Grid Floor -->
-    <div class="mobile-grid-floor"></div>
+  <div class="spatial-ambient-stage" aria-hidden="true">
+    <div class="spatial-orb spatial-orb-1"></div>
+    <div class="spatial-orb spatial-orb-2"></div>
+    <div class="spatial-orb spatial-orb-3"></div>
   </div>
   <canvas id="bg-canvas"></canvas>
 
-  <!-- Desktop Pill Navbar -->
+  <!-- macOS Tahoe / Sequoia Floating Dock -->
   <nav class="desktop-navbar">
-    <div class="nav-glass-container">
+    <div class="nav-glass-container" id="navGlassCapsule">
+      <div class="nav-liquid-circle" id="navLiquidCircle"></div>
+
       <div class="nav-links-pill">
-        <a href="index.html" class="nav-icon" data-page="index">
-          <i class="fa-solid fa-house"></i>
-          <span class="nav-tooltip">Home</span>
-        </a>
-        <a href="about.html" class="nav-icon" data-page="about">
-          <i class="fa-regular fa-user"></i>
-          <span class="nav-tooltip">About</span>
-        </a>
-        <a href="skills.html" class="nav-icon" data-page="skills">
-          <i class="fa-solid fa-code"></i>
-          <span class="nav-tooltip">Skills</span>
-        </a>
-        <a href="experience.html" class="nav-icon" data-page="experience">
-          <i class="fa-solid fa-briefcase"></i>
-          <span class="nav-tooltip">Experience</span>
-        </a>
-        <a href="projects.html" class="nav-icon" data-page="projects">
-          <i class="fa-regular fa-folder-open"></i>
-          <span class="nav-tooltip">Projects</span>
+        <a href="index.html" class="nav-icon-link" data-page="index" data-tooltip="Finder · Home" aria-label="Home">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icFinderL" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60B8FF"/><stop offset="100%" stop-color="#0066FF"/></linearGradient>
+              <linearGradient id="icFinderR" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F5FAFF"/><stop offset="100%" stop-color="#CBE3FF"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icFinderL)"/>
+            <path class="ic-finder-right" d="M25.5 0H36C42.6 0 48 5.4 48 12V36C48 42.6 42.6 48 36 48H24.2C20.4 37.2 21.8 29.8 25.8 26.2L22.6 25.5C22.4 17.5 23.6 8.5 25.5 0Z" fill="url(#icFinderR)"/>
+            <path class="ic-finder-nose" d="M25.5 0C23.6 8.5 22.4 17.5 22.6 25.5L25.8 26.2C21.8 29.8 20.4 37.2 24.2 48" stroke="#0F294A" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.72"/>
+            <rect class="ic-finder-eye" x="13" y="15.5" width="3.2" height="6.2" rx="1.6" fill="#0F294A"/>
+            <rect class="ic-finder-eye" x="31.8" y="15.5" width="3.2" height="6.2" rx="1.6" fill="#0F294A"/>
+            <path class="ic-finder-smile" d="M13 31.5C17.2 35.8 30.8 35.8 35 31.5" stroke="#0F294A" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          </svg>
         </a>
 
-        <a href="contact.html" class="nav-icon" data-page="contact">
-          <i class="fa-solid fa-envelope"></i>
-          <span class="nav-tooltip">Contact</span>
+        <a href="about.html" class="nav-icon-link active" data-page="about" data-tooltip="About Me" aria-label="About">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icAboutBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8B7DFF"/><stop offset="100%" stop-color="#4F46E5"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icAboutBg)"/>
+            <rect class="ic-accent-tab" x="39" y="8" width="6" height="7" rx="1.5" fill="#FF5E57"/>
+            <rect class="ic-accent-tab" x="39" y="17" width="6" height="7" rx="1.5" fill="#FFBD2E"/>
+            <rect class="ic-accent-tab" x="39" y="26" width="6" height="7" rx="1.5" fill="#28CD41"/>
+            <rect class="ic-accent-tab" x="39" y="35" width="6" height="5" rx="1.5" fill="#38BDF8"/>
+            <circle class="ic-fg" cx="21.5" cy="18.5" r="6.2" fill="#FFFFFF"/>
+            <path class="ic-fg" d="M10.5 36.5C11.2 30.2 15.6 27 21.5 27C27.4 27 31.8 30.2 32.5 36.5C32.7 37.8 31.7 39 30.4 39H12.6C11.3 39 10.3 37.8 10.5 36.5Z" fill="#FFFFFF" fill-opacity="0.94"/>
+          </svg>
         </a>
-        <a href="javascript:void(0)" onclick="openTerminal()" class="nav-icon" id="terminalNavBtn">
-          <i class="fa-solid fa-terminal"></i>
-          <span class="nav-tooltip">Terminal</span>
-        </a>
-        <a href="javascript:void(0)" onclick="toggleCameraScroll()" class="nav-icon" id="cameraScrollBtn">
-          <i class="fa-solid fa-hand-pointer"></i>
-          <span class="nav-tooltip">Gesture</span>
-        </a>
-        
-        <div class="nav-divider"></div>
 
-        <button id="themeToggleDesktop" class="theme-toggle nav-icon" aria-label="Toggle Theme" onclick="toggleTheme()">
-          <i id="themeIconDesktop" class="fa-solid fa-moon"></i>
-          <span class="nav-tooltip">Theme</span>
+        <a href="projects.html" class="nav-icon-link" data-page="projects" data-tooltip="Projects" aria-label="Projects">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icFolderBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
+              <linearGradient id="icFolderFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9BE2FF"/><stop offset="100%" stop-color="#3FB8F6"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icFolderBg)"/>
+            <path class="ic-fg-soft" d="M9 13.5C9 11.8 10.3 10.5 12 10.5H19.2L22 13.5H36C37.7 13.5 39 14.8 39 16.5V22H9V13.5Z" fill="#0369A1"/>
+            <rect class="ic-paper" x="12" y="15.5" width="24" height="10" rx="2" fill="#FFFFFF" fill-opacity="0.92"/>
+            <rect class="ic-folder-plate" x="8" y="18.5" width="32" height="19.5" rx="3.8" fill="url(#icFolderFront)"/>
+            <path d="M9 21H39" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+          </svg>
+        </a>
+
+        <a href="skills.html" class="nav-icon-link" data-page="skills" data-tooltip="Tech Stack" aria-label="Skills">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icDevBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3B9CFF"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icDevBg)"/>
+            <path d="M8 16H40M8 24H40M8 32H40M16 8V40M24 8V40M32 8V40" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+            <path class="ic-fg" d="M17.5 18.2L11.2 24L17.5 29.8M30.5 18.2L36.8 24L30.5 29.8M26.6 15.2L21.4 32.8" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+        </a>
+
+        <a href="experience.html" class="nav-icon-link" data-page="experience" data-tooltip="Experience" aria-label="Experience">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icCalRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF5E57"/><stop offset="100%" stop-color="#E11D48"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base ic-cal-paper" x="0" y="0" width="48" height="48" rx="12" fill="#F8FAFC"/>
+            <path class="ic-cal-header" d="M0 12C0 5.4 5.4 0 12 0H36C42.6 0 48 5.4 48 12V15.5H0V12Z" fill="url(#icCalRed)"/>
+            <text class="ic-cal-month" x="24" y="11.2" text-anchor="middle" font-size="8.2" font-weight="800" fill="#FFFFFF" font-family="-apple-system, sans-serif" letter-spacing="1.1">EXP</text>
+            <text class="ic-cal-day" x="24" y="38.5" text-anchor="middle" font-size="23" font-weight="800" fill="#0F172A" font-family="-apple-system, sans-serif">26</text>
+          </svg>
+        </a>
+
+        <a href="contact.html" class="nav-icon-link" data-page="contact" data-tooltip="Contact" aria-label="Contact">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icMailBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#45C4FF"/><stop offset="100%" stop-color="#007AFF"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icMailBg)"/>
+            <rect class="ic-fg" x="8" y="13.5" width="32" height="21" rx="3.4" fill="#FFFFFF"/>
+            <path class="ic-mail-flap" d="M9.5 15L24 25.6L38.5 15" stroke="#007AFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M9.8 33L18.2 24.8M38.2 33L29.8 24.8" stroke="rgba(0,122,255,0.35)" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </a>
+
+        <div class="nav-divider" aria-hidden="true"></div>
+
+        <a href="javascript:void(0)" onclick="openTerminal()" class="nav-icon-link" id="terminalNavBtn" data-tooltip="Terminal (⌘J)" aria-label="Terminal">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icTermFrame" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#52525B"/><stop offset="100%" stop-color="#27272A"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icTermFrame)"/>
+            <rect class="ic-term-screen" x="4" y="4" width="40" height="40" rx="9" fill="#0B0D12"/>
+            <path class="ic-term-arrow" d="M11.5 14.5L19.5 20.5L11.5 26.5" stroke="#34D399" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path class="ic-fg" d="M22.5 27.5H33.5" stroke="#F8FAFC" stroke-width="3.0" stroke-linecap="round"/>
+          </svg>
+        </a>
+
+        <a href="javascript:void(0)" onclick="toggleCameraScroll()" class="nav-icon-link" id="cameraScrollBtn" data-tooltip="Gesture Scroll" aria-label="Gesture Control">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icGestBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2DD4BF"/><stop offset="100%" stop-color="#0F766E"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icGestBg)"/>
+            <path class="ic-fg" d="M24 10.5V24.5M18 14.5V24.5M30 14.5V25.5M35 19.5V27C35 33 30.2 37 24.5 37C19.5 37 15.8 33.8 14.2 29L12.5 23.8" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+        </a>
+
+        <button type="button" id="cmdPaletteTrigger" class="nav-icon-link nav-dock-utility" data-tooltip="Spotlight (⌘K)" aria-label="Open Spotlight Search">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icSpotBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#64748B"/><stop offset="100%" stop-color="#334155"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icSpotBg)"/>
+            <circle cx="21.5" cy="21.5" r="9" fill="rgba(56,189,248,0.22)" stroke="#FFFFFF" stroke-width="3.2"/>
+            <path class="ic-fg" d="M28.2 28.2L36.5 36.5" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <button type="button" id="siriDockBtn" class="nav-icon-link nav-dock-utility siri-dock-btn" data-tooltip="Siri · Ask AI" aria-label="Activate Siri">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icSiriBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E1B4B"/><stop offset="100%" stop-color="#090D16"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base siri-dock-tile" x="0" y="0" width="48" height="48" rx="12" fill="url(#icSiriBg)"/>
+          </svg>
+          <span class="siri-orb siri-orb-dock" aria-hidden="true">
+            <span class="siri-orb-layer siri-l1"></span>
+            <span class="siri-orb-layer siri-l2"></span>
+            <span class="siri-orb-layer siri-l3"></span>
+            <span class="siri-orb-core"></span>
+          </span>
+        </button>
+
+        <button type="button" id="controlCenterDockBtn" class="nav-theme-circle-btn" data-tooltip="System Settings" aria-label="Open Control Center">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icSetBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9CA3AF"/><stop offset="100%" stop-color="#4B5563"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icSetBg)"/>
+            <circle cx="24" cy="24" r="13.5" fill="#1F2937" stroke="#E5E7EB" stroke-width="2.2"/>
+            <circle cx="24" cy="24" r="5.2" fill="#9CA3AF" stroke="#F9FAFB" stroke-width="1.8"/>
+            <path d="M24 8.5V12.5M24 35.5V39.5M8.5 24H12.5M35.5 24H39.5M13.1 13.1L15.9 15.9M32.1 32.1L34.9 34.9M34.9 13.1L32.1 15.9M15.9 32.1L13.1 34.9" stroke="#F3F4F6" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
         </button>
       </div>
     </div>
@@ -284,53 +358,44 @@
   <!-- Home Section -->
   
 <section id="about" class="section">
-    
-    <div class="about-container">
-      <div class="about-img">
-        
-<div class="profile-photo-wrap" id="spotlightWrap">
-  <img src="Base_image.png" alt="Pavan's Profile Base Photo" class="photo-base">
-  <img src="Reaveal_image.png" alt="Pavan's Profile Reveal Photo" class="photo-reveal" aria-hidden="true">
-</div>
-
-      </div>
-      <div class="about-text">
-        <div class="about-tag-badge">
-          <span class="pulse-dot"></span> ABOUT ME
+    <div class="about-editorial-grid">
+      <div class="about-editorial-aside">
+        <span class="exp-eyebrow">About</span>
+        <h2 class="section-title text-reveal">About <span class="serif-italic">me.</span></h2>
+        <p class="about-lead-heading">Building Scalable Web Applications &amp; Crisp Digital Interfaces</p>
+        <div class="about-actions">
+          <a class="btn btn-primary" href="./Resume.pdf" download="Pavan_Kumar_Gupta_Resume.pdf" target="_blank" rel="noopener noreferrer">
+            <i class="fa-solid fa-download"></i> Download Resume
+          </a>
+          <a class="btn btn-secondary" href="contact.html">
+            <i class="fa-solid fa-paper-plane"></i> Let's Talk
+          </a>
         </div>
-        <h2 class="about-heading gradient-title">Building Scalable Applications & Modern Digital Experiences</h2>
-        
-        <p class="text-reveal about-description">
-          I am a passionate <strong>Full Stack MERN Developer</strong> specializing in architecting high-performance, visually captivating, and user-centric web applications. Currently pursuing my B.Tech in IT at <strong>JECRC, Jaipur (2023–2027)</strong>, I combine technical rigor with intuitive UI design to bring ideas to life.
-        </p>
-        <p class="text-reveal about-description" style="margin-top: 14px;">
-          My focus is on engineering production-grade solutions that solve real problems. From real-time communication platforms like <strong>TalkNow</strong> to intelligent AI tools like <strong>StarNote</strong>, I write clean, modular, and scalable code built for speed and reliability.
-        </p>
+      </div>
 
-        <!-- Quick Stats Grid -->
-        <div class="about-stats-grid">
+      <div class="about-editorial-body">
+        <div class="about-glass-card">
+          <p class="text-reveal about-description">
+            I am a passionate <strong>Full Stack MERN Developer</strong> specializing in architecting fast, responsive, and user-centric web applications from Jaipur. I combine solid backend engineering with refined interface craft to ship complete digital products.
+          </p>
+          <p class="text-reveal about-description">
+            From real-time WebSocket communication apps like <strong>TalkNow</strong> to Gemini-powered study workflows like <strong>StarNote</strong>, I focus on modular code, clean design systems, and dependable production performance.
+          </p>
+        </div>
+
+        <div class="about-stats-grid about-stats-modern">
           <div class="stat-card">
             <span class="stat-number">10+</span>
-            <span class="stat-label">Full Stack Projects</span>
+            <span class="stat-label">Full-Stack Builds</span>
           </div>
           <div class="stat-card">
             <span class="stat-number">MERN + AI</span>
-            <span class="stat-label">Core Tech Stack</span>
+            <span class="stat-label">Core Stack</span>
           </div>
           <div class="stat-card">
             <span class="stat-number">100%</span>
             <span class="stat-label">Production Focus</span>
           </div>
-        </div>
-
-        <div class="about-actions">
-          <a class="btn-resume primary-glow-btn"
-            href="./Resume.pdf" download="Pavan_Kumar_Gupta_Resume.pdf" target="_blank" rel="noopener noreferrer">
-            <i class="fa-solid fa-download"></i> Download Resume
-          </a>
-          <a class="btn-secondary-glow" href="contact.html">
-            <i class="fa-solid fa-paper-plane"></i> Let's Talk
-          </a>
         </div>
       </div>
     </div>
@@ -956,12 +1021,7 @@
   <!-- Interactive Skill Level Tooltip -->
   <div id="skill-tooltip" class="skill-tooltip"></div>
 
-  <!-- AI Voice Assistant & Chatbot UI -->
-  <button id="ai-chat-toggle" class="ai-floating-btn" aria-label="Open AI Assistant" onclick="toggleAIChatWindow(event)">
-    <i class="fa-solid fa-robot"></i>
-  </button>
-
-  <div id="ai-chat-window" class="ai-chat-window hidden" aria-hidden="true">
+  <div id="ai-chat-window" class="ai-chat-window siri-sheet hidden" aria-hidden="true">
     <div class="ai-chat-header">
       <div class="ai-header-info">
         <i class="fa-solid fa-robot" style="color:#00E6FF;"></i>
@@ -987,10 +1047,10 @@
       </button>
     </div>
   </div>
-  <script src="theme.js"></script>
-
-  <script src="text-reveal.js"></script>
-  <script src="spotlight.js"></script>
-  <script src="magic-cursor.js"></script>
+  <script type="module" src="theme.js"></script>
+  <script type="module" src="fluid-shader.js"></script>
+  <script type="module" src="text-reveal.js"></script>
+  <script type="module" src="magic-cursor.js"></script>
+  <script type="module" src="spatial-glass.js"></script>
 </body>
 </html>

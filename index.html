@@ -26,17 +26,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Pavan's Portfolio" />
   <link rel="apple-touch-icon" href="/app-icon.png" />
-  <script>(function(){if(localStorage.getItem('theme')==='light'){document.documentElement.classList.add('light-mode');}})();</script>
+  <script>(function(){var s=localStorage.getItem('mac_icon_style')||'normal';document.documentElement.setAttribute('data-icon-style',s);document.documentElement.classList.remove('light-mode');})();</script>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
-    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;1,400;1,600&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="spatial-glass.css" />
   
   <!-- GSAP & Lenis -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -102,22 +98,7 @@
 <body>
   <div class="noise-overlay" aria-hidden="true"></div>
   <div class="page-transition-overlay"></div>
-  <script>if (localStorage.getItem('theme') === 'light') document.body.classList.add('light-mode');</script>
-
-  <!-- 3D BOOT SCREEN -->
-  <div id="boot-screen">
-    <div class="boot-content">
-      <div class="boot-logo">SYS.BOOT</div>
-      <div class="boot-bar"><div class="boot-progress"></div></div>
-      <div class="boot-text">INITIALIZING UNIVERSE...</div>
-    </div>
-  </div>
-
-  <!-- PLANET TOOLTIP -->
-  <div id="planet-tooltip" class="planet-tooltip hidden">
-    <div class="tooltip-title">UNKNOWN</div>
-    <div class="tooltip-sub">SECTOR</div>
-  </div>
+  <script>document.body.classList.remove('light-mode');document.body.setAttribute('data-icon-style',localStorage.getItem('mac_icon_style')||'normal');</script>
 
   <!-- Custom Cursor -->
   <div class="cursor"></div>
@@ -139,68 +120,172 @@
   </svg>
 
 
-  <!-- ===== MINIMAL LOADING SCREEN (DISABLED) ===== -->
-  <div id="loader-overlay" style="display: none !important;"></div>
-  <script>
-  document.body.classList.remove('loading');
-  </script>
-
-
-  <!-- Left Social Sidebar Removed (Replaced by 3D Isometric Social Deck) -->
-
   <div id="scroll-progress"></div>
-  <div class="mobile-nebula">
-    <!-- Aurora Borealis Layers -->
-    <div class="mobile-aurora aurora-1"></div>
-    <div class="mobile-aurora aurora-2"></div>
-    
-    <!-- Shooting Stars -->
-    <div class="shooting-star" style="top: 10%; left: 80%; animation-delay: 0s;"></div>
-    <div class="shooting-star" style="top: 40%; left: 20%; animation-delay: 3s;"></div>
-    <div class="shooting-star" style="top: 70%; left: 90%; animation-delay: 6s;"></div>
-    <div class="shooting-star" style="top: 25%; left: 10%; animation-delay: 9s;"></div>
-    
-    <!-- Cyberpunk Grid Floor -->
-    <div class="mobile-grid-floor"></div>
+  <!-- Spatial Ambient Glass Backdrop (Apple / Arc style soft depth orbs) -->
+  <div class="spatial-ambient-stage" aria-hidden="true">
+    <div class="spatial-orb spatial-orb-1"></div>
+    <div class="spatial-orb spatial-orb-2"></div>
+    <div class="spatial-orb spatial-orb-3"></div>
   </div>
   <canvas id="bg-canvas"></canvas>
 
-  <!-- iOS 26 Liquid Glass Navbar (Icon-Only Refraction Pill with Liquid Circle) -->
+  <!-- Tactile Spatial Glass Navbar (Hover Tooltips + Liquid Lens + Cmd+K) -->
   <nav class="desktop-navbar" id="desktopNavbar">
     <div class="nav-glass-container" id="navGlassCapsule">
       <!-- Dynamic Liquid Circle that glides and morphs to active item -->
       <div class="nav-liquid-circle" id="navLiquidCircle"></div>
 
       <div class="nav-links-pill">
-        <a href="#home" class="nav-icon-link active" data-page="index" aria-label="Home">
-          <i class="fa-solid fa-house"></i>
+        <!-- 1. Finder (Home) -->
+        <a href="#home" class="nav-icon-link active" data-page="index" data-tooltip="Finder · Home" aria-label="Home">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icFinderL" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60B8FF"/><stop offset="100%" stop-color="#0066FF"/></linearGradient>
+              <linearGradient id="icFinderR" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F5FAFF"/><stop offset="100%" stop-color="#CBE3FF"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icFinderL)"/>
+            <path class="ic-finder-right" d="M25.5 0H36C42.6 0 48 5.4 48 12V36C48 42.6 42.6 48 36 48H24.2C20.4 37.2 21.8 29.8 25.8 26.2L22.6 25.5C22.4 17.5 23.6 8.5 25.5 0Z" fill="url(#icFinderR)"/>
+            <path class="ic-finder-nose" d="M25.5 0C23.6 8.5 22.4 17.5 22.6 25.5L25.8 26.2C21.8 29.8 20.4 37.2 24.2 48" stroke="#0F294A" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.72"/>
+            <rect class="ic-finder-eye" x="13" y="15.5" width="3.2" height="6.2" rx="1.6" fill="#0F294A"/>
+            <rect class="ic-finder-eye" x="31.8" y="15.5" width="3.2" height="6.2" rx="1.6" fill="#0F294A"/>
+            <path class="ic-finder-smile" d="M13 31.5C17.2 35.8 30.8 35.8 35 31.5" stroke="#0F294A" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          </svg>
         </a>
-        <a href="#about" class="nav-icon-link" data-page="about" aria-label="About">
-          <i class="fa-solid fa-user"></i>
-        </a>
-        <a href="#projects" class="nav-icon-link" data-page="projects" aria-label="Projects">
-          <i class="fa-regular fa-folder-open"></i>
-        </a>
-        <a href="#skills" class="nav-icon-link" data-page="skills" aria-label="Skills">
-          <i class="fa-solid fa-code"></i>
-        </a>
-        <a href="#experience" class="nav-icon-link" data-page="experience" aria-label="Experience">
-          <i class="fa-solid fa-briefcase"></i>
-        </a>
-        <a href="#contact" class="nav-icon-link" data-page="contact" aria-label="Contact">
-          <i class="fa-solid fa-envelope"></i>
-        </a>
-        <a href="javascript:void(0)" onclick="openTerminal()" class="nav-icon-link" id="terminalNavBtn" aria-label="Terminal">
-          <i class="fa-solid fa-terminal"></i>
-        </a>
-        <a href="javascript:void(0)" onclick="toggleCameraScroll()" class="nav-icon-link" id="cameraScrollBtn" aria-label="Gesture Control">
-          <i class="fa-solid fa-hand-pointer"></i>
-        </a>
-        
-        <div class="nav-divider"></div>
 
-        <button id="themeToggleDesktop" class="nav-theme-circle-btn" aria-label="Toggle Theme" onclick="toggleTheme()">
-          <i id="themeIconDesktop" class="fa-solid fa-moon"></i>
+        <!-- 2. Contacts / About -->
+        <a href="#about" class="nav-icon-link" data-page="about" data-tooltip="About Me" aria-label="About">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icAboutBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8B7DFF"/><stop offset="100%" stop-color="#4F46E5"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icAboutBg)"/>
+            <rect class="ic-accent-tab" x="39" y="8" width="6" height="7" rx="1.5" fill="#FF5E57"/>
+            <rect class="ic-accent-tab" x="39" y="17" width="6" height="7" rx="1.5" fill="#FFBD2E"/>
+            <rect class="ic-accent-tab" x="39" y="26" width="6" height="7" rx="1.5" fill="#28CD41"/>
+            <rect class="ic-accent-tab" x="39" y="35" width="6" height="5" rx="1.5" fill="#38BDF8"/>
+            <circle class="ic-fg" cx="21.5" cy="18.5" r="6.2" fill="#FFFFFF"/>
+            <path class="ic-fg" d="M10.5 36.5C11.2 30.2 15.6 27 21.5 27C27.4 27 31.8 30.2 32.5 36.5C32.7 37.8 31.7 39 30.4 39H12.6C11.3 39 10.3 37.8 10.5 36.5Z" fill="#FFFFFF" fill-opacity="0.94"/>
+          </svg>
+        </a>
+
+        <!-- 3. Projects (macOS Folder) -->
+        <a href="#projects" class="nav-icon-link" data-page="projects" data-tooltip="Projects" aria-label="Projects">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icFolderBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
+              <linearGradient id="icFolderFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9BE2FF"/><stop offset="100%" stop-color="#3FB8F6"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icFolderBg)"/>
+            <path class="ic-fg-soft" d="M9 13.5C9 11.8 10.3 10.5 12 10.5H19.2L22 13.5H36C37.7 13.5 39 14.8 39 16.5V22H9V13.5Z" fill="#0369A1"/>
+            <rect class="ic-paper" x="12" y="15.5" width="24" height="10" rx="2" fill="#FFFFFF" fill-opacity="0.92"/>
+            <rect class="ic-folder-plate" x="8" y="18.5" width="32" height="19.5" rx="3.8" fill="url(#icFolderFront)"/>
+            <path d="M9 21H39" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+          </svg>
+        </a>
+
+        <!-- 4. Skills (Xcode / Developer) -->
+        <a href="#skills" class="nav-icon-link" data-page="skills" data-tooltip="Tech Stack" aria-label="Skills">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icDevBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3B9CFF"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icDevBg)"/>
+            <path d="M8 16H40M8 24H40M8 32H40M16 8V40M24 8V40M32 8V40" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+            <path class="ic-fg" d="M17.5 18.2L11.2 24L17.5 29.8M30.5 18.2L36.8 24L30.5 29.8M26.6 15.2L21.4 32.8" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+        </a>
+
+        <!-- 5. Experience (macOS Calendar) -->
+        <a href="#experience" class="nav-icon-link" data-page="experience" data-tooltip="Experience" aria-label="Experience">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icCalRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF5E57"/><stop offset="100%" stop-color="#E11D48"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base ic-cal-paper" x="0" y="0" width="48" height="48" rx="12" fill="#F8FAFC"/>
+            <path class="ic-cal-header" d="M0 12C0 5.4 5.4 0 12 0H36C42.6 0 48 5.4 48 12V15.5H0V12Z" fill="url(#icCalRed)"/>
+            <text class="ic-cal-month" x="24" y="11.2" text-anchor="middle" font-size="8.2" font-weight="800" fill="#FFFFFF" font-family="-apple-system, sans-serif" letter-spacing="1.1">EXP</text>
+            <text class="ic-cal-day" x="24" y="38.5" text-anchor="middle" font-size="23" font-weight="800" fill="#0F172A" font-family="-apple-system, sans-serif">26</text>
+          </svg>
+        </a>
+
+        <!-- 6. Contact (Apple Mail) -->
+        <a href="#contact" class="nav-icon-link" data-page="contact" data-tooltip="Contact" aria-label="Contact">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icMailBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#45C4FF"/><stop offset="100%" stop-color="#007AFF"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icMailBg)"/>
+            <rect class="ic-fg" x="8" y="13.5" width="32" height="21" rx="3.4" fill="#FFFFFF"/>
+            <path class="ic-mail-flap" d="M9.5 15L24 25.6L38.5 15" stroke="#007AFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M9.8 33L18.2 24.8M38.2 33L29.8 24.8" stroke="rgba(0,122,255,0.35)" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </a>
+
+        <div class="nav-divider" aria-hidden="true"></div>
+
+        <!-- 7. macOS Terminal -->
+        <a href="javascript:void(0)" onclick="openTerminal()" class="nav-icon-link" id="terminalNavBtn" data-tooltip="Terminal (⌘J)" aria-label="Terminal">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icTermFrame" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#52525B"/><stop offset="100%" stop-color="#27272A"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icTermFrame)"/>
+            <rect class="ic-term-screen" x="4" y="4" width="40" height="40" rx="9" fill="#0B0D12"/>
+            <path class="ic-term-arrow" d="M11.5 14.5L19.5 20.5L11.5 26.5" stroke="#34D399" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path class="ic-fg" d="M22.5 27.5H33.5" stroke="#F8FAFC" stroke-width="3.0" stroke-linecap="round"/>
+          </svg>
+        </a>
+
+        <!-- 8. Hand Gesture Control -->
+        <a href="javascript:void(0)" onclick="toggleCameraScroll()" class="nav-icon-link" id="cameraScrollBtn" data-tooltip="Gesture Scroll" aria-label="Gesture Control">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icGestBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2DD4BF"/><stop offset="100%" stop-color="#0F766E"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icGestBg)"/>
+            <path class="ic-fg" d="M24 10.5V24.5M18 14.5V24.5M30 14.5V25.5M35 19.5V27C35 33 30.2 37 24.5 37C19.5 37 15.8 33.8 14.2 29L12.5 23.8" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+        </a>
+
+        <!-- 9. macOS Spotlight -->
+        <button type="button" id="cmdPaletteTrigger" class="nav-icon-link nav-dock-utility" data-tooltip="Spotlight (⌘K)" aria-label="Open Spotlight Search">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icSpotBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#64748B"/><stop offset="100%" stop-color="#334155"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icSpotBg)"/>
+            <circle cx="21.5" cy="21.5" r="9" fill="rgba(56,189,248,0.22)" stroke="#FFFFFF" stroke-width="3.2"/>
+            <path class="ic-fg" d="M28.2 28.2L36.5 36.5" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <!-- 10. Apple Siri -->
+        <button type="button" id="siriDockBtn" class="nav-icon-link nav-dock-utility siri-dock-btn" data-tooltip="Siri · Ask AI" aria-label="Activate Siri">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icSiriBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E1B4B"/><stop offset="100%" stop-color="#090D16"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base siri-dock-tile" x="0" y="0" width="48" height="48" rx="12" fill="url(#icSiriBg)"/>
+          </svg>
+          <span class="siri-orb siri-orb-dock" aria-hidden="true">
+            <span class="siri-orb-layer siri-l1"></span>
+            <span class="siri-orb-layer siri-l2"></span>
+            <span class="siri-orb-layer siri-l3"></span>
+            <span class="siri-orb-core"></span>
+          </span>
+        </button>
+
+        <!-- 11. macOS System Settings -->
+        <button type="button" id="controlCenterDockBtn" class="nav-theme-circle-btn" data-tooltip="System Settings" aria-label="Open Control Center">
+          <svg class="apple-app-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <defs>
+              <linearGradient id="icSetBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9CA3AF"/><stop offset="100%" stop-color="#4B5563"/></linearGradient>
+            </defs>
+            <rect class="ic-tile-base" x="0" y="0" width="48" height="48" rx="12" fill="url(#icSetBg)"/>
+            <circle cx="24" cy="24" r="13.5" fill="#1F2937" stroke="#E5E7EB" stroke-width="2.2"/>
+            <circle cx="24" cy="24" r="5.2" fill="#9CA3AF" stroke="#F9FAFB" stroke-width="1.8"/>
+            <path d="M24 8.5V12.5M24 35.5V39.5M8.5 24H12.5M35.5 24H39.5M13.1 13.1L15.9 15.9M32.1 32.1L34.9 34.9M34.9 13.1L32.1 15.9M15.9 32.1L13.1 34.9" stroke="#F3F4F6" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
         </button>
       </div>
     </div>
@@ -215,10 +300,18 @@
     <!-- Text content sits on top -->
     <div class="hero-container">
       <div class="home-content">
-      <!-- SAY HI GLASS PILL BADGE -->
-      <a href="https://github.com/Pavangupta05" target="_blank" rel="noopener" class="say-hi-pill">
-        SAY HI ON &nbsp;<i class="fa-brands fa-github"></i> &nbsp;&mdash;
-      </a>
+      <!-- SPATIAL STATUS & GITHUB PILLS -->
+      <div class="hero-status-row">
+        <div class="spatial-status-pill">
+          <span class="status-live-dot"></span>
+          <span>Open to SDE / Full-Stack</span>
+          <span class="status-sep">&bull;</span>
+          <span id="jaipurLiveTime">Jaipur, IN</span>
+        </div>
+        <a href="https://github.com/Pavangupta05" target="_blank" rel="noopener" class="say-hi-pill">
+          SAY HI ON &nbsp;<i class="fa-brands fa-github"></i> &nbsp;&mdash;
+        </a>
+      </div>
 
       <!-- GIANT HERO DISPLAY TITLE -->
       <h1 class="hero-giant-title">
@@ -236,49 +329,23 @@
         <a href="#contact" class="btn btn-secondary">Contact Me</a>
       </div>
 
-      <!-- ===== 3D ISOMETRIC SOCIAL PRESENCE DECK ===== -->
-      <div class="iso-social-container" aria-label="Social Profiles">
-        <div class="iso-social-track">
-          <!-- LinkedIn -->
-          <a href="https://www.linkedin.com/in/pavan-kumar-gupta-837089290/" target="_blank" rel="noopener noreferrer" class="iso-key-block iso-linkedin" aria-label="LinkedIn">
-            <div class="iso-content">
-              <i class="fa-brands fa-linkedin-in"></i>
-              <span class="iso-label">LinkedIn</span>
-            </div>
-          </a>
-
-          <!-- GitHub -->
-          <a href="https://github.com/Pavangupta05" target="_blank" rel="noopener noreferrer" class="iso-key-block iso-github" aria-label="GitHub">
-            <div class="iso-content">
-              <i class="fa-brands fa-github"></i>
-              <span class="iso-label">GitHub</span>
-            </div>
-          </a>
-
-          <!-- Instagram -->
-          <a href="https://www.instagram.com/pavan.sync/?hl=en" target="_blank" rel="noopener noreferrer" class="iso-key-block iso-instagram" aria-label="Instagram">
-            <div class="iso-content">
-              <i class="fa-brands fa-instagram"></i>
-              <span class="iso-label">Instagram</span>
-            </div>
-          </a>
-
-          <!-- Resume -->
-          <a href="https://drive.google.com/file/d/1lHUpTwmB_lh70vVUDstkVhUbc4LURoE6/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="iso-key-block iso-resume" aria-label="Resume">
-            <div class="iso-content">
-              <i class="fa-solid fa-file-arrow-down"></i>
-              <span class="iso-label">Resume</span>
-            </div>
-          </a>
-
-          <!-- WhatsApp -->
-          <a href="https://wa.me/918005872338" target="_blank" rel="noopener noreferrer" class="iso-key-block iso-whatsapp" aria-label="WhatsApp">
-            <div class="iso-content">
-              <i class="fa-brands fa-whatsapp"></i>
-              <span class="iso-label">WhatsApp</span>
-            </div>
-          </a>
-        </div>
+      <!-- ===== SLEEK LIQUID GLASS SOCIAL PILLS ===== -->
+      <div class="hero-glass-links" aria-label="Social Profiles">
+        <a href="https://www.linkedin.com/in/pavan-kumar-gupta-837089290/" target="_blank" rel="noopener noreferrer" class="hero-glass-pill" aria-label="LinkedIn">
+          <i class="fa-brands fa-linkedin-in"></i><span>LinkedIn</span>
+        </a>
+        <a href="https://github.com/Pavangupta05" target="_blank" rel="noopener noreferrer" class="hero-glass-pill" aria-label="GitHub">
+          <i class="fa-brands fa-github"></i><span>GitHub</span>
+        </a>
+        <a href="https://www.instagram.com/pavan.sync/?hl=en" target="_blank" rel="noopener noreferrer" class="hero-glass-pill" aria-label="Instagram">
+          <i class="fa-brands fa-instagram"></i><span>Instagram</span>
+        </a>
+        <a href="https://drive.google.com/file/d/1lHUpTwmB_lh70vVUDstkVhUbc4LURoE6/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="hero-glass-pill" aria-label="Resume">
+          <i class="fa-solid fa-file-arrow-down"></i><span>Resume</span>
+        </a>
+        <a href="https://wa.me/918005872338" target="_blank" rel="noopener noreferrer" class="hero-glass-pill" aria-label="WhatsApp">
+          <i class="fa-brands fa-whatsapp"></i><span>WhatsApp</span>
+        </a>
       </div>
 
       <!-- ===== ABOUT ME TERMINAL MAC CARD ===== -->
@@ -319,11 +386,6 @@
           </div>
 
           <div class="term-block">
-            <p class="term-cmd"><span class="prompt-arrow">&gt;</span> Pavan.education</p>
-            <p class="term-output string-val">"B.Tech in Information Technology, Jaipur Engineering College And Research Center (JECRC), Jaipur"</p>
-          </div>
-
-          <div class="term-block">
             <p class="term-cmd"><span class="prompt-arrow">&gt;</span> Pavan.skills</p>
             <p class="term-output array-val">["React.js", "Node.js", "MongoDB", "Express.js", "JavaScript", "Python", "TailwindCSS", "Git", "GitHub"]</p>
           </div>
@@ -340,52 +402,46 @@
     </div>
   </section>
 
-  <!-- ===== DEDICATED ABOUT ME SECTION ===== -->
+  <!-- ===== DEDICATED ABOUT ME SECTION (Modern Editorial Glass) ===== -->
   <section id="about" class="section">
-    <h2 class="section-title text-reveal">About <span class="serif-italic">me.</span></h2>
-    <div class="about-container">
-      <div class="about-img">
-        <div class="profile-photo-wrap" id="spotlightWrap">
-          <img src="Base_image.png" alt="Pavan's Profile Base Photo" class="photo-base">
-          <img src="Reaveal_image.png" alt="Pavan's Profile Reveal Photo" class="photo-reveal" aria-hidden="true">
-        </div>
-      </div>
-      <div class="about-text">
-        <div class="about-tag-badge">
-          <span class="pulse-dot"></span> ABOUT ME
-        </div>
-        <h3 class="about-heading" style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); margin-bottom: 18px;">Building Scalable Applications &amp; Modern Digital Experiences</h3>
-        
-        <p class="text-reveal about-description">
-          I am a passionate <strong>Full Stack MERN Developer</strong> specializing in architecting high-performance, visually captivating, and user-centric web applications. Currently pursuing my B.Tech in IT at <strong>JECRC, Jaipur (2023–2027)</strong>, I combine technical rigor with intuitive UI design to bring ideas to life.
-        </p>
-        <p class="text-reveal about-description" style="margin-top: 14px;">
-          My focus is on engineering production-grade solutions that solve real problems. From real-time communication platforms like <strong>TalkNow</strong> to intelligent AI tools like <strong>StarNote</strong>, I write clean, modular, and scalable code built for speed and reliability.
-        </p>
-
-        <!-- Quick Stats Grid -->
-        <div class="about-stats-grid">
-          <div class="stat-card">
-            <span class="stat-number">10+</span>
-            <span class="stat-label">Full Stack Projects</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-number">MERN + AI</span>
-            <span class="stat-label">Core Tech Stack</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-number">100%</span>
-            <span class="stat-label">Production Focus</span>
-          </div>
-        </div>
-
-        <div class="about-actions" style="margin-top: 24px; display: flex; gap: 16px; flex-wrap: wrap;">
+    <div class="about-editorial-grid">
+      <div class="about-editorial-aside">
+        <span class="exp-eyebrow">About</span>
+        <h2 class="section-title text-reveal">About <span class="serif-italic">me.</span></h2>
+        <p class="about-lead-heading">Building Scalable Web Applications &amp; Crisp Digital Interfaces</p>
+        <div class="about-actions">
           <a class="btn btn-primary" href="https://drive.google.com/file/d/1lHUpTwmB_lh70vVUDstkVhUbc4LURoE6/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
             <i class="fa-solid fa-download"></i> Download Resume
           </a>
           <a class="btn btn-secondary" href="#contact">
             <i class="fa-solid fa-paper-plane"></i> Let's Talk
           </a>
+        </div>
+      </div>
+
+      <div class="about-editorial-body">
+        <div class="about-glass-card">
+          <p class="text-reveal about-description">
+            I am a passionate <strong>Full Stack MERN Developer</strong> specializing in architecting fast, responsive, and user-centric web applications from Jaipur. I combine solid backend engineering with refined interface craft to ship complete digital products.
+          </p>
+          <p class="text-reveal about-description">
+            From real-time WebSocket communication apps like <strong>TalkNow</strong> to Gemini-powered study workflows like <strong>StarNote</strong>, I focus on modular code, clean design systems, and dependable production performance.
+          </p>
+        </div>
+
+        <div class="about-stats-grid about-stats-modern">
+          <div class="stat-card">
+            <span class="stat-number">10+</span>
+            <span class="stat-label">Full-Stack Builds</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-number">MERN + AI</span>
+            <span class="stat-label">Core Stack</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-number">100%</span>
+            <span class="stat-label">Production Focus</span>
+          </div>
         </div>
       </div>
     </div>
@@ -419,20 +475,32 @@
         <div class="card-inner">
           <div class="sticky-card-overlay"></div>
           <div class="card-left">
-            <div class="github-repo-badge" data-repo="Pavangupta05/StarNote">
-              <i class="fa-brands fa-github"></i> <span class="repo-name">StarNote</span>
-              <span style="opacity: 0.4;">|</span>
-              <i class="fa-solid fa-star" style="color: #eac54f;"></i> <span class="repo-stars">--</span>
-              <span style="opacity: 0.4;">|</span>
-              <i class="fa-solid fa-code-fork" style="color: #00e6ff;"></i> <span class="repo-forks">--</span>
+            <div class="case-study-meta-row">
+              <span class="case-study-index-pill">01 &bull; AI EdTech</span>
+              <div class="github-repo-badge" data-repo="Pavangupta05/StarNote">
+                <i class="fa-brands fa-github"></i> <span class="repo-name">StarNote</span>
+                <span style="opacity: 0.4;">|</span>
+                <i class="fa-solid fa-star" style="color: #eac54f;"></i> <span class="repo-stars">--</span>
+                <span style="opacity: 0.4;">|</span>
+                <i class="fa-solid fa-code-fork" style="color: #00e6ff;"></i> <span class="repo-forks">--</span>
+              </div>
             </div>
             <h3>StarNote AI</h3>
-            <p class="desc-line">AI-powered Smart Study Platform that transforms the way you learn.</p>
-            <ul class="project-features">
-              <li><i class="fa-solid fa-chevron-right"></i> Generates comprehensive summaries from uploaded materials</li>
-              <li><i class="fa-solid fa-chevron-right"></i> Interactive quizzes to test your knowledge</li>
-              <li><i class="fa-solid fa-chevron-right"></i> Automated flashcard creation for spaced repetition</li>
-            </ul>
+            <p class="desc-line">AI-powered Smart Study Platform that turns dense notes into active recall workflows.</p>
+            <div class="case-study-matrix">
+              <div class="case-row">
+                <span class="case-tag tag-problem">Problem</span>
+                <span class="case-text">Students spend hours passively re-reading PDFs instead of practicing active recall.</span>
+              </div>
+              <div class="case-row">
+                <span class="case-tag tag-built">Built</span>
+                <span class="case-text">MERN + Gemini API pipeline generating structured summaries, quizzes, and spaced-repetition flashcards.</span>
+              </div>
+              <div class="case-row">
+                <span class="case-tag tag-impact">Impact</span>
+                <span class="case-text">Compresses study-prep time into seconds with instant interactive revision decks.</span>
+              </div>
+            </div>
             <div class="badge-list outline-badges">
               <span class="badge"><i class="fa-brands fa-react"></i> React</span>
               <span class="badge"><i class="fa-brands fa-node-js"></i> Node.js</span>
@@ -441,6 +509,7 @@
             <div class="project-actions">
               <a href="https://starnote-ai.vercel.app" target="_blank" rel="noopener noreferrer" class="btn btn-outline"><i class="fa-solid fa-arrow-up-right-from-square"></i> Live Site</a>
               <a href="https://github.com/Pavangupta05?tab=repositories" target="_blank" rel="noopener noreferrer" class="btn btn-outline"><i class="fa-brands fa-github"></i> GitHub</a>
+              <button type="button" class="btn btn-outline arch-toggle-btn" data-target-project="starnote"><i class="fa-solid fa-network-wired" style="color:#00e6ff;"></i> Architecture <span class="arch-badge-mini">X-Ray</span></button>
             </div>
           </div>
           <div class="card-right">
@@ -458,20 +527,32 @@
         <div class="card-inner">
           <div class="sticky-card-overlay"></div>
           <div class="card-left">
-            <div class="github-repo-badge" data-repo="Pavangupta05/ChatApp">
-              <i class="fa-brands fa-github"></i> <span class="repo-name">TalkNow</span>
-              <span style="opacity: 0.4;">|</span>
-              <i class="fa-solid fa-star" style="color: #eac54f;"></i> <span class="repo-stars">--</span>
-              <span style="opacity: 0.4;">|</span>
-              <i class="fa-solid fa-code-fork" style="color: #00e6ff;"></i> <span class="repo-forks">--</span>
+            <div class="case-study-meta-row">
+              <span class="case-study-index-pill">02 &bull; Real-Time</span>
+              <div class="github-repo-badge" data-repo="Pavangupta05/ChatApp">
+                <i class="fa-brands fa-github"></i> <span class="repo-name">TalkNow</span>
+                <span style="opacity: 0.4;">|</span>
+                <i class="fa-solid fa-star" style="color: #eac54f;"></i> <span class="repo-stars">--</span>
+                <span style="opacity: 0.4;">|</span>
+                <i class="fa-solid fa-code-fork" style="color: #00e6ff;"></i> <span class="repo-forks">--</span>
+              </div>
             </div>
             <h3>TalkNow Chat</h3>
-            <p class="desc-line">A high-performance Real-Time Chat Application featuring instant messaging.</p>
-            <ul class="project-features">
-              <li><i class="fa-solid fa-chevron-right"></i> WebSockets for zero-latency communication</li>
-              <li><i class="fa-solid fa-chevron-right"></i> Online user presence tracking in real-time</li>
-              <li><i class="fa-solid fa-chevron-right"></i> Dynamic group chats with role-based access</li>
-            </ul>
+            <p class="desc-line">Low-latency real-time messaging platform with live presence and group governance.</p>
+            <div class="case-study-matrix">
+              <div class="case-row">
+                <span class="case-tag tag-problem">Problem</span>
+                <span class="case-text">Polling-based chat apps introduce lag, stale online status, and messy room permissions.</span>
+              </div>
+              <div class="case-row">
+                <span class="case-tag tag-built">Built</span>
+                <span class="case-text">Bidirectional Socket.io gateway over Express + MongoDB with JWT auth and optimistic UI updates.</span>
+              </div>
+              <div class="case-row">
+                <span class="case-tag tag-impact">Impact</span>
+                <span class="case-text">Sub-5ms UI state updates, live typing indicators, and role-based group channels.</span>
+              </div>
+            </div>
             <div class="badge-list outline-badges">
               <span class="badge"><i class="fa-brands fa-react"></i> React</span>
               <span class="badge"><i class="fa-solid fa-bolt"></i> Socket.io</span>
@@ -481,6 +562,7 @@
             <div class="project-actions">
               <a href="https://chat-app-frontend-kappa-tan.vercel.app" target="_blank" rel="noopener noreferrer" class="btn btn-outline"><i class="fa-solid fa-arrow-up-right-from-square"></i> Live Site</a>
               <a href="https://github.com/Pavangupta05?tab=repositories" target="_blank" rel="noopener noreferrer" class="btn btn-outline"><i class="fa-brands fa-github"></i> GitHub</a>
+              <button type="button" class="btn btn-outline arch-toggle-btn" data-target-project="talknow"><i class="fa-solid fa-network-wired" style="color:#00e6ff;"></i> Architecture <span class="arch-badge-mini">X-Ray</span></button>
             </div>
           </div>
           <div class="card-right">
@@ -498,20 +580,32 @@
         <div class="card-inner">
           <div class="sticky-card-overlay"></div>
           <div class="card-left">
-            <div class="github-repo-badge" data-repo="Pavangupta05/CivicEye">
-              <i class="fa-brands fa-github"></i> <span class="repo-name">CivicEye</span>
-              <span style="opacity: 0.4;">|</span>
-              <i class="fa-solid fa-star" style="color: #eac54f;"></i> <span class="repo-stars">--</span>
-              <span style="opacity: 0.4;">|</span>
-              <i class="fa-solid fa-code-fork" style="color: #00e6ff;"></i> <span class="repo-forks">--</span>
+            <div class="case-study-meta-row">
+              <span class="case-study-index-pill">03 &bull; Civic Tech</span>
+              <div class="github-repo-badge" data-repo="Pavangupta05/CivicEye">
+                <i class="fa-brands fa-github"></i> <span class="repo-name">CivicEye</span>
+                <span style="opacity: 0.4;">|</span>
+                <i class="fa-solid fa-star" style="color: #eac54f;"></i> <span class="repo-stars">--</span>
+                <span style="opacity: 0.4;">|</span>
+                <i class="fa-solid fa-code-fork" style="color: #00e6ff;"></i> <span class="repo-forks">--</span>
+              </div>
             </div>
             <h3>Smart Civic Eye</h3>
-            <p class="desc-line">An AI-driven Civic Issue Reporting System that empowers citizens.</p>
-            <ul class="project-features">
-              <li><i class="fa-solid fa-chevron-right"></i> Automated AI categorization for fast routing</li>
-              <li><i class="fa-solid fa-chevron-right"></i> Geolocation tracking for precise issue mapping</li>
-              <li><i class="fa-solid fa-chevron-right"></i> Dashboard for municipal authorities to track resolution</li>
-            </ul>
+            <p class="desc-line">AI-driven civic issue reporting and municipal triage system with geolocation mapping.</p>
+            <div class="case-study-matrix">
+              <div class="case-row">
+                <span class="case-tag tag-problem">Problem</span>
+                <span class="case-text">Citizen complaints get delayed due to manual department sorting and vague location data.</span>
+              </div>
+              <div class="case-row">
+                <span class="case-tag tag-built">Built</span>
+                <span class="case-text">MERN platform with AI issue classification, GPS pinpointing, and a municipal tracking dashboard.</span>
+              </div>
+              <div class="case-row">
+                <span class="case-tag tag-impact">Impact</span>
+                <span class="case-text">Automates issue routing and gives authorities real-time resolution visibility.</span>
+              </div>
+            </div>
             <div class="badge-list outline-badges">
               <span class="badge"><i class="fa-brands fa-react"></i> MERN Stack</span>
               <span class="badge"><i class="fa-solid fa-brain"></i> AI Classification</span>
@@ -519,6 +613,7 @@
             </div>
             <div class="project-actions">
               <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline"><i class="fa-brands fa-github"></i> Repository</a>
+              <button type="button" class="btn btn-outline arch-toggle-btn" data-target-project="civiceye"><i class="fa-solid fa-network-wired" style="color:#00e6ff;"></i> Architecture <span class="arch-badge-mini">X-Ray</span></button>
             </div>
           </div>
           <div class="card-right">
@@ -536,20 +631,32 @@
         <div class="card-inner">
           <div class="sticky-card-overlay"></div>
           <div class="card-left">
-            <div class="github-repo-badge" data-repo="Pavangupta05/ArtSpace-Drawing-App">
-              <i class="fa-brands fa-github"></i> <span class="repo-name">ArtSpace-Drawing-App</span>
-              <span style="opacity: 0.4;">|</span>
-              <i class="fa-solid fa-star" style="color: #eac54f;"></i> <span class="repo-stars">--</span>
-              <span style="opacity: 0.4;">|</span>
-              <i class="fa-solid fa-code-fork" style="color: #00e6ff;"></i> <span class="repo-forks">--</span>
+            <div class="case-study-meta-row">
+              <span class="case-study-index-pill">04 &bull; Creative Tool</span>
+              <div class="github-repo-badge" data-repo="Pavangupta05/ArtSpace-Drawing-App">
+                <i class="fa-brands fa-github"></i> <span class="repo-name">ArtSpace-Drawing-App</span>
+                <span style="opacity: 0.4;">|</span>
+                <i class="fa-solid fa-star" style="color: #eac54f;"></i> <span class="repo-stars">--</span>
+                <span style="opacity: 0.4;">|</span>
+                <i class="fa-solid fa-code-fork" style="color: #00e6ff;"></i> <span class="repo-forks">--</span>
+              </div>
             </div>
             <h3>ArtSpace Drawing App</h3>
-            <p class="desc-line">An interactive web drawing and canvas application built with React and HTML5 Canvas.</p>
-            <ul class="project-features">
-              <li><i class="fa-solid fa-chevron-right"></i> Freehand drawing tools with brush size, eraser, and color picker</li>
-              <li><i class="fa-solid fa-chevron-right"></i> Canvas undo/redo state management and instant clear canvas</li>
-              <li><i class="fa-solid fa-chevron-right"></i> High-resolution artwork export and image download</li>
-            </ul>
+            <p class="desc-line">Browser-native sketching studio powered by React state history and HTML5 Canvas.</p>
+            <div class="case-study-matrix">
+              <div class="case-row">
+                <span class="case-tag tag-problem">Problem</span>
+                <span class="case-text">Heavy desktop drawing suites slow down quick wireframing and casual digital sketching.</span>
+              </div>
+              <div class="case-row">
+                <span class="case-tag tag-built">Built</span>
+                <span class="case-text">HTML5 Canvas engine with variable brushes, eraser, color picker, and snapshot undo/redo stack.</span>
+              </div>
+              <div class="case-row">
+                <span class="case-tag tag-impact">Impact</span>
+                <span class="case-text">Zero-install responsive drawing with one-click high-resolution image export.</span>
+              </div>
+            </div>
             <div class="badge-list outline-badges">
               <span class="badge"><i class="fa-brands fa-react"></i> React</span>
               <span class="badge"><i class="fa-solid fa-paintbrush"></i> HTML5 Canvas</span>
@@ -576,20 +683,32 @@
         <div class="card-inner">
           <div class="sticky-card-overlay"></div>
           <div class="card-left">
-            <div class="github-repo-badge" data-repo="Pavangupta05/portfolio">
-              <i class="fa-brands fa-github"></i> <span class="repo-name">Portfolio</span>
-              <span style="opacity: 0.4;">|</span>
-              <i class="fa-solid fa-star" style="color: #eac54f;"></i> <span class="repo-stars">--</span>
-              <span style="opacity: 0.4;">|</span>
-              <i class="fa-solid fa-code-fork" style="color: #00e6ff;"></i> <span class="repo-forks">--</span>
+            <div class="case-study-meta-row">
+              <span class="case-study-index-pill">05 &bull; Spatial UI</span>
+              <div class="github-repo-badge" data-repo="Pavangupta05/portfolio">
+                <i class="fa-brands fa-github"></i> <span class="repo-name">Portfolio</span>
+                <span style="opacity: 0.4;">|</span>
+                <i class="fa-solid fa-star" style="color: #eac54f;"></i> <span class="repo-stars">--</span>
+                <span style="opacity: 0.4;">|</span>
+                <i class="fa-solid fa-code-fork" style="color: #00e6ff;"></i> <span class="repo-forks">--</span>
+              </div>
             </div>
             <h3>Portfolio OS</h3>
-            <p class="desc-line">A cinematic, interactive portfolio featuring advanced GSAP scroll mechanics.</p>
-            <ul class="project-features">
-              <li><i class="fa-solid fa-chevron-right"></i> Custom 3D DOM stacking physics and parallax</li>
-              <li><i class="fa-solid fa-chevron-right"></i> Dynamic theme injection with glassmorphism</li>
-              <li><i class="fa-solid fa-chevron-right"></i> Fully responsive grid architectures</li>
-            </ul>
+            <p class="desc-line">Tactile Spatial Glass portfolio with GSAP choreography, ⌘K palette, and interactive CLI.</p>
+            <div class="case-study-matrix">
+              <div class="case-row">
+                <span class="case-tag tag-problem">Problem</span>
+                <span class="case-text">Static resume sites fail to demonstrate live frontend craft and system thinking.</span>
+              </div>
+              <div class="case-row">
+                <span class="case-tag tag-built">Built</span>
+                <span class="case-text">Spatial glass UI, WebGL ambient shader, GSAP ScrollTrigger choreography, and interactive X-Ray modals.</span>
+              </div>
+              <div class="case-row">
+                <span class="case-tag tag-impact">Impact</span>
+                <span class="case-text">Instant load with 60fps scroll motion, live GitHub sync, and keyboard-first navigation.</span>
+              </div>
+            </div>
             <div class="badge-list outline-badges">
               <span class="badge"><i class="fa-brands fa-js"></i> Vanilla JS</span>
               <span class="badge"><i class="fa-brands fa-css3-alt"></i> CSS3</span>
@@ -615,20 +734,32 @@
         <div class="card-inner">
           <div class="sticky-card-overlay"></div>
           <div class="card-left">
-            <div class="github-repo-badge" data-repo="Pavangupta05/weather-app">
-              <i class="fa-brands fa-github"></i> <span class="repo-name">weather-app</span>
-              <span style="opacity: 0.4;">|</span>
-              <i class="fa-solid fa-star" style="color: #eac54f;"></i> <span class="repo-stars">--</span>
-              <span style="opacity: 0.4;">|</span>
-              <i class="fa-solid fa-code-fork" style="color: #00e6ff;"></i> <span class="repo-forks">--</span>
+            <div class="case-study-meta-row">
+              <span class="case-study-index-pill">06 &bull; Live Data</span>
+              <div class="github-repo-badge" data-repo="Pavangupta05/weather-app">
+                <i class="fa-brands fa-github"></i> <span class="repo-name">weather-app</span>
+                <span style="opacity: 0.4;">|</span>
+                <i class="fa-solid fa-star" style="color: #eac54f;"></i> <span class="repo-stars">--</span>
+                <span style="opacity: 0.4;">|</span>
+                <i class="fa-solid fa-code-fork" style="color: #00e6ff;"></i> <span class="repo-forks">--</span>
+              </div>
             </div>
             <h3>Weather App</h3>
-            <p class="desc-line">Real-time weather forecasting and meteorological data dashboard built with React.</p>
-            <ul class="project-features">
-              <li><i class="fa-solid fa-chevron-right"></i> Live location-based weather tracking and city search</li>
-              <li><i class="fa-solid fa-chevron-right"></i> Detailed metrics including humidity, wind speed, pressure, and visibility</li>
-              <li><i class="fa-solid fa-chevron-right"></i> Responsive visual themes responding to real-time weather conditions</li>
-            </ul>
+            <p class="desc-line">Adaptive meteorological dashboard responding dynamically to live weather conditions.</p>
+            <div class="case-study-matrix">
+              <div class="case-row">
+                <span class="case-tag tag-problem">Problem</span>
+                <span class="case-text">Cluttered forecast apps bury essential metrics behind ad-heavy layouts.</span>
+              </div>
+              <div class="case-row">
+                <span class="case-tag tag-built">Built</span>
+                <span class="case-text">React + Weather API integration with geolocation detection and dynamic atmospheric UI themes.</span>
+              </div>
+              <div class="case-row">
+                <span class="case-tag tag-impact">Impact</span>
+                <span class="case-text">At-a-glance humidity, wind, pressure, and visibility tracking for any city worldwide.</span>
+              </div>
+            </div>
             <div class="badge-list outline-badges">
               <span class="badge"><i class="fa-brands fa-react"></i> React</span>
               <span class="badge"><i class="fa-solid fa-cloud-sun"></i> Weather API</span>
@@ -656,20 +787,32 @@
         <div class="card-inner">
           <div class="sticky-card-overlay"></div>
           <div class="card-left">
-            <div class="github-repo-badge" data-repo="Pavangupta05/Pomodoro-timer-">
-              <i class="fa-brands fa-github"></i> <span class="repo-name">Pomodoro-timer-</span>
-              <span style="opacity: 0.4;">|</span>
-              <i class="fa-solid fa-star" style="color: #eac54f;"></i> <span class="repo-stars">--</span>
-              <span style="opacity: 0.4;">|</span>
-              <i class="fa-solid fa-code-fork" style="color: #00e6ff;"></i> <span class="repo-forks">--</span>
+            <div class="case-study-meta-row">
+              <span class="case-study-index-pill">07 &bull; Productivity</span>
+              <div class="github-repo-badge" data-repo="Pavangupta05/Pomodoro-timer-">
+                <i class="fa-brands fa-github"></i> <span class="repo-name">Pomodoro-timer-</span>
+                <span style="opacity: 0.4;">|</span>
+                <i class="fa-solid fa-star" style="color: #eac54f;"></i> <span class="repo-stars">--</span>
+                <span style="opacity: 0.4;">|</span>
+                <i class="fa-solid fa-code-fork" style="color: #00e6ff;"></i> <span class="repo-forks">--</span>
+              </div>
             </div>
             <h3>Pomodoro Timer</h3>
-            <p class="desc-line">A sleek, productive Pomodoro timer web application designed for peak focus and time management.</p>
-            <ul class="project-features">
-              <li><i class="fa-solid fa-chevron-right"></i> Customizable work &amp; short/long break timer intervals</li>
-              <li><i class="fa-solid fa-chevron-right"></i> Audio alerts and visual countdown progress indicators</li>
-              <li><i class="fa-solid fa-chevron-right"></i> Session stats tracking and distraction-free responsive design</li>
-            </ul>
+            <p class="desc-line">Distraction-free deep work timer with customizable cycles and session analytics.</p>
+            <div class="case-study-matrix">
+              <div class="case-row">
+                <span class="case-tag tag-problem">Problem</span>
+                <span class="case-text">Context switching and notification fatigue break deep-work momentum for developers.</span>
+              </div>
+              <div class="case-row">
+                <span class="case-tag tag-built">Built</span>
+                <span class="case-text">React timer engine with configurable focus/break intervals, audio cues, and progress rings.</span>
+              </div>
+              <div class="case-row">
+                <span class="case-tag tag-impact">Impact</span>
+                <span class="case-text">Sustains structured focus sprints with live session tracking on desktop and mobile.</span>
+              </div>
+            </div>
             <div class="badge-list outline-badges">
               <span class="badge"><i class="fa-brands fa-react"></i> React</span>
               <span class="badge"><i class="fa-solid fa-stopwatch"></i> Timer API</span>
@@ -722,17 +865,19 @@
     </div>
   </div>
 
-  <!-- ===== SKILLS SECTION ===== -->
+  <!-- ===== SKILLS SECTION (Modern Liquid Glass Stack) ===== -->
   <section id="skills" class="section">
-    <div class="skills-split-layout">
-      <!-- LEFT COLUMN: TECH SKILLS -->
+    <div class="skills-split-layout skills-modern-shell">
       <div class="tech-skills-column">
-        <h2 class="section-title text-reveal" style="text-align: left; margin-bottom: 20px;">Tech <span class="serif-italic">skills.</span></h2>
-        
-        <!-- Live Skill Search Bar -->
-        <div class="skill-search-wrapper" style="margin-bottom: 16px; position: relative;">
-          <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); font-size: 0.9rem;"></i>
-          <input type="text" id="skillSearchInput" placeholder="Search skills (e.g. React, Node, Python, MongoDB)..." style="width: 100%; padding: 12px 16px 12px 42px; border-radius: 50px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); color: var(--text-primary); font-size: 0.95rem; font-family: inherit; transition: all 0.3s ease; outline: none;">
+        <div class="skills-header-bar">
+          <div>
+            <span class="exp-eyebrow">Toolbox</span>
+            <h2 class="section-title text-reveal" style="text-align: left; margin-bottom: 6px;">Tech <span class="serif-italic">skills.</span></h2>
+          </div>
+          <div class="skill-search-wrapper skills-spotlight-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="skillSearchInput" placeholder="Search skills (React, Node, Python...)" autocomplete="off">
+          </div>
         </div>
 
         <!-- Category Deck -->
@@ -864,246 +1009,176 @@
           </div>
         </div>
       </div>
-
-      <!-- RIGHT COLUMN: SOFT SKILLS -->
-      <div class="soft-skills-column">
-        <h2 class="section-title text-reveal" style="text-align: left; margin-bottom: 20px;">Soft <span class="serif-italic">skills.</span></h2>
-        <div class="soft-skills-container">
-          <div class="soft-skill-item">
-            <div class="soft-skill-icon" style="background: rgba(10, 132, 255,0.12);">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28" fill="#0A84FF"><path d="M20 2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14l4 4V4a2 2 0 0 0-2-2z"/></svg>
-            </div>
-            <div class="soft-skill-info">
-              <h4>Communication</h4>
-              <p>Clear, effective collaboration with teams.</p>
-            </div>
-          </div>
-
-          <div class="soft-skill-item">
-            <div class="soft-skill-icon" style="background: rgba(255,159,10,0.12);">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28" fill="#FF9F0A"><path d="M17.5 12a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zm0 9a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7zM4 7h7v2H4zm0 4h7v2H4zM2 3h20v2H2z"/></svg>
-            </div>
-            <div class="soft-skill-info">
-              <h4>Problem Solving</h4>
-              <p>Analytical approach to debugging architecture.</p>
-            </div>
-          </div>
-
-          <div class="soft-skill-item">
-            <div class="soft-skill-icon" style="background: rgba(48,209,88,0.12);">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28" fill="#30D158"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm.5 14H11v-5.5h2V16zm0-7H11V7h2v2z"/></svg>
-            </div>
-            <div class="soft-skill-info">
-              <h4>Time Management</h4>
-              <p>Meeting tight deadlines with efficiency.</p>
-            </div>
-          </div>
-
-          <div class="soft-skill-item">
-            <div class="soft-skill-icon" style="background: rgba(191, 90, 242,0.12);">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28" fill="#BF5AF2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 17.93V18a1 1 0 0 0-2 0v1.93A8 8 0 0 1 4.07 13H6a1 1 0 0 0 0-2H4.07A8 8 0 0 1 11 4.07V6a1 1 0 0 0 2 0V4.07A8 8 0 0 1 19.93 11H18a1 1 0 0 0 0 2h1.93A8 8 0 0 1 13 19.93z"/></svg>
-            </div>
-            <div class="soft-skill-info">
-              <h4>Adaptability</h4>
-              <p>Quickly learning new stacks and pivoting.</p>
-            </div>
-          </div>
-
-          <div class="soft-skill-item">
-            <div class="soft-skill-icon" style="background: rgba(255,55,95,0.12);">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28" fill="#FF375F"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
-            </div>
-            <div class="soft-skill-info">
-              <h4>Teamwork</h4>
-              <p>Thriving in agile pair-programming.</p>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
 
   </section>
 
-  <!-- ===== EXPERIENCE & JOURNEY SECTION ===== -->
+  <!-- ===== WORK EXPERIENCE SECTION (Modern Editorial) ===== -->
   <section id="experience" class="section timeline-section">
-    <h2 class="section-title text-reveal">Career &amp; <span class="serif-italic">experience.</span></h2>
-    <div class="timeline">
-      <div class="timeline-item scroll-reveal">
-        <div class="timeline-dot"></div>
-        <div class="timeline-content">
+    <div class="exp-editorial-grid">
+      <!-- Left Editorial Aside -->
+      <div class="exp-editorial-aside">
+        <span class="exp-eyebrow">Experience</span>
+        <h2 class="section-title text-reveal">Work &amp; <span class="serif-italic">impact.</span></h2>
+        <p class="exp-aside-lead">Shipping full-stack MERN platforms, real-time web tools, and responsive product interfaces from Jaipur.</p>
+
+        <div class="exp-mini-metrics">
+          <div><strong>1+ Yr</strong><span>Building</span></div>
+          <div><strong>5+</strong><span>Shipped Apps</span></div>
+          <div><strong>MERN</strong><span>Core Stack</span></div>
+        </div>
+      </div>
+
+      <!-- Right Clean Work Timeline Feed -->
+      <div class="exp-editorial-feed" id="expTimelineFeed">
+        <article class="exp-spotlight-card exp-entry" data-exp-kind="work">
+          <div class="exp-spot-meta">
+            <span class="exp-pill pill-blue"><span class="status-live-dot"></span> Internship</span>
+            <span class="exp-spot-date">Jul 2025 &ndash; Aug 2025</span>
+          </div>
           <h3>Full Stack Development Intern</h3>
-          <p class="meta"><span>Upflairs Pvt. Ltd.</span> &bull; <span>July 2025 &ndash; Aug 2025</span></p>
-          <p>Building scalable MERN stack applications and working with RESTful APIs.</p>
-        </div>
-      </div>
+          <p class="exp-spot-org">Upflairs Pvt. Ltd. &bull; Jaipur</p>
+          <p class="exp-spot-desc">Architected scalable MERN stack web applications with modular REST APIs, authentication flows, and high-craft responsive React interfaces.</p>
+          <div class="exp-spot-tags">
+            <span>React.js</span><span>Node.js</span><span>Express</span><span>MongoDB</span>
+          </div>
+        </article>
 
-      <div class="timeline-item scroll-reveal">
-        <div class="timeline-dot"></div>
-        <div class="timeline-content">
+        <article class="exp-spotlight-card exp-entry" data-exp-kind="work">
+          <div class="exp-spot-meta">
+            <span class="exp-pill pill-green"><span class="status-live-dot"></span> Active</span>
+            <span class="exp-spot-date">2024 &ndash; Present</span>
+          </div>
           <h3>Freelance Web Developer</h3>
-          <p class="meta"><span>Self-employed</span> &bull; <span>2024 &ndash; Present</span></p>
-          <p>Engineered client-facing web solutions with React, JavaScript, HTML, and CSS &mdash; optimizing for performance, responsiveness, and maintainability.</p>
-        </div>
-      </div>
-
-      <div class="timeline-item scroll-reveal">
-        <div class="timeline-dot"></div>
-        <div class="timeline-content">
-          <h3>B.Tech in Information Technology</h3>
-          <p class="meta"><span>JECRC, Jaipur</span> &bull; <span>2023 &ndash; 2027</span></p>
-        </div>
-      </div>
-
-      <div class="timeline-item scroll-reveal">
-        <div class="timeline-dot"></div>
-        <div class="timeline-content">
-          <h3>Class XII (Science - PCM)</h3>
-          <p class="meta"><span>Vivekanand Sanskar Sr. Sec. School</span> &bull; <span>2021 &ndash; 2022</span></p>
-        </div>
-      </div>
-
-      <div class="timeline-item scroll-reveal">
-        <div class="timeline-dot"></div>
-        <div class="timeline-content">
-          <h3>Class X</h3>
-          <p class="meta"><span>Vivekanand Sanskar Sr. Sec. School</span> &bull; <span>2019 &ndash; 2020</span></p>
-        </div>
+          <p class="exp-spot-org">Self-Employed &bull; Remote</p>
+          <p class="exp-spot-desc">Engineered custom client-facing web platforms using React, modern JavaScript, and responsive CSS &mdash; focused on speed, clean UI architecture, and production reliability.</p>
+          <div class="exp-spot-tags">
+            <span>React</span><span>JavaScript</span><span>HTML5 / CSS3</span><span>Vercel</span>
+          </div>
+        </article>
       </div>
     </div>
   </section>
 
-  <!-- ===== CERTIFICATES SECTION ===== -->
-  <section id="certificates" class="section">
-    <h2 class="section-title text-reveal">Verified <span class="serif-italic">certifications.</span></h2>
-    <div class="certificates-container">
-      <div class="certificate-card" style="padding: 0; display: flex; flex-direction: column; align-items: stretch; text-align: left;">
-        <div class="cert-img-wrapper" style="background: rgba(0, 0, 0, 0.2); padding: 20px; border-top-left-radius: inherit; border-top-right-radius: inherit; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; cursor: pointer;" onclick="window.openPortfolioLightbox('./JAVA.jpg', 'Java Programming Certificate')">
-          <img src="./JAVA.jpg" alt="Java Certificate" loading="lazy" class="img-skeleton" onload="this.classList.remove('img-skeleton')" style="width: 100%; height: 190px; object-fit: contain; border-radius: 6px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
-        </div>
-        <div class="content" style="padding: 22px;">
-          <h3 style="font-size: 1.15rem; margin-bottom: 6px; color: var(--text-primary);">Java Programming</h3>
-          <p class="meta" style="color: #a0a5cc; font-size: 0.9rem; margin-bottom: 18px;">Infosys Springboard</p>
-          <div>
-            <a href="./JAVA.jpg" target="_blank" rel="noopener noreferrer" class="cert-link" style="color: var(--text-primary); font-size: 0.95rem; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; transition: color 0.3s ease;">
-              <i class="fa-solid fa-arrow-up-right-from-square" style="margin-right: 8px; font-size: 0.85rem;"></i> View Certificate
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <div class="certificate-card" style="padding: 0; display: flex; flex-direction: column; align-items: stretch; text-align: left;">
-        <div class="cert-img-wrapper" style="background: rgba(0, 0, 0, 0.2); padding: 20px; border-top-left-radius: inherit; border-top-right-radius: inherit; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; cursor: pointer;" onclick="window.openPortfolioLightbox('./Python.jpg', 'Python Programming Certificate')">
-          <img src="./Python.jpg" alt="Python Certificate" loading="lazy" class="img-skeleton" onload="this.classList.remove('img-skeleton')" style="width: 100%; height: 190px; object-fit: contain; border-radius: 6px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
-        </div>
-        <div class="content" style="padding: 22px;">
-          <h3 style="font-size: 1.15rem; margin-bottom: 6px; color: var(--text-primary);">Python Programming</h3>
-          <p class="meta" style="color: #a0a5cc; font-size: 0.9rem; margin-bottom: 18px;">Kaizen Innovations</p>
-          <div>
-            <a href="./Python.jpg" target="_blank" rel="noopener noreferrer" class="cert-link" style="color: var(--text-primary); font-size: 0.95rem; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; transition: color 0.3s ease;">
-              <i class="fa-solid fa-arrow-up-right-from-square" style="margin-right: 8px; font-size: 0.85rem;"></i> View Certificate
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <div class="certificate-card" style="padding: 0; display: flex; flex-direction: column; align-items: stretch; text-align: left;">
-        <div class="cert-img-wrapper" style="background: rgba(0, 0, 0, 0.2); padding: 20px; border-top-left-radius: inherit; border-top-right-radius: inherit; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; cursor: pointer;" onclick="window.openPortfolioLightbox('./Upflairs.jpg', 'Full Stack Web Developer Certificate')">
-          <img src="./Upflairs.jpg" alt="Full Stack Certificate" loading="lazy" class="img-skeleton" onload="this.classList.remove('img-skeleton')" style="width: 100%; height: 190px; object-fit: contain; border-radius: 6px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
-        </div>
-        <div class="content" style="padding: 22px;">
-          <h3 style="font-size: 1.15rem; margin-bottom: 6px; color: var(--text-primary);">Full Stack Web Developer</h3>
-          <p class="meta" style="color: #a0a5cc; font-size: 0.9rem; margin-bottom: 18px;">Upflairs Pvt. Ltd.</p>
-          <div>
-            <a href="./Upflairs.jpg" target="_blank" rel="noopener noreferrer" class="cert-link" style="color: var(--text-primary); font-size: 0.95rem; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; transition: color 0.3s ease;">
-              <i class="fa-solid fa-arrow-up-right-from-square" style="margin-right: 8px; font-size: 0.85rem;"></i> View Certificate
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== CONTACT SECTION ===== -->
+  <!-- ===== CONTACT SECTION (Modern Editorial Split) ===== -->
   <section id="contact" class="contact">
-    <h2 class="section-title text-reveal">Let's build <span class="serif-italic">together.</span></h2>
-    <div class="get-in-touch">
-      <div class="touch-item">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-          <path fill="currentColor" d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z" />
-        </svg>
-        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=pavangupta150605@gmail.com" target="_blank" rel="noopener noreferrer">pavangupta150605@gmail.com</a>
-        <button id="copy-email-btn" onclick="copyEmail()" title="Copy email address" style="background: none; border: 1px solid rgba(0,230,255,0.3); color: #00e6ff; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; margin-left: 8px; transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center;">
-          <i class="fa-regular fa-copy"></i>
-        </button>
-      </div>
-      <div class="touch-item">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-          <path fill="currentColor" d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8zm0 10.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" />
-        </svg>
-        <span>Jaipur, Rajasthan, India</span>
-      </div>
-      <div class="touch-item">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-          <path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.1.37 2.29.57 3.58.57a1 1 0 0 1 1 1V21a1 1 0 0 1-1 1C10.85 22 2 13.15 2 2a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.29.2 2.48.57 3.58a1 1 0 0 1-.24 1.01l-2.21 2.2z" />
-        </svg>
-        <span>+91-8005872338 (Available for Freelance Projects & Internship Opportunities)</span>
-      </div>
-    </div>
+    <div class="contact-modern-grid">
+      <!-- Left Open Intro Column -->
+      <div class="contact-modern-left">
+        <div class="contact-live-badge">
+          <span class="status-live-dot"></span>
+          <span id="contactAvailText">Available for SDE Roles &amp; Freelance</span>
+          <span class="contact-time-sep">&bull;</span>
+          <span id="contactLocalTime">Jaipur IST</span>
+        </div>
 
-    <!-- Calendly Integration for HR/Recruiters -->
-    <div class="recruiter-section">
-      <div class="recruiter-card">
-        <h3 style="margin-bottom: 12px; color: var(--accent); font-size: 1.4rem;">Get in Touch</h3>
-        <p style="margin-bottom: 24px; color: #d2d7e5; font-size: 1.05rem;">Let's Start the Conversation</p>
-        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
-          <a href="https://calendly.com/pavangupta150605/30min" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-calendly">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" style="margin-right: 8px;"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM9 14H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2zm-8 4H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2z"/></svg>
-            Schedule via Calendly
+        <h2 class="section-title text-reveal contact-modern-title">Let's build something <span class="serif-italic">remarkable.</span></h2>
+        <p class="contact-modern-sub">Have a product idea, engineering role, or collaboration in mind? Send a message or grab a quick call &mdash; I reply within 24 hours.</p>
+
+        <div class="contact-direct-links">
+          <div class="contact-direct-row">
+            <span class="contact-direct-ic ic-sky"><i class="fa-solid fa-envelope"></i></span>
+            <div class="contact-direct-meta">
+              <small>Email</small>
+              <a href="https://mail.google.com/mail/?view=cm&fs=1&to=pavangupta150605@gmail.com" target="_blank" rel="noopener noreferrer">pavangupta150605@gmail.com</a>
+            </div>
+            <button type="button" id="copy-email-btn" onclick="copyEmail()" class="contact-icon-action" title="Copy email address" aria-label="Copy email">
+              <i class="fa-regular fa-copy"></i> Copy
+            </button>
+          </div>
+
+          <div class="contact-direct-row">
+            <span class="contact-direct-ic ic-emerald"><i class="fa-solid fa-phone"></i></span>
+            <div class="contact-direct-meta">
+              <small>Phone &amp; WhatsApp</small>
+              <a href="tel:+918005872338">+91 80058 72338</a>
+            </div>
+            <div class="contact-direct-btns">
+              <button type="button" id="copy-phone-btn" class="contact-icon-action" data-copy-phone="+918005872338" title="Copy phone number" aria-label="Copy phone">
+                <i class="fa-regular fa-copy"></i> Copy
+              </button>
+              <a href="https://wa.me/918005872338" target="_blank" rel="noopener noreferrer" class="contact-icon-action ic-wa" title="Message on WhatsApp" aria-label="WhatsApp">
+                <i class="fa-brands fa-whatsapp"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-modern-cta-row">
+          <a href="https://calendly.com/pavangupta150605/30min" target="_blank" rel="noopener noreferrer" class="btn btn-primary contact-book-btn">
+            <i class="fa-regular fa-calendar-check"></i> Book a Call
           </a>
-          <a href="tel:+918005872338" class="btn btn-secondary btn-call">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" style="margin-right: 8px;"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>
-            Call Now
-          </a>
-          <a href="data:text/vcard;charset=utf-8,BEGIN:VCARD%0AVERSION:3.0%0AN:Gupta;Pavan%0AFN:Pavan Kumar Gupta%0ATITLE:Full Stack Developer%0AEMAIL:pavangupta150605@gmail.com%0ATEL:+918005872338%0AURL:https://github.com/Pavangupta05%0AEND:VCARD" download="Pavan_Kumar_Gupta.vcf" class="btn btn-secondary" style="border-color: rgba(48,209,88,0.3); color: #30D158;">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" style="margin-right: 8px;"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm5 12H7v-1.5c0-1.67 3.33-2.5 5-2.5s5 .83 5 2.5V18z"/></svg>
-            Save Contact
-          </a>
+          <div class="contact-social-circles">
+            <a href="https://github.com/Pavangupta05" target="_blank" rel="noopener noreferrer" class="contact-circle-link" title="GitHub" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+            <a href="https://www.linkedin.com/in/pavan-kumar-gupta-837089290/" target="_blank" rel="noopener noreferrer" class="contact-circle-link" title="LinkedIn" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="https://www.instagram.com/pavan.sync/?hl=en" target="_blank" rel="noopener noreferrer" class="contact-circle-link" title="Instagram" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="data:text/vcard;charset=utf-8,BEGIN:VCARD%0AVERSION:3.0%0AN:Gupta;Pavan%0AFN:Pavan Kumar Gupta%0ATITLE:Full Stack Developer%0AEMAIL:pavangupta150605@gmail.com%0ATEL:+918005872338%0AURL:https://github.com/Pavangupta05%0AEND:VCARD" download="Pavan_Kumar_Gupta.vcf" class="contact-circle-link" title="Save Contact vCard" aria-label="Save Contact vCard"><i class="fa-solid fa-address-book"></i></a>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="contact-divider scroll-reveal">
-      <div class="divider-line"></div>
-      <span>OR SEND A MESSAGE</span>
-      <div class="divider-line"></div>
+      <!-- Right Frosted Glass Form -->
+      <form class="contact-form contact-modern-form" id="contactForm" action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value="86f640ca-e776-49de-8471-917bc6cb8fd4">
+        <input type="hidden" name="subject" id="contactSubjectInput" value="Full-Stack SDE Opportunity">
+        <input type="hidden" name="preferred_slot" id="contactSlotInput" value="">
+
+        <div class="contact-form-head">
+          <div>
+            <h3>Send a note</h3>
+            <p id="mailLiveSubject">Full-Stack SDE Opportunity</p>
+          </div>
+          <span class="contact-form-status" id="mailReadyBadge">Ready</span>
+        </div>
+
+        <div class="contact-topic-pills" id="contactTopicChips">
+          <button type="button" class="contact-chip-btn active" data-topic="Full-Stack SDE Opportunity">SDE Role</button>
+          <button type="button" class="contact-chip-btn" data-topic="Freelance Web Project">Freelance</button>
+          <button type="button" class="contact-chip-btn" data-topic="AI / MERN Collaboration">AI / Collab</button>
+          <button type="button" class="contact-chip-btn" data-topic="Quick Intro / Coffee Chat">Quick Chat</button>
+        </div>
+
+        <div class="contact-modern-row2">
+          <div class="form-group">
+            <label for="nameInput" class="form-label">Your Name</label>
+            <input type="text" name="name" id="nameInput" placeholder="Pavan Gupta" required minlength="2" />
+            <span class="form-error" id="nameError"></span>
+          </div>
+          <div class="form-group">
+            <label for="emailInput" class="form-label">Email Address</label>
+            <input type="email" name="email" id="emailInput" placeholder="you@company.com" required />
+            <span class="form-error" id="emailError"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="phoneInput" class="form-label">Phone Number</label>
+          <input type="tel" name="phone" id="phoneInput" placeholder="+91 98765 43210" required />
+          <span class="form-error" id="phoneError"></span>
+        </div>
+
+        <div class="form-group">
+          <div class="contact-msg-top">
+            <label for="messageInput" class="form-label">Message</label>
+            <div class="contact-tpl-row" id="contactTemplateChips">
+              <button type="button" class="mail-mini-tpl" data-tpl="hire">Role Intro</button>
+              <button type="button" class="mail-mini-tpl" data-tpl="build">Project Scope</button>
+              <button type="button" class="mail-mini-tpl" data-tpl="chat">Quick Call</button>
+            </div>
+          </div>
+          <textarea name="message" id="messageInput" rows="4" maxlength="600" placeholder="Tell me about your role, project idea, or timeline..." required minlength="10"></textarea>
+          <div class="mail-msg-footer">
+            <span class="form-error" id="messageError"></span>
+            <span class="mail-char-count" id="mailCharCount">0 / 600</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary contact-submit-btn" id="submitBtn">
+          <span class="btn-text">Send Message <i class="fa-solid fa-arrow-right"></i></span>
+          <i class="fa-solid fa-circle-notch fa-spin spinner" style="display: none;"></i>
+        </button>
+      </form>
     </div>
-    <form class="contact-form ios-form" id="contactForm" action="https://api.web3forms.com/submit" method="POST">
-      <input type="hidden" name="access_key" value="86f640ca-e776-49de-8471-917bc6cb8fd4">
-      <div class="form-group">
-        <label for="nameInput" class="form-label">Full Name</label>
-        <input type="text" name="name" id="nameInput" placeholder="Enter your full name" required minlength="2" />
-        <span class="form-error" id="nameError"></span>
-      </div>
-      <div class="form-group">
-        <label for="emailInput" class="form-label">Email Address</label>
-        <input type="email" name="email" id="emailInput" placeholder="Enter your email" required />
-        <span class="form-error" id="emailError"></span>
-      </div>
-      <div class="form-group">
-        <label for="phoneInput" class="form-label">Phone Number</label>
-        <input type="tel" name="phone" id="phoneInput" placeholder="Enter your phone number" required />
-        <span class="form-error" id="phoneError"></span>
-      </div>
-      <div class="form-group">
-        <label for="messageInput" class="form-label">Message</label>
-        <textarea name="message" id="messageInput" rows="5" placeholder="Share your query or message here..." required minlength="10"></textarea>
-        <span class="form-error" id="messageError"></span>
-      </div>
-      <button type="submit" class="btn btn-primary" id="submitBtn">
-        <span class="btn-text">Send Message</span>
-        <i class="fa-solid fa-circle-notch fa-spin spinner" style="display: none;"></i>
-      </button>
-    </form>
   </section>
 
 
@@ -1135,7 +1210,7 @@
   </div>
 
   <script type="module" src="./script.js"></script>
-  <script src="./kinetic-hero.js"></script>
+  <script type="module" src="./kinetic-hero.js"></script>
 
   <!-- ===== TERMINAL OVERLAY ===== -->
   <div class="terminal-overlay" id="terminalOverlay">
@@ -1729,31 +1804,54 @@
   <!-- Interactive Skill Level Tooltip -->
   <div id="skill-tooltip" class="skill-tooltip"></div>
 
-  <!-- AI Voice Assistant & Chatbot UI -->
-  <button id="ai-chat-toggle" class="ai-floating-btn" aria-label="Open AI Assistant" onclick="toggleAIChatWindow(event)">
-    <i class="fa-solid fa-robot"></i>
-  </button>
-
-  <div id="ai-chat-window" class="ai-chat-window hidden" aria-hidden="true">
+  <!-- Siri / Apple Intelligence Voice & Chat Assistant UI -->
+  <div id="ai-chat-window" class="ai-chat-window siri-sheet hidden" aria-hidden="true">
     <div class="ai-chat-header">
       <div class="ai-header-info">
-        <i class="fa-solid fa-robot" style="color:#00E6FF;"></i>
-        <span>Pavan AI Assistant</span>
+        <span class="siri-orb siri-orb-hero" aria-hidden="true">
+          <span class="siri-orb-layer siri-l1"></span>
+          <span class="siri-orb-layer siri-l2"></span>
+          <span class="siri-orb-layer siri-l3"></span>
+          <span class="siri-orb-core"></span>
+        </span>
+        <div class="siri-title-stack">
+          <span class="siri-title-main">Siri</span>
+          <span class="siri-title-sub" id="siriStatusText">How can I help?</span>
+        </div>
       </div>
-      <button id="ai-chat-close" class="ai-close-btn" aria-label="Close AI Chat"><i class="fa-solid fa-xmark"></i></button>
+      <div class="siri-waveform" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <button id="ai-chat-close" class="ai-close-btn" aria-label="Close Siri"><i class="fa-solid fa-xmark"></i></button>
     </div>
-    
-    <div class="ai-chip-container">
-      <button class="ai-chip-btn" data-prompt="Show me Pavan's featured projects">⚡ Projects</button>
-      <button class="ai-chip-btn" data-prompt="What is Pavan's tech stack?">🛠️ Tech Stack</button>
-      <button class="ai-chip-btn" data-prompt="Tell me about Pavan's experience">💼 Experience</button>
-      <button class="ai-chip-btn" data-prompt="How can I contact Pavan?">📩 Contact</button>
+
+    <div class="ai-chip-container siri-action-grid">
+      <button class="ai-chip-btn" data-prompt="Show me Pavan's featured projects">
+        <span class="siri-chip-ic"><i class="fa-solid fa-layer-group"></i></span>
+        <span class="siri-chip-copy"><strong>Projects</strong><small>StarNote &amp; builds</small></span>
+      </button>
+      <button class="ai-chip-btn" data-prompt="What is Pavan's tech stack?">
+        <span class="siri-chip-ic"><i class="fa-solid fa-microchip"></i></span>
+        <span class="siri-chip-copy"><strong>Tech Stack</strong><small>React, Node &amp; AI</small></span>
+      </button>
+      <button class="ai-chip-btn" data-prompt="Tell me about Pavan's experience">
+        <span class="siri-chip-ic"><i class="fa-solid fa-briefcase"></i></span>
+        <span class="siri-chip-copy"><strong>Experience</strong><small>Internships &amp; Ed</small></span>
+      </button>
+      <button class="ai-chip-btn" data-prompt="How can I contact Pavan?">
+        <span class="siri-chip-ic"><i class="fa-solid fa-paper-plane"></i></span>
+        <span class="siri-chip-copy"><strong>Contact</strong><small>Email &amp; links</small></span>
+      </button>
     </div>
-    
+
     <div id="ai-chat-messages" class="ai-chat-messages">
       <div class="ai-message bot">
-        <div class="msg-avatar"><i class="fa-solid fa-robot"></i></div>
-        <div class="msg-bubble">Hi! I'm Pavan's AI Assistant. You can ask me about his skills, projects, experience, or how to contact him. Try typing or speaking!</div>
+        <div class="msg-avatar">
+          <span class="siri-orb siri-orb-xs" aria-hidden="true">
+            <span class="siri-orb-layer siri-l1"></span>
+            <span class="siri-orb-layer siri-l2"></span>
+            <span class="siri-orb-core"></span>
+          </span>
+        </div>
+        <div class="msg-bubble">Hi! Ask or speak anything about Pavan's engineering projects, skills, experience, or contact details.</div>
       </div>
     </div>
 
@@ -1761,15 +1859,17 @@
       <button id="ai-mic-btn" class="ai-mic-btn" aria-label="Voice Input">
         <i class="fa-solid fa-microphone"></i>
       </button>
-      <input type="text" id="ai-chat-input" placeholder="Ask anything..." autocomplete="off">
+      <input type="text" id="ai-chat-input" placeholder="Ask Siri anything…" autocomplete="off">
       <button id="ai-send-btn" class="ai-send-btn" aria-label="Send Message">
-        <i class="fa-solid fa-paper-plane"></i>
+        <i class="fa-solid fa-arrow-up"></i>
       </button>
     </div>
   </div>
-  <script src="theme.js"></script>
-
-  <script src="text-reveal.js"></script>
-  <script src="magic-cursor.js"></script>
+  <script type="module" src="theme.js"></script>
+  <script type="module" src="fluid-shader.js"></script>
+  <script type="module" src="project-architecture.js"></script>
+  <script type="module" src="text-reveal.js"></script>
+  <script type="module" src="magic-cursor.js"></script>
+  <script type="module" src="spatial-glass.js"></script>
 </body>
 </html>
