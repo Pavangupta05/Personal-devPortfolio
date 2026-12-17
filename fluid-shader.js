@@ -281,7 +281,7 @@
     const uGlow = gl.getUniformLocation(prog, 'u_glow');
 
     function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = 1;
       const w = Math.floor(window.innerWidth * dpr);
       const h = Math.floor(window.innerHeight * dpr);
       if (canvas.width !== w || canvas.height !== h) {
@@ -298,12 +298,14 @@
     window.addEventListener('scroll', () => { targetScrollY = window.scrollY || 0; }, { passive: true });
 
     const start = performance.now();
+    let lastFrame = 0;
     let visible = !document.hidden;
     document.addEventListener('visibilitychange', () => { visible = !document.hidden; });
 
-    function frame() {
-      if (visible) {
-        clockTime = ((performance.now() - start) * 0.001) * (prefersReducedMotion ? 0.3 : 1.0);
+    function frame(now) {
+      if (visible && (now - lastFrame >= 30)) {
+        lastFrame = now;
+        clockTime = ((now - start) * 0.001) * (prefersReducedMotion ? 0.3 : 1.0);
         pointer.x += (pointer.tx - pointer.x) * 0.08;
         pointer.y += (pointer.ty - pointer.y) * 0.08;
         scrollY += (targetScrollY - scrollY) * 0.08;
@@ -354,11 +356,11 @@
 
     let width = 0, height = 0, dpr = 1;
     const isMobile = window.innerWidth < 768;
-    const COUNT = prefersReducedMotion ? 22 : (isMobile ? 28 : 58);
+    const COUNT = prefersReducedMotion ? 16 : (isMobile ? 18 : 34);
     const particles = [];
 
     function resetSize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       width = window.innerWidth;
       height = window.innerHeight;
       pCanvas.width = Math.floor(width * dpr);
@@ -396,17 +398,20 @@
     }, { passive: true });
 
     let visible = !document.hidden;
+    let lastDraw = 0;
     document.addEventListener('visibilitychange', () => { visible = !document.hidden; });
 
-    function draw() {
-      if (visible && particlesEnabled) {
+    function draw(now) {
+      if (visible && particlesEnabled && (now - lastDraw >= 28)) {
+        lastDraw = now;
         ctx.clearRect(0, 0, width, height);
         const wp = WALLPAPERS[activeWallpaperId] || WALLPAPERS.sequoia;
         const rgb = wp.particle;
 
         const mx = pointer.px;
         const my = pointer.py;
-        const linkDist = isMobile ? 90 : 130;
+        const linkDist = isMobile ? 90 : 125;
+        const linkDistSq = linkDist * linkDist;
 
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
@@ -452,9 +457,11 @@
 
           for (let j = i + 1; j < particles.length; j++) {
             const p2 = particles[j];
-            const d = Math.hypot(p.x - p2.x, p.y - p2.y);
-            if (d < linkDist) {
-              const lineAlpha = (1 - d / linkDist) * 0.16;
+            const ldx = p.x - p2.x;
+            const ldy = p.y - p2.y;
+            const dSq = ldx * ldx + ldy * ldy;
+            if (dSq < linkDistSq) {
+              const lineAlpha = (1 - Math.sqrt(dSq) / linkDist) * 0.16;
               ctx.beginPath();
               ctx.moveTo(p.x, p.y);
               ctx.lineTo(p2.x, p2.y);

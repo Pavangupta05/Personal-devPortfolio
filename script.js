@@ -68,6 +68,7 @@ window.addEventListener("DOMContentLoaded", () => {
     }, { passive: true });
 
     function followLoop() {
+      if (!document.body.contains(cursor) || !document.body.contains(cursorFollower)) return;
       followerX += (cursorX - followerX) * 0.15;
       followerY += (cursorY - followerY) * 0.15;
       cursorFollower.style.transform = `translate(calc(${followerX}px - 50%), calc(${followerY}px - 50%))`;
@@ -2062,6 +2063,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const recognition = new SpeechRecognition();
     recognition.continuous = false;
     recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
     recognition.lang = navigator.language || 'en-US';
     let finalSent = false;
 
@@ -2069,7 +2071,12 @@ document.addEventListener("DOMContentLoaded", () => {
       micBtn.classList.toggle('recording', active);
       document.body.classList.toggle('siri-listening', active);
       if (chatWindow) chatWindow.classList.toggle('siri-listening', active);
-      if (voiceInputEl) voiceInputEl.placeholder = active ? 'Listening…' : 'Ask Siri…';
+      if (voiceInputEl) voiceInputEl.placeholder = active ? 'Listening… speak now' : 'Ask Siri…';
+    };
+
+    const showVoiceNote = (msg) => {
+      if (chatWindow) chatWindow.classList.add('siri-has-chat');
+      appendMessage(msg, false);
     };
 
     recognition.onstart = function() {
@@ -2080,17 +2087,18 @@ document.addEventListener("DOMContentLoaded", () => {
     recognition.onresult = function(event) {
       let interimTranscript = '';
       let finalTranscript = '';
-      for (let i = event.resultIndex; i < event.results.length; i++) {
+      for (let i = 0; i < event.results.length; i++) {
         const piece = event.results[i][0].transcript;
         if (event.results[i].isFinal) {
-          finalTranscript += piece;
+          finalTranscript += piece + ' ';
         } else {
-          interimTranscript += piece;
+          interimTranscript += piece + ' ';
         }
       }
 
-      if (voiceInputEl) {
-        voiceInputEl.value = (finalTranscript || interimTranscript).trim();
+      const combined = (finalTranscript || interimTranscript).trim();
+      if (voiceInputEl && combined) {
+        voiceInputEl.value = combined;
       }
 
       if (finalTranscript.trim() && !finalSent) {
@@ -2099,10 +2107,23 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     };
 
+    recognition.onspeechend = function() {
+      try { recognition.stop(); } catch (_) {}
+    };
+
     recognition.onerror = function(event) {
       setListeningState(false);
-      if (voiceInputEl && event && event.error === 'not-allowed') {
-        voiceInputEl.placeholder = 'Allow mic access to talk to Siri';
+      const err = event && event.error;
+      if (err === 'not-allowed') {
+        if (voiceInputEl) voiceInputEl.placeholder = 'Allow mic access in browser bar';
+        showVoiceNote('Microphone access is blocked. Please allow microphone permission in your browser bar and try again.');
+      } else if (err === 'network' || err === 'service-not-allowed') {
+        if (voiceInputEl) voiceInputEl.placeholder = 'Type your question to Siri…';
+        showVoiceNote('Voice recognition is blocked by this browser (Brave disables Google Speech API by default). Try Chrome / Edge / Safari for voice, or type your question below!');
+      } else if (err === 'audio-capture') {
+        showVoiceNote('No microphone was detected on this device.');
+      } else if (err === 'no-speech') {
+        if (voiceInputEl) voiceInputEl.placeholder = 'No speech heard — tap mic again';
       }
     };
 
@@ -2115,20 +2136,26 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     };
 
-    micBtn.addEventListener('click', () => {
+    micBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       if (micBtn.classList.contains('recording')) {
         try { recognition.stop(); } catch (_) {}
       } else {
         try {
           if (voiceInputEl) voiceInputEl.value = '';
           recognition.start();
-        } catch (_) {}
+        } catch (_) {
+          setListeningState(false);
+        }
       }
     });
   } else if (micBtn) {
-    micBtn.addEventListener('click', () => {
+    micBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (chatWindow) chatWindow.classList.add('siri-has-chat');
+      appendMessage('Voice recognition is not supported in this browser. Try Chrome, Edge, or Safari, or type your question below!', false);
       if (voiceInputEl) {
-        voiceInputEl.placeholder = 'Voice requires Chrome, Safari, or Edge';
+        voiceInputEl.placeholder = 'Type your question to Siri…';
         voiceInputEl.focus();
       }
     });

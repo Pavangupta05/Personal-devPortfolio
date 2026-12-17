@@ -257,8 +257,8 @@ body.light-mode .spatial-orb {
   padding: 9px 14px 11px 14px !important;
   border-radius: 22px !important;
   background: linear-gradient(145deg, rgba(36, 44, 66, 0.56), rgba(22, 28, 44, 0.5)) !important;
-  backdrop-filter: blur(36px) saturate(225%) !important;
-  -webkit-backdrop-filter: blur(36px) saturate(225%) !important;
+  backdrop-filter: blur(20px) saturate(225%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(225%) !important;
   border: 1px solid rgba(255, 255, 255, 0.24) !important;
   box-shadow:
     0 20px 50px rgba(0, 0, 0, 0.52),
@@ -429,8 +429,8 @@ html[data-icon-style="liquid"] .nav-glass-container {
 html[data-icon-style="liquid"] .desktop-navbar .nav-icon-link,
 html[data-icon-style="liquid"] .desktop-navbar .nav-theme-circle-btn {
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.04)) !important;
-  backdrop-filter: blur(18px) saturate(230%) brightness(1.12) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(230%) brightness(1.12) !important;
+  backdrop-filter: blur(18px) saturate(185%) brightness(1.12) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(185%) brightness(1.12) !important;
   border: 1px solid rgba(255, 255, 255, 0.34) !important;
   box-shadow:
     0 6px 18px rgba(0, 0, 0, 0.28),
@@ -585,8 +585,8 @@ html[data-icon-style="liquid"] .mac-menubar {
     padding: 7px 13px;
     border-radius: 999px;
     background: linear-gradient(140deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.1));
-    backdrop-filter: blur(24px) saturate(230%);
-    -webkit-backdrop-filter: blur(24px) saturate(230%);
+    backdrop-filter: blur(24px) saturate(185%);
+    -webkit-backdrop-filter: blur(24px) saturate(185%);
     border: 1px solid rgba(255, 255, 255, 0.36);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.52);
     font-size: 0.78rem;
@@ -602,7 +602,7 @@ html[data-icon-style="liquid"] .mac-menubar {
     align-items: center;
     justify-content: center;
     background: linear-gradient(140deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.1));
-    backdrop-filter: blur(24px) saturate(230%);
+    backdrop-filter: blur(24px) saturate(185%);
     border: 1px solid rgba(255, 255, 255, 0.36);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.52);
     color: #ffffff;
@@ -680,8 +680,8 @@ html[data-icon-style="liquid"] .mac-menubar {
     rgba(255, 255, 255, 0.07) 48%,
     rgba(255, 255, 255, 0.13) 100%
   );
-  backdrop-filter: blur(36px) saturate(255%) brightness(1.12);
-  -webkit-backdrop-filter: blur(36px) saturate(255%) brightness(1.12);
+  backdrop-filter: blur(20px) saturate(185%) brightness(1.12);
+  -webkit-backdrop-filter: blur(20px) saturate(185%) brightness(1.12);
   border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 28px;
   box-shadow:
@@ -1387,8 +1387,8 @@ body.light-mode .spatial-status-pill {
 .ios-form {
   position: relative;
   background: var(--sg-surface) !important;
-  backdrop-filter: blur(28px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+  backdrop-filter: blur(18px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(190%) !important;
   border: 1px solid var(--sg-border) !important;
   box-shadow: var(--sg-shadow), var(--sg-specular-top), var(--sg-specular-inner) !important;
   transition: transform 0.35s var(--sg-spring), border-color 0.3s ease, box-shadow 0.35s var(--sg-spring), background 0.3s ease !important;
@@ -1895,8 +1895,8 @@ body.light-mode .spatial-cmd-footer kbd {
   padding: 11px 14px;
   border-radius: 18px;
   background: linear-gradient(140deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.09));
-  backdrop-filter: blur(32px) saturate(240%) brightness(1.1);
-  -webkit-backdrop-filter: blur(32px) saturate(240%) brightness(1.1);
+  backdrop-filter: blur(32px) saturate(185%) brightness(1.1);
+  -webkit-backdrop-filter: blur(32px) saturate(185%) brightness(1.1);
   border: 1px solid rgba(255, 255, 255, 0.32);
   color: #ffffff;
   box-shadow:
@@ -3551,8 +3551,8 @@ html[data-icon-style="liquid"] .siri-dock-btn .siri-orb-dock {
 
 #ai-chat-window.siri-sheet .ai-message.bot .msg-bubble {
   background: rgba(14, 18, 34, 0.64) !important;
-  backdrop-filter: blur(44px) saturate(230%) !important;
-  -webkit-backdrop-filter: blur(44px) saturate(230%) !important;
+  backdrop-filter: blur(20px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(185%) !important;
   border: 1px solid rgba(255, 255, 255, 0.2) !important;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
   color: #f8fafc !important;
@@ -3565,7 +3565,7 @@ html[data-icon-style="liquid"] .siri-dock-btn .siri-orb-dock {
 
 #ai-chat-window.siri-sheet .ai-message.user .msg-bubble {
   background: linear-gradient(135deg, rgba(14, 165, 233, 0.88), rgba(99, 102, 241, 0.92)) !important;
-  backdrop-filter: blur(28px) !important;
+  backdrop-filter: blur(18px) !important;
   border: 1px solid rgba(255, 255, 255, 0.28) !important;
   box-shadow: 0 10px 24px rgba(14, 165, 233, 0.28);
   color: #ffffff !important;
@@ -3583,8 +3583,8 @@ html[data-icon-style="liquid"] .siri-dock-btn .siri-orb-dock {
   padding: 6px 7px 6px 8px !important;
   width: 100% !important;
   background: rgba(14, 18, 34, 0.64) !important;
-  backdrop-filter: blur(48px) saturate(250%) !important;
-  -webkit-backdrop-filter: blur(48px) saturate(250%) !important;
+  backdrop-filter: blur(20px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(185%) !important;
   border: 1px solid rgba(255, 255, 255, 0.26) !important;
   border-radius: 999px !important;
   gap: 6px !important;
@@ -3966,8 +3966,8 @@ body.siri-listening .siri-edge-glow.active {
   padding: 6px;
   border-radius: 14px;
   background: rgba(18, 23, 36, 0.84);
-  backdrop-filter: blur(36px) saturate(220%);
-  -webkit-backdrop-filter: blur(36px) saturate(220%);
+  backdrop-filter: blur(20px) saturate(220%);
+  -webkit-backdrop-filter: blur(20px) saturate(220%);
   border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.24);
   display: flex;
@@ -4454,8 +4454,8 @@ body.siri-listening .siri-edge-glow.active {
   border-radius: 24px;
   overflow: hidden;
   background: linear-gradient(145deg, rgba(36, 48, 78, 0.52), rgba(24, 34, 58, 0.44));
-  backdrop-filter: blur(28px) saturate(195%);
-  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  backdrop-filter: blur(18px) saturate(195%);
+  -webkit-backdrop-filter: blur(18px) saturate(195%);
   border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
@@ -4729,8 +4729,8 @@ body.siri-listening .siri-edge-glow.active {
   background:
     radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.14), transparent 50%),
     linear-gradient(145deg, rgba(40, 54, 86, 0.6) 0%, rgba(24, 34, 58, 0.54) 100%) !important;
-  backdrop-filter: blur(36px) saturate(215%) !important;
-  -webkit-backdrop-filter: blur(36px) saturate(215%) !important;
+  backdrop-filter: blur(20px) saturate(215%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(215%) !important;
   border: 1px solid rgba(255, 255, 255, 0.22) !important;
   box-shadow: 0 28px 64px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.36) !important;
 }
@@ -4933,8 +4933,8 @@ body.siri-listening .siri-edge-glow.active {
     rgba(255, 255, 255, 0.09) 55%,
     rgba(255, 255, 255, 0.16) 100%
   );
-  backdrop-filter: blur(34px) saturate(250%) brightness(1.12);
-  -webkit-backdrop-filter: blur(34px) saturate(250%) brightness(1.12);
+  backdrop-filter: blur(34px) saturate(185%) brightness(1.12);
+  -webkit-backdrop-filter: blur(34px) saturate(185%) brightness(1.12);
   border: 1px solid rgba(255, 255, 255, 0.36);
   box-shadow:
     0 32px 76px rgba(0, 0, 0, 0.45),
@@ -5295,8 +5295,8 @@ body.siri-listening .siri-edge-glow.active {
   padding: 15px 16px;
   border-radius: 24px;
   background: linear-gradient(148deg, rgba(255, 255, 255, 0.14) 0%, rgba(16, 22, 42, 0.48) 55%, rgba(10, 14, 28, 0.62) 100%);
-  backdrop-filter: blur(28px) saturate(210%);
-  -webkit-backdrop-filter: blur(28px) saturate(210%);
+  backdrop-filter: blur(18px) saturate(210%);
+  -webkit-backdrop-filter: blur(18px) saturate(210%);
   border: 1px solid rgba(255, 255, 255, 0.2);
   box-shadow: 0 16px 38px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.34);
   display: flex;
