@@ -3051,6 +3051,173 @@
     window.addEventListener('pointerup', () => { drag = false; });
   }
 
+  // ── 23. BOTTOM PRIVACY POLICY LINE & MODAL ──────────────────────────────
+  function initMacPrivacyFooter() {
+    if (document.getElementById('macPrivacyFooter')) return;
+
+    const footer = document.createElement('footer');
+    footer.id = 'macPrivacyFooter';
+    footer.className = 'mac-privacy-footer';
+    footer.innerHTML = `
+      <span>© ${new Date().getFullYear()} Pavan Kumar Gupta</span>
+      <span>·</span>
+      <span>Privacy-first portfolio — no tracking cookies or ads.</span>
+      <span>·</span>
+      <button type="button" class="mac-privacy-link" id="macPrivacyOpenBtn">Privacy Policy</button>
+    `;
+
+    const lastSection = Array.from(document.querySelectorAll('section')).pop();
+    if (lastSection && lastSection.parentNode) {
+      lastSection.parentNode.insertBefore(footer, lastSection.nextSibling);
+    } else {
+      document.body.appendChild(footer);
+    }
+
+    const overlay = document.createElement('div');
+    overlay.id = 'macPrivacyOverlay';
+    overlay.className = 'mac-booking-overlay';
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.innerHTML = `
+      <div class="mac-booking-card" role="dialog" aria-label="Privacy Policy" style="max-width:480px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#38bdf8,#2563eb);display:grid;place-items:center;font-size:0.78rem;"><i class="fa-solid fa-shield-halved"></i></span>
+            <strong style="font-size:0.94rem;">Privacy Policy</strong>
+          </div>
+          <button type="button" class="mac-notif-mini-btn" id="macPrivacyCloseBtn"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:0.79rem;line-height:1.5;color:#cbd5e1;">
+          <p style="margin:0;"><strong style="color:#fff;">Zero Ad Tracking:</strong> This portfolio does not use advertising trackers, third-party analytics cookies, or sell visitor data.</p>
+          <p style="margin:0;"><strong style="color:#fff;">Local Preferences:</strong> Selected wallpapers, custom uploaded wallpaper images, Dock icon styles, and Sticky Note text stay strictly in your browser's <code>localStorage</code> and never leave your device.</p>
+          <p style="margin:0;"><strong style="color:#fff;">Contact &amp; Voice:</strong> Messages or call requests you submit are used only to respond to you. Siri voice input only activates when you tap the mic button.</p>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    const open = () => {
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+    };
+    const close = () => {
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+    };
+
+    document.getElementById('macPrivacyOpenBtn')?.addEventListener('click', open);
+    document.getElementById('macPrivacyCloseBtn')?.addEventListener('click', close);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && overlay.classList.contains('open')) close();
+    });
+  }
+
+  // ── 24. MACOS DOCK STACK FAN-OUT (PROJECTS STACK) ───────────────────────
+  function initMacDockStack() {
+    if (document.getElementById('macDockStackBackdrop')) return;
+    const projDockBtn = document.querySelector('.desktop-navbar .nav-icon-link[data-page="projects"]');
+    if (!projDockBtn) return;
+
+    const STACK_ITEMS = [
+      { title: 'All Projects ↓', sub: 'Scroll to section', icon: 'fa-solid fa-layer-group', bg: 'linear-gradient(135deg,#38bdf8,#2563eb)', section: true },
+      { title: 'StarNote AI', sub: 'Smart Study Platform', icon: 'fa-solid fa-star', bg: 'linear-gradient(135deg,#818cf8,#4f46e5)', url: 'https://starnote-ai.vercel.app' },
+      { title: 'TalkNow Chat', sub: 'Socket.io Real-Time', icon: 'fa-solid fa-comments', bg: 'linear-gradient(135deg,#2dd4bf,#0d9488)', url: 'https://chat-app-frontend-kappa-tan.vercel.app' },
+      { title: 'Smart Civic Eye', sub: 'AI Civic Reporting', icon: 'fa-solid fa-eye', bg: 'linear-gradient(135deg,#fb923c,#ea580c)', url: 'https://smart-civic-eye.vercel.app' },
+      { title: 'ArtSpace', sub: 'Interactive Canvas', icon: 'fa-solid fa-palette', bg: 'linear-gradient(135deg,#f472b6,#db2777)', url: 'https://artspacedrawing.vercel.app' },
+      { title: 'Weather App', sub: 'Live Forecast UI', icon: 'fa-solid fa-cloud-sun', bg: 'linear-gradient(135deg,#60a5fa,#0284c7)', url: 'https://weather-app-snowy-sigma-22.vercel.app' },
+      { title: 'Pomodoro Timer', sub: 'Focus & Productivity', icon: 'fa-solid fa-clock', bg: 'linear-gradient(135deg,#f43f5e,#be123c)', url: 'https://pomodoro-timer-ten-ashen.vercel.app' },
+      { title: 'Portfolio OS', sub: 'GitHub Source', icon: 'fa-brands fa-github', bg: 'linear-gradient(135deg,#475569,#0f172a)', url: 'https://github.com/Pavangupta05/portfolio' }
+    ];
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'macDockStackBackdrop';
+    backdrop.className = 'mac-dock-stack-backdrop';
+    backdrop.setAttribute('aria-hidden', 'true');
+
+    const stack = document.createElement('div');
+    stack.id = 'macDockStack';
+    stack.className = 'mac-dock-stack';
+
+    const isMobile = () => window.innerWidth <= 640;
+
+    stack.innerHTML = STACK_ITEMS.map((item, idx) => {
+      return `
+        <button type="button" class="mac-stack-item" data-stack-idx="${idx}" style="transition-delay:${idx * 26}ms;">
+          <span class="mac-stack-ic" style="background:${item.bg};"><i class="${item.icon}"></i></span>
+          <span class="mac-stack-copy">
+            <strong>${item.title}</strong>
+            <small>${item.sub}</small>
+          </span>
+        </button>
+      `;
+    }).join('');
+
+    backdrop.appendChild(stack);
+    document.body.appendChild(backdrop);
+
+    function layoutArc() {
+      const r = projDockBtn.getBoundingClientRect();
+      if (!isMobile()) {
+        const clampedX = Math.max(150, Math.min(window.innerWidth - 150, r.left + r.width * 0.5));
+        stack.style.left = `${clampedX}px`;
+      } else {
+        stack.style.left = '50%';
+      }
+
+      const nodes = Array.from(stack.querySelectorAll('.mac-stack-item'));
+      nodes.forEach((node, i) => {
+        if (isMobile()) {
+          const sx = (i % 2 === 0 ? -4 : 4);
+          const sy = -(i * 44);
+          const rot = (i % 2 === 0 ? -1.2 : 1.2);
+          node.style.setProperty('--sx', `${sx}px`);
+          node.style.setProperty('--sy', `${sy}px`);
+          node.style.setProperty('--srot', `${rot}deg`);
+        } else {
+          // Authentic curved macOS Dock Stack fan-out arc
+          const progress = i / (nodes.length - 1);
+          const sx = Math.sin(progress * Math.PI * 0.85) * 34;
+          const sy = -(i * 45);
+          const rot = progress * 7 - 2;
+          node.style.setProperty('--sx', `${sx.toFixed(1)}px`);
+          node.style.setProperty('--sy', `${sy}px`);
+          node.style.setProperty('--srot', `${rot.toFixed(1)}deg`);
+        }
+      });
+    }
+
+    function toggleStack(force) {
+      const open = typeof force === 'boolean' ? force : !backdrop.classList.contains('open');
+      if (open) layoutArc();
+      backdrop.classList.toggle('open', open);
+      backdrop.setAttribute('aria-hidden', String(!open));
+    }
+
+    projDockBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleStack();
+    });
+
+    stack.querySelectorAll('.mac-stack-item').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const item = STACK_ITEMS[parseInt(btn.getAttribute('data-stack-idx'), 10)];
+        toggleStack(false);
+        if (item.section) {
+          scrollToSection('#projects', 'projects.html');
+        } else if (item.url) {
+          window.open(item.url, '_blank', 'noopener');
+        }
+      });
+    });
+
+    backdrop.addEventListener('click', () => toggleStack(false));
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && backdrop.classList.contains('open')) toggleStack(false);
+    });
+  }
+
   function initAll() {
     initAdaptiveViewportEngine();
     injectMacMenuBar();
@@ -3075,6 +3242,8 @@
     initMacLaunchpad();
     initMacCalendarBooking();
     initMacStickyNote();
+    initMacPrivacyFooter();
+    initMacDockStack();
   }
 
   if (document.readyState === 'loading') {
