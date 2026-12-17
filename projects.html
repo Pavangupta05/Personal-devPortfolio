@@ -28,16 +28,16 @@
   <link rel="apple-touch-icon" href="/app-icon.png" />
   <script>(function(){var s=localStorage.getItem('mac_icon_style')||'normal';document.documentElement.setAttribute('data-icon-style',s);document.documentElement.classList.remove('light-mode');})();</script>
   <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer" media="print" onload="this.media='all'" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;1,400;1,600&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;1,400;1,600&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="spatial-glass.css" />
   
   <!-- GSAP & Lenis -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
   
   <script type="application/ld+json">
   {
@@ -409,7 +409,7 @@
               <div class="browser-header">
                 <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
               </div>
-              <img src="StarNote.png" alt="StarNote AI">
+              <img src="StarNote.png" alt="StarNote AI" loading="lazy" decoding="async">
             </div>
           </div>
         </div>
@@ -450,7 +450,7 @@
               <div class="browser-header">
                 <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
               </div>
-              <img src="ChatApp.png" alt="TalkNow Chat">
+              <img src="ChatApp.png" alt="TalkNow Chat" loading="lazy" decoding="async">
             </div>
           </div>
         </div>
@@ -489,7 +489,7 @@
               <div class="browser-header">
                 <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
               </div>
-              <img src="SmartCivicEye.png" alt="Smart Civic Eye">
+              <img src="SmartCivicEye.png" alt="Smart Civic Eye" loading="lazy" decoding="async">
             </div>
           </div>
         </div>
@@ -530,7 +530,7 @@
               <div class="browser-header">
                 <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
               </div>
-              <img src="ArtSpace.png" alt="ArtSpace Drawing App">
+              <img src="ArtSpace.png" alt="ArtSpace Drawing App" loading="lazy" decoding="async">
             </div>
           </div>
         </div>
@@ -569,7 +569,7 @@
               <div class="browser-header">
                 <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
               </div>
-              <img src="Portfolio.png" alt="Portfolio OS">
+              <img src="Portfolio.png" alt="Portfolio OS" loading="lazy" decoding="async">
             </div>
           </div>
         </div>
@@ -610,7 +610,7 @@
               <div class="browser-header">
                 <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
               </div>
-              <img src="WeatherApp.png" alt="Weather App">
+              <img src="WeatherApp.png" alt="Weather App" loading="lazy" decoding="async">
             </div>
           </div>
         </div>
@@ -651,7 +651,7 @@
               <div class="browser-header">
                 <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
               </div>
-              <img src="Pomodoro.png" alt="Pomodoro Timer">
+              <img src="Pomodoro.png" alt="Pomodoro Timer" loading="lazy" decoding="async">
             </div>
           </div>
         </div>
@@ -1248,64 +1248,51 @@
     setTimeout(tryExtend, 0);
   })();
   </script>
-  <!-- Lenis Smooth Scrolling Initialization -->
+  <!-- Lenis & Safe Scroll Reveal Initialization -->
   <script>
-    // Initialize Lenis with GSAP ScrollTrigger synchronization for ultra-smooth scrolling
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      direction: 'vertical',
-      gestureDirection: 'vertical',
-      smooth: true,
-      mouseMultiplier: 1,
-      smoothTouch: false,
-      touchMultiplier: 1.5,
-      infinite: false,
-    });
-
-    if (window.gsap && window.ScrollTrigger) {
-      lenis.on('scroll', ScrollTrigger.update);
-      gsap.ticker.add((time) => {
-        lenis.raf(time * 1000);
-      });
-      gsap.ticker.lagSmoothing(0);
-    } else {
-      function raf(time) {
-        lenis.raf(time);
-        requestAnimationFrame(raf);
-      }
-      requestAnimationFrame(raf);
-    }
-
-    // Handle anchor links with Lenis
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-      anchor.addEventListener('click', function (e) {
-        e.preventDefault();
-        lenis.scrollTo(this.getAttribute('href'), { offset: -50, duration: 1.5 });
-      });
-    });
-
-    // Scroll Reveal Animation (Intersection Observer)
-    const observerOptions = {
-      root: null,
-      rootMargin: '0px 0px -50px 0px',
-      threshold: 0.05
-    };
-    
-    const observer = new IntersectionObserver((entries, observer) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('revealed');
-          // Optional: stop observing once revealed
-          // observer.unobserve(entry.target);
+    window.addEventListener('DOMContentLoaded', () => {
+      if (typeof Lenis !== 'undefined' && !window.lenis) {
+        const lenis = new Lenis({
+          duration: 1.2,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          direction: 'vertical',
+          gestureDirection: 'vertical',
+          smooth: true,
+          mouseMultiplier: 1,
+          smoothTouch: false,
+          touchMultiplier: 1.5,
+          infinite: false,
+        });
+        window.lenis = lenis;
+        if (window.gsap && window.ScrollTrigger) {
+          lenis.on('scroll', ScrollTrigger.update);
+          gsap.ticker.add((time) => lenis.raf(time * 1000));
+          gsap.ticker.lagSmoothing(0);
+        } else {
+          function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+          requestAnimationFrame(raf);
         }
-      });
-    }, observerOptions);
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+          anchor.addEventListener('click', function (e) {
+            const href = this.getAttribute('href');
+            if (href && href.length > 1 && document.querySelector(href)) {
+              e.preventDefault();
+              lenis.scrollTo(href, { offset: -50, duration: 1.2 });
+            }
+          });
+        });
+      }
 
-    // Select all elements to reveal
-    document.querySelectorAll('.section-title, .project-card, .timeline-item, .contact-item, .stat-box, .skill-tag').forEach(el => {
-      el.classList.add('scroll-reveal');
-      observer.observe(el);
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) entry.target.classList.add('revealed');
+        });
+      }, { root: null, rootMargin: '0px 0px -40px 0px', threshold: 0.05 });
+
+      document.querySelectorAll('.section-title, .project-card, .timeline-item, .contact-item, .stat-box, .skill-tag').forEach(el => {
+        el.classList.add('scroll-reveal');
+        observer.observe(el);
+      });
     });
   </script>
 
