@@ -3773,6 +3773,12 @@ body.siri-listening .siri-edge-glow.active {
     height: 24px;
   }
 
+  .siri-edge-glow.active {
+    background: rgba(6, 10, 22, 0.56);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+  }
+
   #ai-chat-window.siri-sheet {
     top: auto !important;
     left: 12px !important;
@@ -3782,7 +3788,7 @@ body.siri-listening .siri-edge-glow.active {
     max-width: none !important;
     height: auto !important;
     min-height: 0 !important;
-    max-height: calc(100dvh - 76px - env(safe-area-inset-bottom, 0px)) !important;
+    max-height: calc(100dvh - 70px - env(safe-area-inset-bottom, 0px)) !important;
     background: transparent !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -3799,6 +3805,15 @@ body.siri-listening .siri-edge-glow.active {
 
   #ai-chat-window.siri-sheet .ai-chat-input-area {
     order: 2;
+    padding: 5px 6px 5px 8px !important;
+    gap: 5px !important;
+  }
+
+  #ai-chat-window.siri-sheet #ai-chat-input {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    font-size: 0.88rem !important;
+    padding: 7px 4px !important;
   }
 
   #ai-chat-window.siri-sheet.siri-just-activated .ai-chat-input-area {
@@ -3824,7 +3839,13 @@ body.siri-listening .siri-edge-glow.active {
 
   #ai-chat-window.siri-sheet .ai-chat-messages {
     order: 1;
-    max-height: 44dvh !important;
+    max-height: 50dvh !important;
+    padding: 4px 2px !important;
+  }
+
+  #ai-chat-window.siri-sheet .ai-message.bot .msg-bubble {
+    background: rgba(11, 16, 30, 0.86) !important;
+    border-color: rgba(255, 255, 255, 0.22) !important;
   }
 
   body.siri-open .desktop-navbar {

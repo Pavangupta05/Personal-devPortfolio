@@ -1790,7 +1790,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const q = rawText.toLowerCase().trim();
 
     // ── Live OS & Wallpaper / Icon Style Commands ───────────────────────────
-    const wallpapers = ['sequoia', 'sonoma', 'ventura', 'monterey', 'obsidian'];
+    const wallpapers = ['sequoia', 'sonoma', 'ventura', 'monterey', 'obsidian', 'tahoe', 'bigsur', 'catalina', 'mojave', 'aurora'];
     for (const wp of wallpapers) {
       if (q.includes(wp)) {
         if (typeof window.setMacWallpaper === 'function') window.setMacWallpaper(wp);
@@ -2074,9 +2074,18 @@ document.addEventListener("DOMContentLoaded", () => {
       if (voiceInputEl) voiceInputEl.placeholder = active ? 'Listening… speak now' : 'Ask Siri…';
     };
 
-    const showVoiceNote = (msg) => {
+    const showVoiceFallback = (msg) => {
       if (chatWindow) chatWindow.classList.add('siri-has-chat');
-      appendMessage(msg, false);
+      appendMessage(
+        `${msg}<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+          <button type="button" class="mac-w-pill" onclick="window.askSiriQuery('Show me StarNote AI')">StarNote AI</button>
+          <button type="button" class="mac-w-pill" onclick="window.askSiriQuery('What is Pavan\\'s tech stack?')">Tech Stack</button>
+          <button type="button" class="mac-w-pill" onclick="window.askSiriQuery('Change wallpaper to Tahoe')">Tahoe Wallpaper</button>
+          <button type="button" class="mac-w-pill" onclick="window.askSiriQuery('Open Terminal')">Terminal</button>
+        </div>`,
+        false
+      );
+      if (voiceInputEl) setTimeout(() => voiceInputEl.focus(), 80);
     };
 
     recognition.onstart = function() {
@@ -2116,12 +2125,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const err = event && event.error;
       if (err === 'not-allowed') {
         if (voiceInputEl) voiceInputEl.placeholder = 'Allow mic access in browser bar';
-        showVoiceNote('Microphone access is blocked. Please allow microphone permission in your browser bar and try again.');
+        showVoiceFallback('Microphone access is blocked. Allow mic permission in your browser bar and tap the mic again.');
       } else if (err === 'network' || err === 'service-not-allowed') {
         if (voiceInputEl) voiceInputEl.placeholder = 'Type your question to Siri…';
-        showVoiceNote('Voice recognition is blocked by this browser (Brave disables Google Speech API by default). Try Chrome / Edge / Safari for voice, or type your question below!');
+        showVoiceFallback('Your current browser (Brave) blocks cloud Speech Recognition. Use Chrome/Edge/Safari for voice, or tap a prompt / type below:');
       } else if (err === 'audio-capture') {
-        showVoiceNote('No microphone was detected on this device.');
+        showVoiceFallback('No microphone was detected on this device. You can type or tap a quick prompt:');
       } else if (err === 'no-speech') {
         if (voiceInputEl) voiceInputEl.placeholder = 'No speech heard — tap mic again';
       }
@@ -2145,6 +2154,7 @@ document.addEventListener("DOMContentLoaded", () => {
           if (voiceInputEl) voiceInputEl.value = '';
           recognition.start();
         } catch (_) {
+          try { recognition.stop(); } catch (__) {}
           setListeningState(false);
         }
       }
@@ -2153,7 +2163,7 @@ document.addEventListener("DOMContentLoaded", () => {
     micBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       if (chatWindow) chatWindow.classList.add('siri-has-chat');
-      appendMessage('Voice recognition is not supported in this browser. Try Chrome, Edge, or Safari, or type your question below!', false);
+      appendMessage('Voice recognition requires Chrome, Edge, or Safari. Type your question below!', false);
       if (voiceInputEl) {
         voiceInputEl.placeholder = 'Type your question to Siri…';
         voiceInputEl.focus();

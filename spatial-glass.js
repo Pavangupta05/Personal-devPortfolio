@@ -13,7 +13,12 @@
     { id: 'sonoma', name: 'Sonoma', preview: 'linear-gradient(135deg, #0f0814 0%, #581c4f 50%, #9d3c65 100%)' },
     { id: 'ventura', name: 'Ventura', preview: 'linear-gradient(135deg, #070a18 0%, #163a78 50%, #3a2d88 100%)' },
     { id: 'monterey', name: 'Monterey', preview: 'linear-gradient(135deg, #061012 0%, #0a4745 50%, #11695e 100%)' },
-    { id: 'obsidian', name: 'Obsidian', preview: 'linear-gradient(135deg, #06070a 0%, #141824 55%, #232a3b 100%)' }
+    { id: 'obsidian', name: 'Obsidian', preview: 'linear-gradient(135deg, #06070a 0%, #141824 55%, #232a3b 100%)' },
+    { id: 'tahoe', name: 'Tahoe', preview: 'linear-gradient(135deg, #051324 0%, #0d4a7a 50%, #22b8cf 100%)' },
+    { id: 'bigsur', name: 'Big Sur', preview: 'linear-gradient(135deg, #1b0926 0%, #7e2262 50%, #d9534f 100%)' },
+    { id: 'catalina', name: 'Catalina', preview: 'linear-gradient(135deg, #04111c 0%, #0b3c5d 50%, #1d7088 100%)' },
+    { id: 'mojave', name: 'Mojave', preview: 'linear-gradient(135deg, #120b1a 0%, #3d214f 50%, #7c3aed 100%)' },
+    { id: 'aurora', name: 'Aurora', preview: 'linear-gradient(135deg, #031214 0%, #064e3b 50%, #10b981 100%)' }
   ];
 
   // ── 1. LIVE JAIPUR IST & MACOS MENU BAR CLOCK ───────────────────────────────
