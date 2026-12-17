@@ -2544,6 +2544,77 @@
     });
   }
 
+  // ── 17. KEYNOTE SCROLL-REVEAL, DOCK BOUNCE & TERMINAL MINIMIZE ───────────
+  function initMotionPolish() {
+    // Dock Bounce on click + Active Section Dot
+    const dockItems = Array.from(document.querySelectorAll('.desktop-navbar .nav-item'));
+    dockItems.forEach((item) => {
+      item.addEventListener('click', () => {
+        item.classList.remove('mac-dock-bouncing');
+        void item.offsetWidth;
+        item.classList.add('mac-dock-bouncing');
+        setTimeout(() => item.classList.remove('mac-dock-bouncing'), 660);
+      });
+    });
+
+    // Yellow traffic light Genie minimize on Terminal
+    const termOverlay = document.getElementById('terminalOverlay');
+    const yellowDot = termOverlay ? termOverlay.querySelector('.dot-yellow') : null;
+    if (yellowDot && termOverlay) {
+      yellowDot.setAttribute('title', 'Minimize to Dock');
+      yellowDot.addEventListener('click', () => {
+        termOverlay.classList.add('minimizing');
+        setTimeout(() => {
+          if (typeof window.closeTerminal === 'function') window.closeTerminal();
+          termOverlay.classList.remove('minimizing');
+        }, 380);
+      });
+    }
+
+    // Staggered Apple Keynote Scroll-Reveal Cascade
+    const revealTargets = Array.from(document.querySelectorAll(
+      '.section-header, .mac-window-card, .stack-project-card, .category-card, .mac-widget, .exp-mac-window, .recruiter-card'
+    ));
+    if (revealTargets.length && 'IntersectionObserver' in window) {
+      revealTargets.forEach((el, idx) => {
+        if (el.closest('#home')) return;
+        el.classList.add('mac-reveal');
+        el.style.transitionDelay = `${(idx % 4) * 55}ms`;
+      });
+
+      const revObs = new IntersectionObserver((entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -36px 0px' });
+
+      revealTargets.forEach((el) => {
+        if (el.classList.contains('mac-reveal')) revObs.observe(el);
+      });
+    }
+
+    // Sync active dock dot with visible section on index.html
+    const secMap = ['home', 'about', 'projects', 'skills', 'experience', 'contact']
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+    if (secMap.length && dockItems.length && 'IntersectionObserver' in window) {
+      const dockObs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const id = entry.target.id;
+          dockItems.forEach((d) => {
+            const href = d.getAttribute('href') || '';
+            d.classList.toggle('mac-dock-active', href === `#${id}`);
+          });
+        });
+      }, { rootMargin: '-35% 0px -50% 0px', threshold: 0 });
+      secMap.forEach((s) => dockObs.observe(s));
+    }
+  }
+
   function initAll() {
     initAdaptiveViewportEngine();
     injectMacMenuBar();
@@ -2562,6 +2633,7 @@
     initMacMenuBarExtras();
     initMacLockScreen();
     initMacDynamicIsland();
+    initMotionPolish();
   }
 
   if (document.readyState === 'loading') {
