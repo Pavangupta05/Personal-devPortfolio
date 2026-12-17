@@ -60,7 +60,21 @@ body.mobile-space-fallback::after {
 #webgl-fluid-canvas {
   opacity: 1 !important;
   filter: none;
+  z-index: -3 !important;
+}
+
+#mac-static-wallpaper {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
   z-index: -2 !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  pointer-events: none !important;
+  opacity: 0;
+  transition: opacity 0.38s ease, filter 0.25s ease;
 }
 
 #mac-particles-canvas {
@@ -223,14 +237,75 @@ body.light-mode .spatial-orb {
 }
 
 .mac-menubar-clock {
+  position: relative;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  opacity: 0.9;
+  opacity: 0.92;
   white-space: nowrap;
+  padding: 2px 7px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.mac-menubar-clock:hover,
+.mac-menubar-clock.active {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.mac-notif-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8;
+  display: none;
+}
+
+.mac-menubar-clock.has-unread .mac-notif-dot {
+  display: inline-block;
+}
+
+.mac-menubar-focus-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: inherit;
+  font-size: 0.69rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.mac-menubar-focus-pill:hover,
+.mac-menubar-focus-pill.active {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.mac-menubar-focus-pill i {
+  font-size: 0.65rem;
+  color: #38bdf8;
 }
 
 @media (max-width: 768px) {
-  .mac-menubar-links {
+  .mac-menubar-links,
+  .mac-menubar-focus-pill span,
+  #macMenuStatusBtn,
+  #macMenuMusicBtn {
     display: none;
   }
   .mac-menubar {
@@ -643,7 +718,7 @@ html[data-icon-style="liquid"] .mac-menubar {
   }
 
   .cc-wallpaper-grid {
-    grid-template-columns: repeat(5, 1fr) !important;
+    grid-auto-columns: calc((100% - 21px) / 4) !important;
     gap: 7px !important;
   }
 
@@ -1010,6 +1085,54 @@ html[data-icon-style="liquid"] .mac-menubar {
   margin-bottom: 0;
 }
 
+.cc-wp-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cc-wp-nav-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #e2e8f0;
+  font-size: 0.62rem;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease, opacity 0.18s ease;
+}
+
+.cc-wp-nav-btn:hover {
+  background: rgba(56, 189, 248, 0.28);
+  border-color: rgba(56, 189, 248, 0.48);
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+.cc-wp-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.2);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #e0f2fe;
+  font-size: 0.65rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.cc-wp-upload-btn:hover {
+  background: rgba(56, 189, 248, 0.35);
+  transform: translateY(-1px);
+}
+
 .cc-wp-active-label {
   font-size: 0.68rem;
   font-weight: 600;
@@ -1018,8 +1141,46 @@ html[data-icon-style="liquid"] .mac-menubar {
 
 .cc-wallpaper-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(2, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 28px) / 5);
   gap: 7px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-x;
+  cursor: grab;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.38) transparent;
+}
+
+.cc-wallpaper-grid.is-dragging {
+  cursor: grabbing;
+  scroll-behavior: auto;
+  scroll-snap-type: none;
+  user-select: none;
+}
+
+.cc-wallpaper-grid::-webkit-scrollbar {
+  height: 4px;
+}
+
+.cc-wallpaper-grid::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+}
+
+.cc-wallpaper-grid::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.42);
+  border-radius: 999px;
+}
+
+.cc-wallpaper-grid::-webkit-scrollbar-thumb:hover {
+  background: rgba(125, 211, 252, 0.72);
 }
 
 .cc-wp-btn {
@@ -5462,5 +5623,498 @@ body.siri-listening .siri-edge-glow.active {
     grid-template-columns: 1fr;
     gap: 10px;
     margin-top: 20px;
+  }
+}
+
+/* ── MACOS SONOMA / SEQUOIA LOCK SCREEN ───────────────────────────────── */
+.mac-lockscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 99995;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(46px + env(safe-area-inset-top, 0px)) 20px calc(36px + env(safe-area-inset-bottom, 0px));
+  background: radial-gradient(circle at 50% 25%, rgba(30, 58, 138, 0.34), rgba(6, 10, 22, 0.72) 70%);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  color: #ffffff;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.42s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.42s ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.mac-lockscreen.unlocked {
+  opacity: 0;
+  transform: scale(1.06);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.mac-lock-top {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.mac-lock-date {
+  font-size: clamp(0.95rem, 2.2vw, 1.25rem);
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.86);
+  letter-spacing: 0.01em;
+}
+
+.mac-lock-time {
+  font-family: var(--font-display, var(--font-sans));
+  font-size: clamp(3.6rem, 11vw, 6.4rem);
+  font-weight: 760;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  text-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+}
+
+.mac-lock-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.mac-lock-avatar {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  font-weight: 750;
+  color: #ffffff;
+  background: linear-gradient(145deg, #38bdf8, #6366f1);
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+}
+
+.mac-lock-user {
+  text-align: center;
+}
+
+.mac-lock-user strong {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.mac-lock-user span {
+  font-size: 0.78rem;
+  color: rgba(226, 232, 240, 0.78);
+}
+
+.mac-unlock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(18px);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.mac-unlock-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+/* ── MACOS LIVE TOAST NOTIFICATIONS & NOTIFICATION CENTER ─────────────── */
+.mac-toast-stack {
+  position: fixed;
+  top: 40px;
+  right: 14px;
+  z-index: 98500;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(330px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.mac-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(15, 23, 42, 0.74));
+  backdrop-filter: blur(26px) saturate(210%);
+  -webkit-backdrop-filter: blur(26px) saturate(210%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  color: #f8fafc;
+  cursor: pointer;
+  transform: translate3d(24px, 0, 0) scale(0.96);
+  opacity: 0;
+  transition: transform 0.34s var(--sg-spring), opacity 0.26s ease;
+}
+
+.mac-toast.show {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+}
+
+.mac-toast-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #38bdf8, #2563eb);
+  color: #ffffff;
+  font-size: 0.85rem;
+}
+
+.mac-toast-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.mac-toast-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.68rem;
+  color: #94a3b8;
+  margin-bottom: 2px;
+}
+
+.mac-toast-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.mac-toast-body {
+  font-size: 0.72rem;
+  color: #cbd5e1;
+  line-height: 1.35;
+  margin-top: 2px;
+}
+
+.mac-notif-drawer {
+  position: fixed;
+  top: 38px;
+  right: 12px;
+  z-index: 98400;
+  width: min(350px, calc(100vw - 24px));
+  max-height: calc(100vh - 96px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 24px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.16), rgba(14, 20, 38, 0.78));
+  backdrop-filter: blur(32px) saturate(210%);
+  -webkit-backdrop-filter: blur(32px) saturate(210%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  color: #f8fafc;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(26px, 0, 0) scale(0.97);
+  transition: transform 0.34s var(--sg-spring), opacity 0.22s ease;
+}
+
+.mac-notif-drawer.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.mac-notif-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mac-notif-head strong {
+  font-size: 0.88rem;
+  font-weight: 720;
+}
+
+.mac-notif-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mac-notif-mini-btn {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #e2e8f0;
+  font-size: 0.67rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.mac-notif-mini-btn:hover {
+  background: rgba(56, 189, 248, 0.24);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.mac-notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  max-height: 360px;
+  scrollbar-width: none;
+}
+
+.mac-notif-list::-webkit-scrollbar {
+  display: none;
+}
+
+.mac-notif-item {
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mac-notif-empty {
+  text-align: center;
+  padding: 22px 10px;
+  font-size: 0.76rem;
+  color: #94a3b8;
+}
+
+/* ── MENU BAR EXTRAS POPOVERS (FOCUS / NOW PLAYING / SYSTEM STATUS) ───── */
+.mac-menu-popover {
+  position: fixed;
+  top: 36px;
+  right: 14px;
+  z-index: 98350;
+  width: 268px;
+  padding: 12px;
+  border-radius: 20px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.18), rgba(14, 20, 38, 0.8));
+  backdrop-filter: blur(30px) saturate(210%);
+  -webkit-backdrop-filter: blur(30px) saturate(210%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  color: #f8fafc;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, -8px, 0) scale(0.96);
+  transition: transform 0.24s var(--sg-spring), opacity 0.18s ease;
+}
+
+.mac-menu-popover.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.mac-pop-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  margin-bottom: 8px;
+}
+
+.mac-pop-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #e2e8f0;
+  font-size: 0.77rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.mac-pop-option:hover,
+.mac-pop-option.active {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #ffffff;
+}
+
+.mac-music-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.mac-music-bars span {
+  width: 2.5px;
+  height: 4px;
+  border-radius: 99px;
+  background: #38bdf8;
+  transition: height 0.2s ease;
+}
+
+.mac-music-bars.playing span:nth-child(1) { animation: macBarPulse 0.7s ease-in-out infinite alternate; }
+.mac-music-bars.playing span:nth-child(2) { animation: macBarPulse 0.5s ease-in-out 0.15s infinite alternate; }
+.mac-music-bars.playing span:nth-child(3) { animation: macBarPulse 0.65s ease-in-out 0.3s infinite alternate; }
+
+@keyframes macBarPulse {
+  from { height: 3px; }
+  to { height: 12px; }
+}
+
+/* ── GPU COMPOSITING & BUTTER-SMOOTH 60/120FPS SCROLL OPTIMIZATIONS ───── */
+#webgl-fluid-canvas,
+#mac-static-wallpaper,
+#mac-particles-canvas,
+.mac-menubar,
+.desktop-navbar {
+  will-change: transform;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.desktop-navbar {
+  transform: translate3d(-50%, 0, 0) !important;
+}
+
+section:not(#home) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
+.mac-window-card,
+.stack-project-card,
+.category-card,
+.mac-widget,
+.cc-tile,
+.nav-item {
+  backface-visibility: hidden;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── MACOS / IOS DYNAMIC ISLAND LIVE ACTIVITY PILL ───────────────────── */
+.mac-dynamic-island {
+  position: fixed;
+  top: 34px;
+  left: 50%;
+  transform: translate3d(-50%, -14px, 0) scale(0.84);
+  z-index: 98450;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 150px;
+  max-width: min(360px, calc(100vw - 24px));
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(8, 12, 24, 0.86);
+  backdrop-filter: blur(26px) saturate(210%);
+  -webkit-backdrop-filter: blur(26px) saturate(210%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  will-change: transform, opacity;
+  transition: transform 0.42s var(--sg-spring), opacity 0.24s ease, padding 0.3s var(--sg-spring);
+}
+
+.mac-dynamic-island.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+.mac-dynamic-island:hover {
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.mac-di-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #38bdf8, #6366f1);
+  color: #ffffff;
+  font-size: 0.72rem;
+}
+
+.mac-di-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: left;
+}
+
+.mac-di-title {
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mac-di-sub {
+  font-size: 0.64rem;
+  color: #94a3b8;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mac-di-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 14px;
+  margin-left: 2px;
+  flex-shrink: 0;
+}
+
+.mac-di-wave span {
+  width: 2.5px;
+  height: 6px;
+  border-radius: 99px;
+  background: #38bdf8;
+  animation: macBarPulse 0.62s ease-in-out infinite alternate;
+}
+
+.mac-di-wave span:nth-child(2) { animation-delay: 0.14s; background: #a855f7; }
+.mac-di-wave span:nth-child(3) { animation-delay: 0.28s; background: #ec4899; }
+
+@media (max-width: 640px) {
+  .mac-dynamic-island {
+    top: calc(34px + env(safe-area-inset-top, 0px));
   }
 }

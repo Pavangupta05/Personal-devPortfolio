@@ -11,136 +11,229 @@
   const WALLPAPERS = {
     sequoia: {
       id: 'sequoia',
-      name: 'Sequoia Aurora',
-      preview: 'linear-gradient(135deg, #080c16 0%, #0e3262 48%, #0a7094 82%, #3d3085 100%)',
-      c0: [0.031, 0.047, 0.086],
-      c1: [0.055, 0.195, 0.385],
-      c2: [0.040, 0.440, 0.580],
-      c3: [0.240, 0.190, 0.520],
-      glow: [0.16, 0.74, 0.98],
-      particle: '56, 189, 248'
+      name: 'Sequoia',
+      mode: 0.0,
+      preview: 'linear-gradient(135deg, #070d18 0%, #0f2948 55%, #164863 100%)',
+      c0: [0.024, 0.039, 0.075],
+      c1: [0.055, 0.145, 0.275],
+      c2: [0.095, 0.285, 0.420],
+      c3: [0.045, 0.085, 0.185],
+      glow: [0.22, 0.58, 0.85],
+      particle: '125, 211, 252'
+    },
+    moonlight: {
+      id: 'moonlight',
+      name: 'Moonlight',
+      mode: 5.0,
+      preview: 'radial-gradient(circle at 72% 28%, #f8fafc 0%, #cbd5e1 10%, #1e293b 32%, #050811 100%)',
+      c0: [0.020, 0.028, 0.055],
+      c1: [0.055, 0.085, 0.165],
+      c2: [0.880, 0.920, 0.980],
+      c3: [0.120, 0.175, 0.305],
+      glow: [0.82, 0.88, 0.98],
+      particle: '226, 232, 240'
+    },
+    lunareclipse: {
+      id: 'lunareclipse',
+      name: 'Lunar Dusk',
+      mode: 5.0,
+      preview: 'radial-gradient(circle at 72% 28%, #fde68a 0%, #f59e0b 11%, #3b1938 34%, #09060e 100%)',
+      c0: [0.032, 0.020, 0.048],
+      c1: [0.135, 0.060, 0.145],
+      c2: [0.960, 0.780, 0.520],
+      c3: [0.240, 0.110, 0.220],
+      glow: [0.96, 0.74, 0.45],
+      particle: '253, 224, 171'
     },
     sonoma: {
       id: 'sonoma',
-      name: 'Sonoma Sunset',
-      preview: 'linear-gradient(135deg, #0f0814 0%, #581c4f 45%, #9d3c65 78%, #2a1b4e 100%)',
-      c0: [0.058, 0.031, 0.078],
-      c1: [0.345, 0.110, 0.310],
-      c2: [0.615, 0.235, 0.395],
-      c3: [0.165, 0.106, 0.306],
-      glow: [0.98, 0.44, 0.55],
-      particle: '251, 113, 133'
+      name: 'Sonoma',
+      mode: 1.0,
+      preview: 'linear-gradient(135deg, #100816 0%, #3d1838 52%, #6d314d 100%)',
+      c0: [0.048, 0.024, 0.062],
+      c1: [0.195, 0.075, 0.165],
+      c2: [0.420, 0.165, 0.265],
+      c3: [0.120, 0.060, 0.170],
+      glow: [0.75, 0.38, 0.52],
+      particle: '244, 168, 194'
     },
     ventura: {
       id: 'ventura',
-      name: 'Ventura Dusk',
-      preview: 'linear-gradient(135deg, #070a18 0%, #163a78 45%, #3a2d88 78%, #0f5c80 100%)',
-      c0: [0.027, 0.039, 0.094],
-      c1: [0.086, 0.227, 0.470],
-      c2: [0.227, 0.176, 0.533],
-      c3: [0.058, 0.360, 0.502],
-      glow: [0.50, 0.55, 0.98],
-      particle: '129, 140, 248'
+      name: 'Ventura',
+      mode: 2.0,
+      preview: 'linear-gradient(135deg, #070917 0%, #1b2254 55%, #37306b 100%)',
+      c0: [0.024, 0.028, 0.078],
+      c1: [0.085, 0.105, 0.275],
+      c2: [0.240, 0.220, 0.480],
+      c3: [0.070, 0.085, 0.210],
+      glow: [0.45, 0.48, 0.85],
+      particle: '165, 180, 252'
     },
     monterey: {
       id: 'monterey',
-      name: 'Monterey Deep',
-      preview: 'linear-gradient(135deg, #061012 0%, #0a4745 45%, #11695e 78%, #18365c 100%)',
-      c0: [0.024, 0.063, 0.071],
-      c1: [0.039, 0.278, 0.271],
-      c2: [0.067, 0.412, 0.369],
-      c3: [0.094, 0.212, 0.361],
-      glow: [0.20, 0.84, 0.62],
-      particle: '52, 211, 153'
+      name: 'Monterey',
+      mode: 3.0,
+      preview: 'linear-gradient(135deg, #041014 0%, #0b363a 55%, #145359 100%)',
+      c0: [0.016, 0.048, 0.058],
+      c1: [0.042, 0.175, 0.185],
+      c2: [0.085, 0.320, 0.335],
+      c3: [0.032, 0.095, 0.145],
+      glow: [0.24, 0.68, 0.66],
+      particle: '153, 246, 228'
     },
     obsidian: {
       id: 'obsidian',
-      name: 'Obsidian Pro',
-      preview: 'linear-gradient(135deg, #06070a 0%, #121621 50%, #1e2433 82%, #0c0e14 100%)',
-      c0: [0.024, 0.027, 0.039],
-      c1: [0.071, 0.086, 0.129],
-      c2: [0.122, 0.149, 0.212],
-      c3: [0.047, 0.055, 0.082],
-      glow: [0.78, 0.84, 0.95],
-      particle: '203, 213, 225'
+      name: 'Obsidian',
+      mode: 4.0,
+      preview: 'linear-gradient(135deg, #050608 0%, #11151e 55%, #1e2432 100%)',
+      c0: [0.020, 0.022, 0.030],
+      c1: [0.062, 0.072, 0.102],
+      c2: [0.145, 0.170, 0.225],
+      c3: [0.038, 0.045, 0.065],
+      glow: [0.60, 0.68, 0.80],
+      particle: '148, 163, 184'
     },
     tahoe: {
       id: 'tahoe',
-      name: 'Tahoe Ice',
-      preview: 'linear-gradient(135deg, #051324 0%, #0d4a7a 48%, #22b8cf 82%, #1d2d6b 100%)',
-      c0: [0.020, 0.075, 0.141],
-      c1: [0.051, 0.290, 0.478],
-      c2: [0.133, 0.722, 0.812],
-      c3: [0.114, 0.176, 0.420],
-      glow: [0.22, 0.86, 0.98],
-      particle: '103, 232, 249'
-    },
-    bigsur: {
-      id: 'bigsur',
-      name: 'Big Sur',
-      preview: 'linear-gradient(135deg, #1b0926 0%, #7e2262 45%, #d9534f 78%, #2d1b54 100%)',
-      c0: [0.106, 0.035, 0.149],
-      c1: [0.494, 0.133, 0.384],
-      c2: [0.851, 0.325, 0.310],
-      c3: [0.176, 0.106, 0.329],
-      glow: [0.98, 0.52, 0.68],
-      particle: '244, 114, 182'
-    },
-    catalina: {
-      id: 'catalina',
-      name: 'Catalina',
-      preview: 'linear-gradient(135deg, #04111c 0%, #0b3c5d 45%, #1d7088 78%, #0f2547 100%)',
-      c0: [0.016, 0.067, 0.110],
-      c1: [0.043, 0.235, 0.365],
-      c2: [0.114, 0.439, 0.533],
-      c3: [0.059, 0.145, 0.278],
-      glow: [0.24, 0.76, 0.88],
-      particle: '56, 189, 248'
+      name: 'Tahoe',
+      mode: 4.0,
+      preview: 'linear-gradient(135deg, #061221 0%, #0d3254 55%, #1b587a 100%)',
+      c0: [0.020, 0.055, 0.105],
+      c1: [0.045, 0.175, 0.305],
+      c2: [0.125, 0.380, 0.520],
+      c3: [0.035, 0.095, 0.210],
+      glow: [0.34, 0.72, 0.90],
+      particle: '165, 224, 245'
     },
     mojave: {
       id: 'mojave',
-      name: 'Mojave Dusk',
-      preview: 'linear-gradient(135deg, #120b1a 0%, #3d214f 45%, #7c3aed 78%, #1e293b 100%)',
-      c0: [0.071, 0.043, 0.102],
-      c1: [0.239, 0.129, 0.310],
-      c2: [0.486, 0.227, 0.929],
-      c3: [0.118, 0.161, 0.231],
-      glow: [0.68, 0.45, 0.98],
-      particle: '192, 132, 252'
+      name: 'Mojave Night',
+      mode: 6.0,
+      preview: 'radial-gradient(circle at 26% 30%, #e2e8f0 0%, #475569 12%, #1e1b36 38%, #090812 100%)',
+      c0: [0.028, 0.025, 0.055],
+      c1: [0.095, 0.080, 0.175],
+      c2: [0.860, 0.860, 0.920],
+      c3: [0.160, 0.115, 0.235],
+      glow: [0.76, 0.74, 0.90],
+      particle: '203, 213, 225'
     },
     aurora: {
       id: 'aurora',
-      name: 'Northern Aurora',
-      preview: 'linear-gradient(135deg, #031214 0%, #064e3b 45%, #10b981 78%, #0f172a 100%)',
-      c0: [0.012, 0.071, 0.078],
-      c1: [0.024, 0.306, 0.231],
-      c2: [0.063, 0.725, 0.506],
-      c3: [0.059, 0.090, 0.165],
-      glow: [0.20, 0.92, 0.68],
-      particle: '110, 231, 183'
+      name: 'Northern Mist',
+      mode: 3.0,
+      preview: 'linear-gradient(135deg, #03100f 0%, #09332b 55%, #115247 100%)',
+      c0: [0.012, 0.048, 0.045],
+      c1: [0.032, 0.165, 0.135],
+      c2: [0.080, 0.340, 0.275],
+      c3: [0.025, 0.105, 0.165],
+      glow: [0.22, 0.72, 0.56],
+      particle: '167, 243, 208'
+    },
+    monterey_art: {
+      id: 'monterey_art',
+      name: 'Monterey Waves',
+      isStatic: true,
+      staticUrl: `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#19082b"/><stop offset="55%" stop-color="#3a1053"/><stop offset="100%" stop-color="#0b1026"/></linearGradient><linearGradient id="w1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#7c3aed" stop-opacity="0.72"/><stop offset="100%" stop-color="#db2777" stop-opacity="0.65"/></linearGradient><linearGradient id="w2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#4c1d95" stop-opacity="0.88"/><stop offset="100%" stop-color="#ec4899" stop-opacity="0.5"/></linearGradient></defs><rect width="1600" height="900" fill="url(#bg)"/><path d="M0 540 C380 340, 760 720, 1600 410 L1600 900 L0 900 Z" fill="url(#w1)"/><path d="M0 640 C460 470, 940 790, 1600 540 L1600 900 L0 900 Z" fill="url(#w2)"/><path d="M0 740 C520 620, 1080 860, 1600 680 L1600 900 L0 900 Z" fill="#120726" fill-opacity="0.92"/></svg>')}`,
+      preview: 'linear-gradient(135deg, #19082b 0%, #7c3aed 55%, #db2777 100%)',
+      c0: [0.09, 0.03, 0.16], c1: [0.22, 0.06, 0.32], c2: [0.48, 0.22, 0.92], c3: [0.1, 0.04, 0.2],
+      glow: [0.78, 0.42, 0.98],
+      particle: '216, 180, 254'
+    },
+    bigsur_art: {
+      id: 'bigsur_art',
+      name: 'Big Sur Layers',
+      isStatic: true,
+      staticUrl: `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="bs" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="45%" stop-color="#4c1d95"/><stop offset="100%" stop-color="#be185d"/></linearGradient></defs><rect width="1600" height="900" fill="url(#bs)"/><circle cx="1180" cy="240" r="320" fill="#fb923c" fill-opacity="0.22"/><path d="M0 500 Q450 280 880 510 T1600 440 L1600 900 L0 900 Z" fill="#f43f5e" fill-opacity="0.45"/><path d="M0 630 Q520 430 980 650 T1600 580 L1600 900 L0 900 Z" fill="#7e22ce" fill-opacity="0.65"/><path d="M0 740 Q600 620 1120 770 T1600 710 L1600 900 L0 900 Z" fill="#0f0720" fill-opacity="0.92"/></svg>')}`,
+      preview: 'linear-gradient(135deg, #4c1d95 0%, #f43f5e 55%, #fb923c 100%)',
+      c0: [0.06, 0.08, 0.16], c1: [0.3, 0.11, 0.58], c2: [0.95, 0.25, 0.37], c3: [0.1, 0.04, 0.15],
+      glow: [0.96, 0.45, 0.56],
+      particle: '253, 164, 175'
+    },
+    nightpeaks: {
+      id: 'nightpeaks',
+      name: 'Night Peaks',
+      isStatic: true,
+      staticUrl: `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#040814"/><stop offset="60%" stop-color="#0f2342"/><stop offset="100%" stop-color="#1b3a5c"/></linearGradient><radialGradient id="mn" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffffff"/><stop offset="40%" stop-color="#e2e8f0" stop-opacity="0.85"/><stop offset="100%" stop-color="#93c5fd" stop-opacity="0"/></radialGradient></defs><rect width="1600" height="900" fill="url(#sky)"/><circle cx="1160" cy="210" r="170" fill="url(#mn)"/><circle cx="1160" cy="210" r="48" fill="#f8fafc"/><polygon points="0,720 280,450 560,650 860,390 1180,620 1440,470 1600,610 1600,900 0,900" fill="#0b182e"/><polygon points="0,790 360,570 720,740 1050,530 1380,720 1600,640 1600,900 0,900" fill="#060d1c"/></svg>')}`,
+      preview: 'linear-gradient(180deg, #040814 0%, #0f2342 58%, #060d1c 100%)',
+      c0: [0.02, 0.03, 0.08], c1: [0.06, 0.14, 0.26], c2: [0.8, 0.88, 0.98], c3: [0.04, 0.08, 0.16],
+      glow: [0.7, 0.84, 1.0],
+      particle: '186, 230, 253'
+    },
+    desertmoon: {
+      id: 'desertmoon',
+      name: 'Mojave Moon',
+      isStatic: true,
+      staticUrl: `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="dm" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#090714"/><stop offset="55%" stop-color="#28183b"/><stop offset="100%" stop-color="#4a2545"/></linearGradient></defs><rect width="1600" height="900" fill="url(#dm)"/><circle cx="420" cy="220" r="140" fill="#fde68a" fill-opacity="0.14"/><circle cx="420" cy="220" r="44" fill="#fef3c7"/><path d="M0 640 C420 520, 740 720, 1600 570 L1600 900 L0 900 Z" fill="#2d162e"/><path d="M0 730 C540 640, 1040 810, 1600 690 L1600 900 L0 900 Z" fill="#170b1a"/></svg>')}`,
+      preview: 'linear-gradient(180deg, #090714 0%, #28183b 55%, #170b1a 100%)',
+      c0: [0.04, 0.03, 0.08], c1: [0.16, 0.09, 0.23], c2: [0.96, 0.84, 0.62], c3: [0.22, 0.11, 0.2],
+      glow: [0.95, 0.8, 0.55],
+      particle: '253, 230, 138'
     }
   };
 
   let activeWallpaperId = localStorage.getItem('mac_wallpaper') || 'sequoia';
-  if (!WALLPAPERS[activeWallpaperId]) activeWallpaperId = 'sequoia';
+  let customWallpaperUrl = localStorage.getItem('mac_custom_wallpaper') || '';
+  if (activeWallpaperId !== 'custom' && !WALLPAPERS[activeWallpaperId]) activeWallpaperId = 'sequoia';
   let particlesEnabled = localStorage.getItem('mac_particles') !== '0';
   let wallpaperIntensity = parseFloat(localStorage.getItem('mac_wp_intensity') || '1');
   if (!Number.isFinite(wallpaperIntensity)) wallpaperIntensity = 1;
 
+  const initColorBase = WALLPAPERS[activeWallpaperId] || WALLPAPERS.sequoia;
   const currentColors = {
-    c0: [...WALLPAPERS[activeWallpaperId].c0],
-    c1: [...WALLPAPERS[activeWallpaperId].c1],
-    c2: [...WALLPAPERS[activeWallpaperId].c2],
-    c3: [...WALLPAPERS[activeWallpaperId].c3],
-    glow: [...WALLPAPERS[activeWallpaperId].glow]
+    c0: [...initColorBase.c0],
+    c1: [...initColorBase.c1],
+    c2: [...initColorBase.c2],
+    c3: [...initColorBase.c3],
+    glow: [...initColorBase.glow]
   };
+
+  function syncStaticWallpaperLayer() {
+    let layer = document.getElementById('mac-static-wallpaper');
+    if (!layer && document.body) {
+      layer = document.createElement('div');
+      layer.id = 'mac-static-wallpaper';
+      layer.setAttribute('aria-hidden', 'true');
+      document.body.prepend(layer);
+    }
+    if (!layer) return;
+
+    if (activeWallpaperId === 'custom' && customWallpaperUrl) {
+      layer.style.backgroundImage = `url("${customWallpaperUrl}")`;
+      layer.style.opacity = '1';
+      layer.style.filter = `brightness(${Math.min(1.15, wallpaperIntensity).toFixed(2)})`;
+    } else if (WALLPAPERS[activeWallpaperId] && WALLPAPERS[activeWallpaperId].isStatic) {
+      layer.style.backgroundImage = `url("${WALLPAPERS[activeWallpaperId].staticUrl}")`;
+      layer.style.opacity = '1';
+      layer.style.filter = `brightness(${Math.min(1.15, wallpaperIntensity).toFixed(2)})`;
+    } else {
+      layer.style.opacity = '0';
+    }
+  }
 
   window.MAC_WALLPAPERS = Object.values(WALLPAPERS);
   window.getActiveMacWallpaper = () => activeWallpaperId;
+  window.getCustomMacWallpaper = () => customWallpaperUrl;
+  window.setCustomMacWallpaper = function (dataUrl) {
+    if (!dataUrl) return;
+    customWallpaperUrl = dataUrl;
+    try { localStorage.setItem('mac_custom_wallpaper', dataUrl); } catch (_) {}
+    activeWallpaperId = 'custom';
+    localStorage.setItem('mac_wallpaper', 'custom');
+    syncStaticWallpaperLayer();
+    window.dispatchEvent(new CustomEvent('mac:wallpaperchange', { detail: { id: 'custom' } }));
+  };
   window.setMacWallpaper = function (id) {
+    if (id === 'custom' && customWallpaperUrl) {
+      activeWallpaperId = 'custom';
+      localStorage.setItem('mac_wallpaper', 'custom');
+      syncStaticWallpaperLayer();
+      window.dispatchEvent(new CustomEvent('mac:wallpaperchange', { detail: { id: 'custom' } }));
+      return;
+    }
     if (!WALLPAPERS[id]) return;
     activeWallpaperId = id;
     localStorage.setItem('mac_wallpaper', id);
+    syncStaticWallpaperLayer();
     window.dispatchEvent(new CustomEvent('mac:wallpaperchange', { detail: { id } }));
   };
   window.getMacParticlesEnabled = () => particlesEnabled;
@@ -158,6 +251,7 @@
     localStorage.setItem('mac_wp_intensity', String(clamped));
     const wc = document.getElementById('bg-canvas');
     if (wc) wc.style.filter = `brightness(${clamped.toFixed(2)}) saturate(${(0.85 + clamped * 0.25).toFixed(2)})`;
+    syncStaticWallpaperLayer();
     window.dispatchEvent(new CustomEvent('mac:visualchange'));
   };
 
@@ -227,6 +321,7 @@
       uniform float u_rippleAge;
       uniform float u_time;
       uniform float u_scroll;
+      uniform float u_mode;
       uniform vec3 u_c0;
       uniform vec3 u_c1;
       uniform vec3 u_c2;
@@ -277,18 +372,66 @@
         float ring = exp(-pow((rDist - rippleRadius) * 14.0, 2.0)) * exp(-u_rippleAge * 1.65);
         float ripplePush = (u_rippleAge >= 0.0 && u_rippleAge < 2.2) ? ring : 0.0;
 
-        float t = u_time * 0.16 + u_scroll * 0.00018;
-        vec2 p = st * 1.45 + warp + normalize(st - rPos + 0.0001) * ripplePush * 0.08;
+        // Calm, subtle ambient drift (minimal movement so UI stays serene & readable)
+        float t = u_time * 0.025 + u_scroll * 0.00012;
+        vec2 p = st * 1.25 + warp * 0.45 + normalize(st - rPos + 0.0001) * ripplePush * 0.05;
 
-        float q = fbm(p + vec2(t * 0.6, -t * 0.4));
-        float r = fbm(p + 1.35 * q + vec2(1.7, 9.2) - vec2(t * 0.35, t * 0.5));
-        float ribbon = smoothstep(0.20, 0.88, fbm(p + r));
+        float q = fbm(p + vec2(t * 0.4, -t * 0.3));
+        float r = fbm(p + 1.15 * q + vec2(1.7, 9.2) - vec2(t * 0.25, t * 0.35));
+        float ribbon = smoothstep(0.24, 0.86, fbm(p + r * 0.8));
 
-        vec3 col = mix(u_c0, u_c1, ribbon * 0.88);
-        col = mix(col, u_c3, smoothstep(0.35, 0.9, q) * 0.68);
-        col += u_c2 * smoothstep(0.55, 0.95, r) * 0.50;
-        col += u_glow * mField * 0.34;
-        col += u_glow * ripplePush * 0.44;
+        vec3 col = mix(u_c0, u_c1, ribbon * 0.72);
+        col = mix(col, u_c3, smoothstep(0.35, 0.92, q) * 0.45);
+        col += u_c2 * smoothstep(0.55, 0.96, r) * 0.28;
+
+        if (u_mode > 0.5 && u_mode < 1.5) {
+          float silk = 0.5 + 0.5 * sin(st.x * 1.8 + st.y * 1.4 + q * 2.2);
+          col = mix(u_c0, u_c1, silk * 0.78);
+          col = mix(col, u_c2, smoothstep(0.55, 0.95, silk) * 0.36);
+        } else if (u_mode >= 1.5 && u_mode < 2.5) {
+          float horizon = exp(-pow((uv.y - 0.38) * 3.1, 2.0));
+          col = mix(u_c0, u_c1, horizon * 0.85);
+          col += u_c2 * exp(-length(uv - vec2(0.5, 0.36)) * 2.6) * 0.32;
+        } else if (u_mode >= 2.5 && u_mode < 3.5) {
+          float mist = smoothstep(0.15, 0.85, 0.5 + 0.5 * sin(st.x * 2.8 + r * 2.2)) * smoothstep(0.1, 0.75, uv.y);
+          col = mix(u_c0, u_c1, mist * 0.72 + ribbon * 0.25);
+          col += u_c2 * mist * 0.28;
+        } else if (u_mode >= 3.5 && u_mode < 4.5) {
+          float ridge = pow(abs(sin((st.x * 1.2 - st.y * 0.9) + r * 1.9)), 2.4);
+          col = mix(u_c0, u_c1, ridge * 0.7 + 0.15);
+          col += u_c2 * smoothstep(0.5, 0.98, ridge) * 0.26;
+        } else if (u_mode >= 4.5) {
+          // Calm Night Sky + Scenic Moon + Soft Halo + Subtle Stars
+          vec2 moonCenter = (u_mode > 5.5)
+            ? vec2(0.24 * aspect, 0.70)
+            : vec2(0.74 * aspect, 0.72);
+          float moonDist = length(st - moonCenter);
+          float moonHalo = exp(-moonDist * 3.4);
+          float moonSoftGlow = exp(-moonDist * 11.5);
+          float moonDisc = smoothstep(0.115, 0.106, moonDist);
+          float craterNoise = fbm(st * 14.0) * 0.14;
+          vec3 moonSurface = u_c2 * (0.90 - craterNoise);
+
+          // Subtle calm desert/night horizon gradient
+          float skyGrad = smoothstep(0.0, 0.9, uv.y);
+          col = mix(u_c1, u_c0, skyGrad * 0.88);
+          col += u_c3 * exp(-pow((uv.y - 0.18) * 4.5, 2.0)) * 0.45;
+          col += u_glow * moonHalo * 0.28;
+          col += u_glow * moonSoftGlow * 0.42;
+          col = mix(col, moonSurface, moonDisc);
+
+          // Subtle crisp static stars in upper sky
+          vec2 starGrid = floor(st * 42.0);
+          float starSeed = hash(starGrid);
+          if (starSeed > 0.982 && moonDist > 0.16 && uv.y > 0.25) {
+            vec2 starOffset = fract(st * 42.0) - 0.5;
+            float starDot = smoothstep(0.16, 0.02, length(starOffset));
+            col += vec3(0.85, 0.9, 1.0) * starDot * 0.45 * skyGrad;
+          }
+        }
+
+        col += u_glow * mField * 0.18;
+        col += u_glow * ripplePush * 0.26;
 
         gl_FragColor = vec4(col, 1.0);
       }
@@ -329,6 +472,7 @@
     const uRipAge = gl.getUniformLocation(prog, 'u_rippleAge');
     const uTime = gl.getUniformLocation(prog, 'u_time');
     const uScroll = gl.getUniformLocation(prog, 'u_scroll');
+    const uMode = gl.getUniformLocation(prog, 'u_mode');
     const uC0 = gl.getUniformLocation(prog, 'u_c0');
     const uC1 = gl.getUniformLocation(prog, 'u_c1');
     const uC2 = gl.getUniformLocation(prog, 'u_c2');
@@ -358,19 +502,20 @@
     document.addEventListener('visibilitychange', () => { visible = !document.hidden; });
 
     function frame(now) {
-      if (visible && (now - lastFrame >= 30)) {
+      const targetWp = WALLPAPERS[activeWallpaperId] || WALLPAPERS.sequoia;
+      const staticActive = activeWallpaperId === 'custom' || Boolean(targetWp && targetWp.isStatic);
+      if (visible && !staticActive && (now - lastFrame >= 15)) {
         lastFrame = now;
         clockTime = ((now - start) * 0.001) * (prefersReducedMotion ? 0.3 : 1.0);
-        pointer.x += (pointer.tx - pointer.x) * 0.08;
-        pointer.y += (pointer.ty - pointer.y) * 0.08;
-        scrollY += (targetScrollY - scrollY) * 0.08;
+        pointer.x += (pointer.tx - pointer.x) * 0.1;
+        pointer.y += (pointer.ty - pointer.y) * 0.1;
+        scrollY += (targetScrollY - scrollY) * 0.1;
 
-        const targetWp = WALLPAPERS[activeWallpaperId] || WALLPAPERS.sequoia;
-        lerpVec3(currentColors.c0, targetWp.c0, 0.05);
-        lerpVec3(currentColors.c1, targetWp.c1, 0.05);
-        lerpVec3(currentColors.c2, targetWp.c2, 0.05);
-        lerpVec3(currentColors.c3, targetWp.c3, 0.05);
-        lerpVec3(currentColors.glow, targetWp.glow, 0.05);
+        lerpVec3(currentColors.c0, targetWp.c0, 0.065);
+        lerpVec3(currentColors.c1, targetWp.c1, 0.065);
+        lerpVec3(currentColors.c2, targetWp.c2, 0.065);
+        lerpVec3(currentColors.c3, targetWp.c3, 0.065);
+        lerpVec3(currentColors.glow, targetWp.glow, 0.065);
 
         gl.uniform2f(uRes, canvas.width, canvas.height);
         gl.uniform2f(uMouse, pointer.x, pointer.y);
@@ -378,6 +523,7 @@
         gl.uniform1f(uRipAge, clockTime - pointer.rippleTime);
         gl.uniform1f(uTime, clockTime);
         gl.uniform1f(uScroll, scrollY);
+        gl.uniform1f(uMode, targetWp.mode || 0.0);
         gl.uniform3fv(uC0, currentColors.c0);
         gl.uniform3fv(uC1, currentColors.c1);
         gl.uniform3fv(uC2, currentColors.c2);
@@ -536,8 +682,12 @@
             ctx.stroke();
           }
         }
-      } else if (!particlesEnabled) {
+      } else if (!particlesEnabled && !pCanvas.dataset.cleared) {
         ctx.clearRect(0, 0, width, height);
+        pCanvas.dataset.cleared = '1';
+      }
+      if (particlesEnabled && pCanvas.dataset.cleared) {
+        delete pCanvas.dataset.cleared;
       }
       requestAnimationFrame(draw);
     }
@@ -547,6 +697,7 @@
 
   function startBackground() {
     initInteractiveAurora();
+    syncStaticWallpaperLayer();
     initInteractiveParticles();
   }
 

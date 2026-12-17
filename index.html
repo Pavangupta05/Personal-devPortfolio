@@ -1273,6 +1273,77 @@
   });
 
   const TERM_COMMANDS = {
+    ls: (args) => {
+      if (args && args[0] === 'projects') return TERM_COMMANDS.projects();
+      return `<div class="term-blue">about.md&nbsp;&nbsp;&nbsp;projects/&nbsp;&nbsp;&nbsp;skills.json&nbsp;&nbsp;&nbsp;experience.log&nbsp;&nbsp;&nbsp;contact.vcf&nbsp;&nbsp;&nbsp;resume.pdf</div>`;
+    },
+    dir: (args) => TERM_COMMANDS.ls(args),
+
+    cat: (args) => {
+      const f = (args && args[0] ? args[0] : '').replace(/\.(md|json|log|vcf)$/i, '');
+      if (f === 'about' || f === 'whoami') return TERM_COMMANDS.whoami();
+      if (f === 'skills') return TERM_COMMANDS.skills();
+      if (f === 'projects') return TERM_COMMANDS.projects();
+      if (f === 'contact') return TERM_COMMANDS.contact();
+      if (f === 'experience') {
+        return `<div class="term-green">Work Experience:</div>
+<div>&nbsp; • <span class="term-blue">Full-Stack / AI Intern</span> @ Upflairs Pvt. Ltd.</div>
+<div>&nbsp; • Built MERN + AI production web apps, REST APIs & responsive UIs.</div>`;
+      }
+      return '<span class="term-orange">Usage:</span> cat [about | skills | experience | projects | contact]';
+    },
+
+    open: (args) => {
+      const target = args && args[0] ? args[0] : '';
+      const map = {
+        github: 'https://github.com/Pavangupta05',
+        linkedin: 'https://www.linkedin.com/in/pavan-kumar-gupta-837089290/',
+        resume: 'assets/Pavan_Gupta_Resume.pdf'
+      };
+      if (map[target]) {
+        window.open(map[target], '_blank', 'noopener');
+        return `<span class="term-green">Opening ${target}...</span>`;
+      }
+      if (target === 'siri') {
+        closeTerminal();
+        if (typeof window.toggleAIChatWindow === 'function') window.toggleAIChatWindow();
+        return '<span class="term-green">Launching Siri...</span>';
+      }
+      if (['projects', 'skills', 'experience', 'contact', 'about'].includes(target)) {
+        closeTerminal();
+        const el = document.getElementById(target);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+        return `<span class="term-green">Navigating to #${target}...</span>`;
+      }
+      return '<span class="term-orange">Usage:</span> open [github | linkedin | resume | projects | skills | contact | siri]';
+    },
+
+    wallpaper: (args) => {
+      const id = args && args[0] ? args[0] : '';
+      const list = ['sequoia', 'moonlight', 'lunareclipse', 'sonoma', 'ventura', 'monterey', 'obsidian', 'tahoe', 'mojave', 'aurora', 'monterey_art', 'bigsur_art', 'nightpeaks', 'desertmoon'];
+      if (!id || id === 'list') {
+        return `<div class="term-green">Wallpapers:</div><div class="term-blue">${list.join(', ')}</div>`;
+      }
+      if (list.includes(id) && typeof window.setMacWallpaper === 'function') {
+        window.setMacWallpaper(id);
+        return `<span class="term-green">Wallpaper switched to ${id}.</span>`;
+      }
+      return `<span class="term-red">Unknown wallpaper "${id}".</span> Try <span class="term-blue">wallpaper list</span>`;
+    },
+
+    notify: (args) => {
+      const msg = (args && args.length) ? args.join(' ') : 'Hello from Portfolio Terminal!';
+      if (typeof window.showMacNotification === 'function') {
+        window.showMacNotification({ app: 'Terminal', icon: 'fa-solid fa-terminal', title: 'Shell Notification', body: msg });
+      }
+      return `<span class="term-green">Notification sent:</span> ${msg}`;
+    },
+
+    lock: () => {
+      closeTerminal();
+      if (typeof window.lockMacScreen === 'function') window.lockMacScreen();
+      return '';
+    },
     help: () => `
 <div class="term-green">Available Commands:</div>
 <div>&nbsp; <span class="term-blue">help</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; — Show this help menu</div>
@@ -1285,6 +1356,7 @@
 <div>&nbsp; <span class="term-blue">sudo</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; — Super user access</div>
 <div>&nbsp; <span class="term-blue">party</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; — 🎉 Try it!</div>
 <div>&nbsp; <span class="term-blue">matrix</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; — 😈 You sure?</div>
+<div>&nbsp; <span class="term-blue">ls / cat / open / wallpaper / notify / lock</span> — Portfolio OS shell</div>
 <div>&nbsp; <span class="term-blue">clear</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; — Clear terminal</div>
 <div>&nbsp; <span class="term-blue">exit</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; — Close terminal</div>`,
 
@@ -1390,7 +1462,41 @@
     termBody.querySelectorAll('.term-line').forEach(l => l.remove());
   }
 
+  const termHistory = [];
+  let termHistIdx = -1;
+
   termInput.addEventListener('keydown', e => {
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (termHistory.length && termHistIdx < termHistory.length - 1) {
+        termHistIdx++;
+        termInput.value = termHistory[termHistory.length - 1 - termHistIdx];
+      }
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (termHistIdx > 0) {
+        termHistIdx--;
+        termInput.value = termHistory[termHistory.length - 1 - termHistIdx];
+      } else {
+        termHistIdx = -1;
+        termInput.value = '';
+      }
+      return;
+    }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const val = termInput.value.trim().toLowerCase();
+      if (!val) return;
+      const match = Object.keys(TERM_COMMANDS).find(c => c.startsWith(val));
+      if (match) termInput.value = match + ' ';
+      return;
+    }
+    if (e.key === 'Enter' && termInput.value.trim()) {
+      termHistory.push(termInput.value.trim().toLowerCase());
+      termHistIdx = -1;
+    }
     if (e.key !== 'Enter') return;
     const inputStr = termInput.value.trim().toLowerCase();
     termInput.value = '';

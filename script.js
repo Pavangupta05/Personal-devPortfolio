@@ -6,13 +6,15 @@ window.addEventListener("DOMContentLoaded", () => {
   // ── ULTRA-SMOOTH SCROLL ENGINE (LENIS + GSAP SCROLLTRIGGER) ───────────────
   if (typeof Lenis !== 'undefined') {
     const lenis = new Lenis({
-      duration: 1.2,
+      duration: 1.05,
+      lerp: 0.085,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
-      wheelMultiplier: 0.95,
-      touchMultiplier: 1.5,
+      wheelMultiplier: 0.9,
+      syncTouch: false,
+      touchMultiplier: 1.25,
       infinite: false,
     });
     window.lenis = lenis;
@@ -1790,7 +1792,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const q = rawText.toLowerCase().trim();
 
     // ── Live OS & Wallpaper / Icon Style Commands ───────────────────────────
-    const wallpapers = ['sequoia', 'sonoma', 'ventura', 'monterey', 'obsidian', 'tahoe', 'bigsur', 'catalina', 'mojave', 'aurora'];
+    const wallpapers = ['sequoia', 'moonlight', 'lunareclipse', 'sonoma', 'ventura', 'monterey', 'obsidian', 'tahoe', 'mojave', 'aurora', 'monterey_art', 'bigsur_art', 'nightpeaks', 'desertmoon'];
     for (const wp of wallpapers) {
       if (q.includes(wp)) {
         if (typeof window.setMacWallpaper === 'function') window.setMacWallpaper(wp);

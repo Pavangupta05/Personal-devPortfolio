@@ -9,22 +9,28 @@
   'use strict';
 
   const WALLPAPER_SWATCHES = [
-    { id: 'sequoia', name: 'Sequoia', preview: 'linear-gradient(135deg, #080c16 0%, #0e3262 50%, #0a7094 100%)' },
-    { id: 'sonoma', name: 'Sonoma', preview: 'linear-gradient(135deg, #0f0814 0%, #581c4f 50%, #9d3c65 100%)' },
-    { id: 'ventura', name: 'Ventura', preview: 'linear-gradient(135deg, #070a18 0%, #163a78 50%, #3a2d88 100%)' },
-    { id: 'monterey', name: 'Monterey', preview: 'linear-gradient(135deg, #061012 0%, #0a4745 50%, #11695e 100%)' },
-    { id: 'obsidian', name: 'Obsidian', preview: 'linear-gradient(135deg, #06070a 0%, #141824 55%, #232a3b 100%)' },
-    { id: 'tahoe', name: 'Tahoe', preview: 'linear-gradient(135deg, #051324 0%, #0d4a7a 50%, #22b8cf 100%)' },
-    { id: 'bigsur', name: 'Big Sur', preview: 'linear-gradient(135deg, #1b0926 0%, #7e2262 50%, #d9534f 100%)' },
-    { id: 'catalina', name: 'Catalina', preview: 'linear-gradient(135deg, #04111c 0%, #0b3c5d 50%, #1d7088 100%)' },
-    { id: 'mojave', name: 'Mojave', preview: 'linear-gradient(135deg, #120b1a 0%, #3d214f 50%, #7c3aed 100%)' },
-    { id: 'aurora', name: 'Aurora', preview: 'linear-gradient(135deg, #031214 0%, #064e3b 50%, #10b981 100%)' }
+    { id: 'sequoia', name: 'Sequoia', preview: 'linear-gradient(135deg, #070d18 0%, #0f2948 55%, #164863 100%)' },
+    { id: 'moonlight', name: 'Moonlight', preview: 'radial-gradient(circle at 72% 28%, #f8fafc 0%, #cbd5e1 14%, #1e293b 42%, #050811 100%)' },
+    { id: 'lunareclipse', name: 'Lunar Dusk', preview: 'radial-gradient(circle at 72% 28%, #fde68a 0%, #f59e0b 15%, #3b1938 44%, #09060e 100%)' },
+    { id: 'sonoma', name: 'Sonoma', preview: 'linear-gradient(135deg, #100816 0%, #3d1838 52%, #6d314d 100%)' },
+    { id: 'ventura', name: 'Ventura', preview: 'linear-gradient(135deg, #070917 0%, #1b2254 55%, #37306b 100%)' },
+    { id: 'monterey', name: 'Monterey', preview: 'linear-gradient(135deg, #041014 0%, #0b363a 55%, #145359 100%)' },
+    { id: 'obsidian', name: 'Obsidian', preview: 'linear-gradient(135deg, #050608 0%, #11151e 55%, #1e2432 100%)' },
+    { id: 'tahoe', name: 'Tahoe', preview: 'linear-gradient(135deg, #061221 0%, #0d3254 55%, #1b587a 100%)' },
+    { id: 'mojave', name: 'Mojave', preview: 'radial-gradient(circle at 26% 30%, #e2e8f0 0%, #475569 16%, #1e1b36 46%, #090812 100%)' },
+    { id: 'aurora', name: 'Mist', preview: 'linear-gradient(135deg, #03100f 0%, #09332b 55%, #115247 100%)' },
+    { id: 'monterey_art', name: 'Waves', preview: 'linear-gradient(135deg, #19082b 0%, #7c3aed 55%, #db2777 100%)' },
+    { id: 'bigsur_art', name: 'Big Sur', preview: 'linear-gradient(135deg, #4c1d95 0%, #f43f5e 55%, #fb923c 100%)' },
+    { id: 'nightpeaks', name: 'Peaks', preview: 'linear-gradient(180deg, #040814 0%, #0f2342 58%, #060d1c 100%)' },
+    { id: 'desertmoon', name: 'Dunes', preview: 'linear-gradient(180deg, #090714 0%, #28183b 55%, #170b1a 100%)' }
   ];
 
   // ── 1. LIVE JAIPUR IST & MACOS MENU BAR CLOCK ───────────────────────────────
   function updateClocks() {
     const heroClock = document.getElementById('jaipurLiveTime');
-    const menuClock = document.getElementById('macMenuBarClock');
+    const menuClock = document.getElementById('macMenuBarClockText') || document.getElementById('macMenuBarClock');
+    const lockTime = document.getElementById('macLockTime');
+    const lockDate = document.getElementById('macLockDate');
     const now = new Date();
 
     if (heroClock) {
@@ -58,6 +64,30 @@
         menuClock.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       }
     }
+
+    if (lockTime) {
+      try {
+        lockTime.textContent = new Intl.DateTimeFormat('en-US', {
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: false
+        }).format(now);
+      } catch (_) {
+        lockTime.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+      }
+    }
+
+    if (lockDate) {
+      try {
+        lockDate.textContent = new Intl.DateTimeFormat('en-US', {
+          weekday: 'long',
+          month: 'long',
+          day: 'numeric'
+        }).format(now);
+      } catch (_) {
+        lockDate.textContent = now.toDateString();
+      }
+    }
   }
   updateClocks();
   setInterval(updateClocks, 15000);
@@ -84,6 +114,16 @@
         </nav>
       </div>
       <div class="mac-menubar-right">
+        <button type="button" class="mac-menubar-focus-pill" id="macMenuFocusBtn" title="Focus & Availability" aria-label="Focus Mode">
+          <i class="fa-solid fa-circle-dot" aria-hidden="true"></i>
+          <span id="macFocusLabel">Open to SDE</span>
+        </button>
+        <button type="button" class="mac-menubar-icon" id="macMenuMusicBtn" title="Now Playing" aria-label="Now Playing">
+          <span class="mac-music-bars playing" id="macMenuMusicBars" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+        <button type="button" class="mac-menubar-icon" id="macMenuStatusBtn" title="Wi‑Fi & Battery Status" aria-label="System Status">
+          <i class="fa-solid fa-wifi"></i>
+        </button>
         <button type="button" class="mac-menubar-icon mac-menubar-siri" id="macMenuSiriBtn" title="Ask Siri (Pavan AI)" aria-label="Open Siri Assistant">
           <span class="siri-orb siri-orb-sm" aria-hidden="true">
             <span class="siri-orb-layer siri-l1"></span>
@@ -100,7 +140,10 @@
         <button type="button" class="mac-menubar-icon" id="macMenuControlBtn" title="Control Center — Icons & Wallpapers" aria-label="Open Control Center">
           <i class="fa-solid fa-sliders"></i>
         </button>
-        <span class="mac-menubar-clock" id="macMenuBarClock"></span>
+        <button type="button" class="mac-menubar-clock" id="macMenuBarClock" title="Notification Center" aria-label="Open Notification Center">
+          <span id="macMenuBarClockText"></span>
+          <span class="mac-notif-dot" aria-hidden="true"></span>
+        </button>
       </div>
     `;
     document.body.prepend(bar);
@@ -186,6 +229,7 @@
     panel.id = 'macControlCenter';
     panel.className = 'mac-control-center';
     panel.setAttribute('aria-hidden', 'true');
+    panel.setAttribute('data-lenis-prevent', '');
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-label', 'macOS Command Center & Wallpaper Studio');
     panel.innerHTML = `
@@ -262,9 +306,21 @@
       <div class="cc-tile cc-wallpaper-tile">
         <div class="cc-wp-head">
           <div class="cc-mini-label">Wallpaper</div>
-          <span class="cc-wp-active-label" id="ccActiveWallpaperName">Sequoia Dynamic</span>
+          <div class="cc-wp-head-actions">
+            <span class="cc-wp-active-label" id="ccActiveWallpaperName">Sequoia</span>
+            <button type="button" class="cc-wp-nav-btn" id="ccWpPrevBtn" title="Slide Left" aria-label="Slide wallpapers left">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button type="button" class="cc-wp-nav-btn" id="ccWpNextBtn" title="Slide Right" aria-label="Slide wallpapers right">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            <button type="button" class="cc-wp-upload-btn" id="ccWpUploadBtn" title="Upload your own wallpaper image">
+              <i class="fa-solid fa-plus"></i> Upload
+            </button>
+            <input type="file" id="ccWpFileInput" accept="image/*" hidden>
+          </div>
         </div>
-        <div class="cc-wallpaper-grid">
+        <div class="cc-wallpaper-grid" id="ccWallpaperGrid" data-lenis-prevent>
           ${WALLPAPER_SWATCHES.map((w) => `
             <button type="button" class="cc-wp-btn" data-cc-wp="${w.id}" title="${w.name} Wallpaper">
               <span class="cc-wp-swatch" style="background: ${w.preview};">
@@ -274,6 +330,13 @@
               <span class="cc-wp-name">${w.name}</span>
             </button>
           `).join('')}
+          <button type="button" class="cc-wp-btn cc-wp-custom-btn" id="ccWpCustomBtn" data-cc-wp="custom" title="Your Uploaded Wallpaper" style="display:none;">
+            <span class="cc-wp-swatch" id="ccWpCustomSwatch">
+              <span class="cc-wp-mini-bar"></span>
+              <span class="cc-wp-mini-dock"></span>
+            </span>
+            <span class="cc-wp-name">Custom</span>
+          </button>
         </div>
       </div>
 
@@ -310,9 +373,23 @@
         btn.classList.toggle('active', btn.getAttribute('data-cc-wp') === activeWp);
       });
 
+      const customBtn = document.getElementById('ccWpCustomBtn');
+      const customSwatch = document.getElementById('ccWpCustomSwatch');
+      const customUrl = (typeof window.getCustomMacWallpaper === 'function') ? window.getCustomMacWallpaper() : '';
+      if (customBtn && customSwatch) {
+        if (customUrl) {
+          customBtn.style.display = 'flex';
+          customSwatch.style.background = `url("${customUrl}") center/cover no-repeat`;
+        } else {
+          customBtn.style.display = 'none';
+        }
+      }
+
       const wpObj = WALLPAPER_SWATCHES.find((w) => w.id === activeWp);
       const wpLabel = document.getElementById('ccActiveWallpaperName');
-      if (wpLabel && wpObj) wpLabel.textContent = `${wpObj.name} Dynamic`;
+      if (wpLabel) {
+        wpLabel.textContent = activeWp === 'custom' ? 'Custom Photo' : (wpObj ? wpObj.name : 'Sequoia');
+      }
 
       const rangeEl = document.getElementById('ccIntensityRange');
       const valEl = document.getElementById('ccIntensityVal');
@@ -349,6 +426,42 @@
         syncActiveStates();
       });
     });
+
+    const uploadBtn = document.getElementById('ccWpUploadBtn');
+    const fileInput = document.getElementById('ccWpFileInput');
+    if (uploadBtn && fileInput) {
+      uploadBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput.click();
+      });
+      fileInput.addEventListener('change', () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1920;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              const compressed = canvas.toDataURL('image/jpeg', 0.86);
+              if (typeof window.setCustomMacWallpaper === 'function') {
+                window.setCustomMacWallpaper(compressed);
+              }
+              syncActiveStates();
+            }
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+        fileInput.value = '';
+      });
+    }
 
     const intensitySlider = document.getElementById('ccIntensityRange');
     if (intensitySlider) {
@@ -388,8 +501,75 @@
     const homeBarBtn = document.getElementById('ccIphoneHomeBar');
     if (homeBarBtn) homeBarBtn.addEventListener('click', () => closeControlCenter());
 
+    const wpGrid = document.getElementById('ccWallpaperGrid');
+    const wpPrevBtn = document.getElementById('ccWpPrevBtn');
+    const wpNextBtn = document.getElementById('ccWpNextBtn');
+    if (wpGrid) {
+      wpGrid.addEventListener('wheel', (e) => {
+        if (wpGrid.scrollWidth <= wpGrid.clientWidth) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        wpGrid.scrollLeft += delta;
+      }, { passive: false });
+
+      let isDraggingWp = false;
+      let wpDragMoved = false;
+      let wpStartX = 0;
+      let wpStartScroll = 0;
+
+      wpGrid.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        isDraggingWp = true;
+        wpDragMoved = false;
+        wpStartX = e.clientX;
+        wpStartScroll = wpGrid.scrollLeft;
+        wpGrid.classList.add('is-dragging');
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDraggingWp) return;
+        const dx = e.clientX - wpStartX;
+        if (Math.abs(dx) > 5) wpDragMoved = true;
+        wpGrid.scrollLeft = wpStartScroll - dx;
+      });
+
+      const endWpDrag = () => {
+        if (!isDraggingWp) return;
+        isDraggingWp = false;
+        wpGrid.classList.remove('is-dragging');
+        if (wpDragMoved) {
+          setTimeout(() => { wpDragMoved = false; }, 60);
+        }
+      };
+      window.addEventListener('pointerup', endWpDrag);
+      window.addEventListener('pointercancel', endWpDrag);
+
+      wpGrid.addEventListener('click', (e) => {
+        if (wpDragMoved) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+
+      if (wpPrevBtn) {
+        wpPrevBtn.addEventListener('click', () => {
+          wpGrid.scrollBy({ left: -Math.max(180, wpGrid.clientWidth * 0.78), behavior: 'smooth' });
+        });
+      }
+      if (wpNextBtn) {
+        wpNextBtn.addEventListener('click', () => {
+          wpGrid.scrollBy({ left: Math.max(180, wpGrid.clientWidth * 0.78), behavior: 'smooth' });
+        });
+      }
+    }
+
     let touchStartY = 0;
     panel.addEventListener('touchstart', (e) => {
+      if (e.target && e.target.closest && e.target.closest('.cc-wallpaper-grid')) {
+        touchStartY = 0;
+        return;
+      }
       if (e.touches && e.touches[0]) touchStartY = e.touches[0].clientY;
     }, { passive: true });
     panel.addEventListener('touchend', (e) => {
@@ -1965,6 +2145,405 @@
     if (wCc) wCc.addEventListener('click', (e) => { e.stopPropagation(); toggleControlCenter(); });
   }
 
+  // ── 13. NOTIFICATION CENTER + LIVE TOAST ALERTS ─────────────────────────
+  function initMacNotifications() {
+    if (document.getElementById('macToastStack')) return;
+
+    const stack = document.createElement('div');
+    stack.id = 'macToastStack';
+    stack.className = 'mac-toast-stack';
+    document.body.appendChild(stack);
+
+    const drawer = document.createElement('aside');
+    drawer.id = 'macNotifDrawer';
+    drawer.className = 'mac-notif-drawer';
+    drawer.setAttribute('aria-hidden', 'true');
+    drawer.setAttribute('data-lenis-prevent', '');
+    drawer.innerHTML = `
+      <div class="mac-notif-head">
+        <strong>Notification Center</strong>
+        <div class="mac-notif-actions">
+          <button type="button" class="mac-notif-mini-btn" id="macNotifLockBtn" title="Lock Screen"><i class="fa-solid fa-lock"></i> Lock</button>
+          <button type="button" class="mac-notif-mini-btn" id="macNotifClearBtn">Clear All</button>
+        </div>
+      </div>
+      <div class="mac-notif-list" id="macNotifList"></div>
+    `;
+    document.body.appendChild(drawer);
+
+    const notifications = [
+      { app: 'Portfolio OS', icon: 'fa-brands fa-apple', title: 'macOS Tahoe Liquid Glass', body: 'Siri Voice, Control Center & 14+ Wallpapers ready.', time: 'Now' },
+      { app: 'Career Status', icon: 'fa-solid fa-briefcase', title: 'Open to SDE / Full-Stack', body: 'Available for Internships & Full-Time roles.', time: 'Today' }
+    ];
+
+    const listEl = document.getElementById('macNotifList');
+    const clockBtn = document.getElementById('macMenuBarClock');
+
+    function renderNotifList() {
+      if (!listEl) return;
+      if (!notifications.length) {
+        listEl.innerHTML = '<div class="mac-notif-empty">No New Notifications</div>';
+        return;
+      }
+      listEl.innerHTML = notifications.map((n) => `
+        <div class="mac-notif-item">
+          <div class="mac-toast-head">
+            <span><i class="${n.icon}" style="margin-right:5px;color:#38bdf8;"></i>${n.app}</span>
+            <span>${n.time}</span>
+          </div>
+          <div class="mac-toast-title">${n.title}</div>
+          <div class="mac-toast-body">${n.body}</div>
+        </div>
+      `).join('');
+    }
+    renderNotifList();
+
+    window.showMacNotification = function ({ app = 'System', icon = 'fa-solid fa-sparkles', title = 'Notification', body = '' } = {}) {
+      const time = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      notifications.unshift({ app, icon, title, body, time });
+      if (notifications.length > 15) notifications.pop();
+      renderNotifList();
+      if (clockBtn && !drawer.classList.contains('open')) clockBtn.classList.add('has-unread');
+
+      const toast = document.createElement('div');
+      toast.className = 'mac-toast';
+      toast.innerHTML = `
+        <div class="mac-toast-icon"><i class="${icon}"></i></div>
+        <div class="mac-toast-copy">
+          <div class="mac-toast-head"><span>${app}</span><span>now</span></div>
+          <div class="mac-toast-title">${title}</div>
+          ${body ? `<div class="mac-toast-body">${body}</div>` : ''}
+        </div>
+      `;
+      stack.prepend(toast);
+      requestAnimationFrame(() => toast.classList.add('show'));
+      const dismiss = () => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 280);
+      };
+      toast.addEventListener('click', dismiss);
+      setTimeout(dismiss, 4000);
+    };
+
+    function toggleNotifDrawer(force) {
+      const open = typeof force === 'boolean' ? force : !drawer.classList.contains('open');
+      drawer.classList.toggle('open', open);
+      drawer.setAttribute('aria-hidden', String(!open));
+      if (clockBtn) {
+        clockBtn.classList.toggle('active', open);
+        if (open) clockBtn.classList.remove('has-unread');
+      }
+    }
+
+    if (clockBtn) {
+      clockBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.querySelectorAll('.mac-menu-popover.open').forEach((p) => p.classList.remove('open'));
+        toggleNotifDrawer();
+      });
+    }
+
+    const clearBtn = document.getElementById('macNotifClearBtn');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        notifications.length = 0;
+        renderNotifList();
+      });
+    }
+
+    const lockBtn = document.getElementById('macNotifLockBtn');
+    if (lockBtn) {
+      lockBtn.addEventListener('click', () => {
+        toggleNotifDrawer(false);
+        if (typeof window.lockMacScreen === 'function') window.lockMacScreen();
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (drawer.classList.contains('open') && !drawer.contains(e.target) && e.target !== clockBtn && !clockBtn.contains(e.target)) {
+        toggleNotifDrawer(false);
+      }
+    });
+
+    window.addEventListener('mac:wallpaperchange', (e) => {
+      const id = e.detail && e.detail.wallpaper ? e.detail.wallpaper : 'Updated';
+      window.showMacNotification({ app: 'Wallpaper', icon: 'fa-solid fa-image', title: 'Wallpaper Updated', body: `Active theme: ${id}` });
+    });
+    window.addEventListener('mac:iconstylechange', (e) => {
+      const st = e.detail && e.detail.style ? e.detail.style : 'normal';
+      window.showMacNotification({ app: 'Dock Studio', icon: 'fa-solid fa-icons', title: 'Icon Style Changed', body: `Dock icons set to ${st}` });
+    });
+  }
+
+  // ── 14. MENU BAR EXTRAS (FOCUS / NOW PLAYING / SYSTEM STATUS) ───────────
+  function initMacMenuBarExtras() {
+    if (document.getElementById('macFocusPopover')) return;
+
+    const focusBtn = document.getElementById('macMenuFocusBtn');
+    const focusLabel = document.getElementById('macFocusLabel');
+    const musicBtn = document.getElementById('macMenuMusicBtn');
+    const musicBars = document.getElementById('macMenuMusicBars');
+    const statusBtn = document.getElementById('macMenuStatusBtn');
+
+    const focusPop = document.createElement('div');
+    focusPop.id = 'macFocusPopover';
+    focusPop.className = 'mac-menu-popover';
+    focusPop.innerHTML = `
+      <div class="mac-pop-title">Focus & Availability</div>
+      <button type="button" class="mac-pop-option active" data-focus="Open to SDE"><span><i class="fa-solid fa-circle-dot" style="color:#34d399;margin-right:6px;"></i>Open to SDE</span><i class="fa-solid fa-check"></i></button>
+      <button type="button" class="mac-pop-option" data-focus="Deep Work"><span><i class="fa-solid fa-moon" style="color:#a78bfa;margin-right:6px;"></i>Deep Work</span><span></span></button>
+      <button type="button" class="mac-pop-option" data-focus="Building AI"><span><i class="fa-solid fa-wand-magic-sparkles" style="color:#38bdf8;margin-right:6px;"></i>Building AI</span><span></span></button>
+    `;
+
+    const musicPop = document.createElement('div');
+    musicPop.id = 'macMusicPopover';
+    musicPop.className = 'mac-menu-popover';
+    musicPop.innerHTML = `
+      <div class="mac-pop-title">Now Playing · Studio</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <div style="width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#ec4899);display:grid;place-items:center;color:#fff;"><i class="fa-solid fa-headphones"></i></div>
+        <div style="min-width:0;flex:1;">
+          <div id="macTrackTitle" style="font-size:0.8rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Midnight Lo‑Fi Code</div>
+          <div style="font-size:0.68rem;color:#94a3b8;">Pavan.dev Focus Beats</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="mac-notif-mini-btn" id="macMusicToggleBtn" style="flex:1;"><i class="fa-solid fa-pause"></i> Pause</button>
+        <button type="button" class="mac-notif-mini-btn" id="macMusicNextBtn" style="flex:1;"><i class="fa-solid fa-forward"></i> Next</button>
+      </div>
+    `;
+
+    const statusPop = document.createElement('div');
+    statusPop.id = 'macStatusPopover';
+    statusPop.className = 'mac-menu-popover';
+    statusPop.innerHTML = `
+      <div class="mac-pop-title">System Status</div>
+      <div style="display:flex;flex-direction:column;gap:7px;font-size:0.75rem;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;"><span><i class="fa-solid fa-wifi" style="color:#38bdf8;margin-right:6px;"></i>Wi‑Fi</span><strong>Pavan-5G</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span><i class="fa-solid fa-battery-full" style="color:#34d399;margin-right:6px;"></i>Battery</span><strong>100% · Charged</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span><i class="fa-solid fa-microchip" style="color:#a78bfa;margin-right:6px;"></i>Engine</span><strong>Liquid Glass OS</strong></div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="mac-notif-mini-btn" id="macStatusSpecsBtn" style="flex:1;">About Mac</button>
+        <button type="button" class="mac-notif-mini-btn" id="macStatusLockBtn" style="flex:1;"><i class="fa-solid fa-lock"></i> Lock</button>
+      </div>
+    `;
+
+    [focusPop, musicPop, statusPop].forEach((p) => document.body.appendChild(p));
+
+    function openPopover(pop, anchor) {
+      const wasOpen = pop.classList.contains('open');
+      [focusPop, musicPop, statusPop].forEach((p) => p.classList.remove('open'));
+      const notif = document.getElementById('macNotifDrawer');
+      if (notif) notif.classList.remove('open');
+      if (!wasOpen && anchor) {
+        const r = anchor.getBoundingClientRect();
+        pop.style.right = `${Math.max(10, Math.round(window.innerWidth - r.right))}px`;
+        pop.classList.add('open');
+      }
+    }
+
+    if (focusBtn) focusBtn.addEventListener('click', (e) => { e.stopPropagation(); openPopover(focusPop, focusBtn); });
+    if (musicBtn) musicBtn.addEventListener('click', (e) => { e.stopPropagation(); openPopover(musicPop, musicBtn); });
+    if (statusBtn) statusBtn.addEventListener('click', (e) => { e.stopPropagation(); openPopover(statusPop, statusBtn); });
+
+    focusPop.querySelectorAll('[data-focus]').forEach((opt) => {
+      opt.addEventListener('click', () => {
+        const val = opt.getAttribute('data-focus');
+        if (focusLabel) focusLabel.textContent = val;
+        focusPop.querySelectorAll('[data-focus]').forEach((o) => {
+          const active = o === opt;
+          o.classList.toggle('active', active);
+          o.lastElementChild.className = active ? 'fa-solid fa-check' : '';
+        });
+        focusPop.classList.remove('open');
+        if (typeof window.showMacNotification === 'function') {
+          window.showMacNotification({ app: 'Focus', icon: 'fa-solid fa-circle-dot', title: 'Focus Mode Updated', body: `Status set to ${val}` });
+        }
+      });
+    });
+
+    const tracks = ['Midnight Lo‑Fi Code', 'Sequoia Synthwave', 'Jaipur Rain & Keys'];
+    let trackIdx = 0;
+    let isPlaying = true;
+    const toggleMusicBtn = document.getElementById('macMusicToggleBtn');
+    const nextMusicBtn = document.getElementById('macMusicNextBtn');
+    const trackTitleEl = document.getElementById('macTrackTitle');
+
+    if (toggleMusicBtn) {
+      toggleMusicBtn.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        if (musicBars) musicBars.classList.toggle('playing', isPlaying);
+        toggleMusicBtn.innerHTML = isPlaying
+          ? '<i class="fa-solid fa-pause"></i> Pause'
+          : '<i class="fa-solid fa-play"></i> Play';
+        if (typeof window.triggerDynamicIsland === 'function') {
+          window.triggerDynamicIsland({
+            icon: 'fa-solid fa-headphones',
+            title: tracks[trackIdx],
+            subtitle: isPlaying ? 'Now Playing · Focus Beats' : 'Paused'
+          });
+        }
+      });
+    }
+    if (nextMusicBtn) {
+      nextMusicBtn.addEventListener('click', () => {
+        trackIdx = (trackIdx + 1) % tracks.length;
+        if (trackTitleEl) trackTitleEl.textContent = tracks[trackIdx];
+        if (typeof window.triggerDynamicIsland === 'function') {
+          window.triggerDynamicIsland({
+            icon: 'fa-solid fa-forward',
+            title: tracks[trackIdx],
+            subtitle: 'Now Playing · Focus Beats'
+          });
+        }
+      });
+    }
+
+    const specsBtn = document.getElementById('macStatusSpecsBtn');
+    if (specsBtn) {
+      specsBtn.addEventListener('click', () => {
+        statusPop.classList.remove('open');
+        if (typeof window.openMacAboutDialog === 'function') window.openMacAboutDialog();
+      });
+    }
+    const lockFromStatus = document.getElementById('macStatusLockBtn');
+    if (lockFromStatus) {
+      lockFromStatus.addEventListener('click', () => {
+        statusPop.classList.remove('open');
+        if (typeof window.lockMacScreen === 'function') window.lockMacScreen();
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.mac-menu-popover') && !e.target.closest('#macMenuFocusBtn') && !e.target.closest('#macMenuMusicBtn') && !e.target.closest('#macMenuStatusBtn')) {
+        [focusPop, musicPop, statusPop].forEach((p) => p.classList.remove('open'));
+      }
+    });
+  }
+
+  // ── 15. INTERACTIVE MACOS LOCK SCREEN (INSTANT UNLOCK) ──────────────────
+  function initMacLockScreen() {
+    if (document.getElementById('macLockScreen')) return;
+    const lock = document.createElement('div');
+    lock.id = 'macLockScreen';
+    lock.className = 'mac-lockscreen';
+    const alreadyUnlocked = sessionStorage.getItem('mac_unlocked') === '1';
+    if (alreadyUnlocked) lock.classList.add('unlocked');
+
+    lock.innerHTML = `
+      <div class="mac-lock-top">
+        <div class="mac-lock-date" id="macLockDate"></div>
+        <div class="mac-lock-time" id="macLockTime"></div>
+      </div>
+      <div class="mac-lock-bottom">
+        <div class="mac-lock-avatar">PG</div>
+        <div class="mac-lock-user">
+          <strong>Pavan Kumar Gupta</strong>
+          <span>Full Stack Developer · Portfolio OS</span>
+        </div>
+        <button type="button" class="mac-unlock-btn" id="macUnlockBtn">
+          <i class="fa-solid fa-unlock"></i> Click or Press Any Key to Unlock
+        </button>
+      </div>
+    `;
+    document.body.appendChild(lock);
+    updateClocks();
+
+    window.unlockMacScreen = function () {
+      lock.classList.add('unlocked');
+      sessionStorage.setItem('mac_unlocked', '1');
+    };
+
+    window.lockMacScreen = function () {
+      sessionStorage.removeItem('mac_unlocked');
+      updateClocks();
+      lock.classList.remove('unlocked');
+    };
+
+    lock.addEventListener('click', () => window.unlockMacScreen());
+    window.addEventListener('keydown', (e) => {
+      if (!lock.classList.contains('unlocked') && e.key !== 'Tab') {
+        window.unlockMacScreen();
+      }
+    });
+
+    let lockTouchY = 0;
+    lock.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches[0]) lockTouchY = e.touches[0].clientY;
+    }, { passive: true });
+    lock.addEventListener('touchend', (e) => {
+      if (!lockTouchY || !e.changedTouches || !e.changedTouches[0]) return;
+      if (lockTouchY - e.changedTouches[0].clientY > 40) window.unlockMacScreen();
+      lockTouchY = 0;
+    }, { passive: true });
+  }
+
+  // ── 16. MACOS / IOS DYNAMIC ISLAND LIVE ACTIVITY PILL ───────────────────
+  function initMacDynamicIsland() {
+    if (document.getElementById('macDynamicIsland')) return;
+
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.id = 'macDynamicIsland';
+    pill.className = 'mac-dynamic-island';
+    pill.setAttribute('aria-live', 'polite');
+    pill.innerHTML = `
+      <span class="mac-di-icon" id="macDiIcon"><i class="fa-solid fa-sparkles"></i></span>
+      <span class="mac-di-copy">
+        <span class="mac-di-title" id="macDiTitle">Portfolio OS</span>
+        <span class="mac-di-sub" id="macDiSub">Live Activity</span>
+      </span>
+      <span class="mac-di-wave" aria-hidden="true"><span></span><span></span><span></span></span>
+    `;
+    document.body.appendChild(pill);
+
+    const iconEl = document.getElementById('macDiIcon');
+    const titleEl = document.getElementById('macDiTitle');
+    const subEl = document.getElementById('macDiSub');
+    let hideTimer = null;
+    let currentAction = null;
+
+    window.triggerDynamicIsland = function ({ icon = 'fa-solid fa-sparkles', title = 'Live Activity', subtitle = '', duration = 3200, action = null } = {}) {
+      if (iconEl) iconEl.innerHTML = `<i class="${icon}"></i>`;
+      if (titleEl) titleEl.textContent = title;
+      if (subEl) {
+        subEl.textContent = subtitle;
+        subEl.style.display = subtitle ? 'block' : 'none';
+      }
+      currentAction = typeof action === 'function' ? action : null;
+      pill.classList.add('active');
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => {
+        pill.classList.remove('active');
+      }, duration);
+    };
+
+    pill.addEventListener('click', () => {
+      clearTimeout(hideTimer);
+      pill.classList.remove('active');
+      if (currentAction) currentAction();
+    });
+
+    window.addEventListener('mac:wallpaperchange', (e) => {
+      const id = e.detail && e.detail.wallpaper ? e.detail.wallpaper : 'Updated';
+      window.triggerDynamicIsland({
+        icon: 'fa-solid fa-image',
+        title: `Wallpaper · ${id}`,
+        subtitle: 'Desktop Studio Updated'
+      });
+    });
+
+    window.addEventListener('mac:iconstylechange', (e) => {
+      const st = e.detail && e.detail.style ? e.detail.style : 'normal';
+      window.triggerDynamicIsland({
+        icon: 'fa-solid fa-icons',
+        title: `Dock Icons · ${st}`,
+        subtitle: 'Control Center'
+      });
+    });
+  }
+
   function initAll() {
     initAdaptiveViewportEngine();
     injectMacMenuBar();
@@ -1979,6 +2558,10 @@
     initTerminalLaunchOrigin();
     initMacAppSwitcher();
     initMacDesktopWidgets();
+    initMacNotifications();
+    initMacMenuBarExtras();
+    initMacLockScreen();
+    initMacDynamicIsland();
   }
 
   if (document.readyState === 'loading') {
