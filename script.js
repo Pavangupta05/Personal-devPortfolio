@@ -1926,84 +1926,45 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Web Speech API for Live Voice Recognition (iOS 27 Siri style)
+  // Web Speech API for Voice Input
   const micBtn = document.getElementById('ai-mic-btn');
   const voiceInputEl = document.getElementById('ai-chat-input');
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (SpeechRecognition && micBtn) {
     const recognition = new SpeechRecognition();
     recognition.continuous = false;
-    recognition.interimResults = true;
-    recognition.lang = navigator.language || 'en-US';
-    let finalSent = false;
-
-    const setListeningState = (active) => {
-      micBtn.classList.toggle('recording', active);
-      document.body.classList.toggle('siri-listening', active);
-      if (chatWindow) chatWindow.classList.toggle('siri-listening', active);
-      if (voiceInputEl) voiceInputEl.placeholder = active ? 'Listening…' : 'Ask Siri…';
-    };
+    recognition.interimResults = false;
 
     recognition.onstart = function() {
-      finalSent = false;
-      setListeningState(true);
+      micBtn.classList.add('recording');
+      if (voiceInputEl) voiceInputEl.placeholder = "Listening…";
     };
 
     recognition.onresult = function(event) {
-      let interimTranscript = '';
-      let finalTranscript = '';
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const piece = event.results[i][0].transcript;
-        if (event.results[i].isFinal) {
-          finalTranscript += piece;
-        } else {
-          interimTranscript += piece;
-        }
-      }
-
-      if (voiceInputEl) {
-        voiceInputEl.value = (finalTranscript || interimTranscript).trim();
-      }
-
-      if (finalTranscript.trim() && !finalSent) {
-        finalSent = true;
-        handleUserMessage(finalTranscript.trim());
-      }
+      const transcript = event.results[0][0].transcript;
+      if (voiceInputEl) voiceInputEl.value = transcript;
+      handleUserMessage(transcript);
     };
 
-    recognition.onerror = function(event) {
-      setListeningState(false);
-      if (voiceInputEl && event && event.error === 'not-allowed') {
-        voiceInputEl.placeholder = 'Allow mic access to talk to Siri';
-      }
+    recognition.onerror = function() {
+      micBtn.classList.remove('recording');
+      if (voiceInputEl) voiceInputEl.placeholder = "Ask Siri anything…";
     };
 
     recognition.onend = function() {
-      const pendingText = voiceInputEl ? voiceInputEl.value.trim() : '';
-      setListeningState(false);
-      if (pendingText && !finalSent) {
-        finalSent = true;
-        handleUserMessage(pendingText);
-      }
+      micBtn.classList.remove('recording');
+      if (voiceInputEl) voiceInputEl.placeholder = "Ask Siri anything…";
     };
 
     micBtn.addEventListener('click', () => {
       if (micBtn.classList.contains('recording')) {
-        try { recognition.stop(); } catch (_) {}
+        recognition.stop();
       } else {
-        try {
-          if (voiceInputEl) voiceInputEl.value = '';
-          recognition.start();
-        } catch (_) {}
+        recognition.start();
       }
     });
-  } else if (micBtn) {
-    micBtn.addEventListener('click', () => {
-      if (voiceInputEl) {
-        voiceInputEl.placeholder = 'Voice requires Chrome, Safari, or Edge';
-        voiceInputEl.focus();
-      }
-    });
+  } else {
+    if (micBtn) micBtn.style.display = 'none';
   }
 
   // Mobile Scroll Hide/Show Logic
@@ -2432,16 +2393,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ── PWA SERVICE WORKER REGISTRATION ────────────────────────────────────────
   if ('serviceWorker' in navigator) {
-    const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-    if (isLocal) {
-      navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch(() => {});
-    } else {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(err => {
-          console.warn('SW registration skipped:', err);
-        });
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(err => {
+        console.warn('SW registration skipped:', err);
       });
-    }
+    });
   }
 
   // ── MATRIX DIGITAL RAIN EFFECT ─────────────────────────────────────────────

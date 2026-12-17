@@ -1,9 +1,21 @@
-const CACHE_NAME = 'pavan-portfolio-v5';
+const CACHE_NAME = 'pavan-portfolio-v4';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
+  '/style.css',
+  '/script.js',
   '/manifest.json',
-  '/app-icon.png'
+  '/ProfilePhoto.png',
+  '/app-icon.png',
+  '/JAVA.jpg',
+  '/Python.jpg',
+  '/Upflairs.jpg',
+  '/ChatApp.png',
+  '/CivicEye.png',
+  '/StarNote.png',
+  '/Resume.pdf',
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css',
+  'https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap'
 ];
 
 // Install - cache all assets
@@ -30,18 +42,14 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch - safe network-first / SWR caching (skipped on localhost/Live Server)
+// Fetch - advanced caching strategy
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  if (self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1') return;
 
   const requestURL = new URL(event.request.url);
-  if (requestURL.origin !== self.location.origin) return;
-
-  const acceptHeader = event.request.headers.get('accept') || '';
 
   // 1. Network-First for HTML (Ensures user always gets latest content if online)
-  if (acceptHeader.includes('text/html') || requestURL.pathname === '/') {
+  if (event.request.headers.get('accept').includes('text/html') || requestURL.pathname === '/') {
     event.respondWith(
       fetch(event.request)
         .then((networkResponse) => {
