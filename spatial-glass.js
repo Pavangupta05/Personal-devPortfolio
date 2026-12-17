@@ -1379,6 +1379,12 @@
 
     // 3. Upgrade chat sheet inner structure into Apple Intelligence Siri UI
     chatWin.classList.add('siri-sheet');
+    if (!chatWin.querySelector('.siri-ios-grabber')) {
+      const grabber = document.createElement('div');
+      grabber.className = 'siri-ios-grabber';
+      grabber.setAttribute('aria-hidden', 'true');
+      chatWin.insertBefore(grabber, chatWin.firstChild);
+    }
     const headerInfo = chatWin.querySelector('.ai-header-info');
     if (headerInfo) {
       headerInfo.innerHTML = `
@@ -1436,19 +1442,54 @@
     }
 
     if (msgBox && chipBox) {
-      const msgObserver = new MutationObserver(() => {
-        if (msgBox.querySelectorAll('.ai-message.user').length > 0) {
+      const syncChatVisibility = () => {
+        const hasUserMsg = msgBox.querySelectorAll('.ai-message.user').length > 0;
+        if (hasUserMsg) {
           chipBox.classList.add('compact-chips');
+          chatWin.classList.add('siri-has-chat');
         }
-      });
+      };
+      const msgObserver = new MutationObserver(syncChatVisibility);
       msgObserver.observe(msgBox, { childList: true });
+      syncChatVisibility();
     }
 
     const input = document.getElementById('ai-chat-input');
-    if (input) input.placeholder = 'Ask Siri anything…';
+    if (input) input.placeholder = 'Ask Siri…';
 
     const sendBtn = document.getElementById('ai-send-btn');
     if (sendBtn) sendBtn.innerHTML = '<i class="fa-solid fa-arrow-up"></i>';
+
+    const inputArea = chatWin.querySelector('.ai-chat-input-area');
+    if (inputArea) {
+      if (!inputArea.querySelector('.siri-pill-orb')) {
+        const orbWrap = document.createElement('span');
+        orbWrap.className = 'siri-pill-orb';
+        orbWrap.setAttribute('role', 'button');
+        orbWrap.setAttribute('tabindex', '0');
+        orbWrap.setAttribute('title', 'Tap to speak to Siri');
+        orbWrap.setAttribute('aria-label', 'Tap to speak to Siri');
+        orbWrap.innerHTML = createSiriOrbMarkup('siri-orb-md');
+        orbWrap.addEventListener('click', () => {
+          const micTrigger = document.getElementById('ai-mic-btn');
+          if (micTrigger) micTrigger.click();
+        });
+        inputArea.insertBefore(orbWrap, inputArea.firstChild);
+      }
+      if (!inputArea.querySelector('.siri-pill-close')) {
+        const closePill = document.createElement('button');
+        closePill.type = 'button';
+        closePill.className = 'siri-pill-close';
+        closePill.setAttribute('aria-label', 'Dismiss Siri');
+        closePill.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+        closePill.addEventListener('click', () => {
+          if (typeof window.toggleAIChatWindow === 'function') {
+            window.toggleAIChatWindow();
+          }
+        });
+        inputArea.appendChild(closePill);
+      }
+    }
 
     // Upgrade any initial robot avatars in static subpage HTML
     chatWin.querySelectorAll('.ai-message.bot .msg-avatar').forEach((av) => {
@@ -1464,6 +1505,7 @@
 
     const syncSiriVisualState = () => {
       const isOpen = !chatWin.classList.contains('hidden');
+      document.body.classList.toggle('siri-open', isOpen);
       if (dockSiriBtn) {
         dockSiriBtn.classList.toggle('active', isOpen);
         dockSiriBtn.classList.toggle('siri-active', isOpen);
@@ -1483,6 +1525,13 @@
         burstTimer = setTimeout(() => {
           edgeGlow.classList.remove('siri-summon-burst');
         }, 820);
+        // Only auto-focus text input on desktop; keep iPhone/mobile keyboard closed for clean iOS 27 Siri animation
+        if (input && window.innerWidth > 640) {
+          setTimeout(() => input.focus(), 140);
+        }
+      } else if (!isOpen) {
+        document.body.classList.remove('siri-listening');
+        chatWin.classList.remove('siri-listening');
       }
       wasOpen = isOpen;
     };
@@ -1498,17 +1547,26 @@
       const micObs = new MutationObserver(() => {
         const recording = micBtn.classList.contains('recording');
         chatWin.classList.toggle('siri-listening', recording);
+        document.body.classList.toggle('siri-listening', recording);
         if (statusText) statusText.textContent = recording ? 'Listening to you…' : 'How can I help?';
       });
       micObs.observe(micBtn, { attributes: true, attributeFilter: ['class'] });
     }
 
-    // Escape key dismisses Siri cleanly like macOS
+    // Escape key or tap outside dismisses Siri cleanly like iOS & macOS
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !chatWin.classList.contains('hidden')) {
         if (typeof window.toggleAIChatWindow === 'function') {
           window.toggleAIChatWindow();
         }
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (chatWin.classList.contains('hidden')) return;
+      if (e.target.closest('#ai-chat-window, #siriDockBtn, #macMenuSiriBtn, .cc-app-siri, [data-apple-act="siri"], .spatial-cmd-overlay')) return;
+      if (typeof window.toggleAIChatWindow === 'function') {
+        window.toggleAIChatWindow();
       }
     });
   }

@@ -1926,45 +1926,84 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Web Speech API for Voice Input
+  // Web Speech API for Live Voice Recognition (iOS 27 Siri style)
   const micBtn = document.getElementById('ai-mic-btn');
   const voiceInputEl = document.getElementById('ai-chat-input');
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (SpeechRecognition && micBtn) {
     const recognition = new SpeechRecognition();
     recognition.continuous = false;
-    recognition.interimResults = false;
+    recognition.interimResults = true;
+    recognition.lang = navigator.language || 'en-US';
+    let finalSent = false;
+
+    const setListeningState = (active) => {
+      micBtn.classList.toggle('recording', active);
+      document.body.classList.toggle('siri-listening', active);
+      if (chatWindow) chatWindow.classList.toggle('siri-listening', active);
+      if (voiceInputEl) voiceInputEl.placeholder = active ? 'Listening…' : 'Ask Siri…';
+    };
 
     recognition.onstart = function() {
-      micBtn.classList.add('recording');
-      if (voiceInputEl) voiceInputEl.placeholder = "Listening…";
+      finalSent = false;
+      setListeningState(true);
     };
 
     recognition.onresult = function(event) {
-      const transcript = event.results[0][0].transcript;
-      if (voiceInputEl) voiceInputEl.value = transcript;
-      handleUserMessage(transcript);
+      let interimTranscript = '';
+      let finalTranscript = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const piece = event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          finalTranscript += piece;
+        } else {
+          interimTranscript += piece;
+        }
+      }
+
+      if (voiceInputEl) {
+        voiceInputEl.value = (finalTranscript || interimTranscript).trim();
+      }
+
+      if (finalTranscript.trim() && !finalSent) {
+        finalSent = true;
+        handleUserMessage(finalTranscript.trim());
+      }
     };
 
-    recognition.onerror = function() {
-      micBtn.classList.remove('recording');
-      if (voiceInputEl) voiceInputEl.placeholder = "Ask Siri anything…";
+    recognition.onerror = function(event) {
+      setListeningState(false);
+      if (voiceInputEl && event && event.error === 'not-allowed') {
+        voiceInputEl.placeholder = 'Allow mic access to talk to Siri';
+      }
     };
 
     recognition.onend = function() {
-      micBtn.classList.remove('recording');
-      if (voiceInputEl) voiceInputEl.placeholder = "Ask Siri anything…";
+      const pendingText = voiceInputEl ? voiceInputEl.value.trim() : '';
+      setListeningState(false);
+      if (pendingText && !finalSent) {
+        finalSent = true;
+        handleUserMessage(pendingText);
+      }
     };
 
     micBtn.addEventListener('click', () => {
       if (micBtn.classList.contains('recording')) {
-        recognition.stop();
+        try { recognition.stop(); } catch (_) {}
       } else {
-        recognition.start();
+        try {
+          if (voiceInputEl) voiceInputEl.value = '';
+          recognition.start();
+        } catch (_) {}
       }
     });
-  } else {
-    if (micBtn) micBtn.style.display = 'none';
+  } else if (micBtn) {
+    micBtn.addEventListener('click', () => {
+      if (voiceInputEl) {
+        voiceInputEl.placeholder = 'Voice requires Chrome, Safari, or Edge';
+        voiceInputEl.focus();
+      }
+    });
   }
 
   // Mobile Scroll Hide/Show Logic
