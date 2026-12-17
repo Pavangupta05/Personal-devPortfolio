@@ -1643,42 +1643,44 @@ body:not(.dark-mode) .btn-resume {
 }
 
 .contact-form button {
-  padding: 15px;
-  background-color: var(--accent);
-  color: #fff;
-  border: none;
-  border-radius: var(--radius-md);
-  font-size: 16px;
-  font-weight: bold;
+  padding: 12px 16px;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+  font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .contact-form button:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 0 20px rgba(255, 107, 0, 0.5);
+  transform: translateY(-2px);
+  background-color: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 8px 20px rgba(56, 189, 248, 0.24);
 }
 
 .contact-form input:focus,
 .contact-form textarea:focus {
   outline: none;
-  border-color: var(--text-primary);
-  background-color: rgba(255, 255, 255, 0.05);
-  box-shadow: 0 0 15px rgba(0, 230, 255, 0.2);
+  border-color: rgba(56, 189, 248, 0.55);
+  background-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
 }
 
 /* Hover effect */
 .contact-form input:hover,
 .contact-form textarea:hover {
-  border: 2px solid var(--accent);
+  border: 1px solid rgba(56, 189, 248, 0.38);
 }
 
 /* Focus effect when clicked */
 .contact-form input:focus,
 .contact-form textarea:focus {
   outline: none;
-  border: 2px solid var(--accent);
-  box-shadow: 0 0 10px rgba(255, 107, 0, 0.4);
+  border: 1px solid rgba(56, 189, 248, 0.6);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
 }
 
 .footer {
@@ -7805,10 +7807,10 @@ body.light-mode .browser-header {
   overflow: hidden;
 }
 
-/* Hide text-reveal elements initially to prevent Flash of Unstyled Content (FOUC) */
-.text-reveal:not(.revealed-init) {
-  opacity: 0;
-  visibility: hidden;
+/* Fallback-safe text-reveal: visible by default unless JS animation attaches */
+.text-reveal {
+  opacity: 1;
+  visibility: visible;
 }
 
 

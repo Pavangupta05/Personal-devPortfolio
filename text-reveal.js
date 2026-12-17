@@ -1,6 +1,15 @@
+function revealAllFallback() {
+  document.querySelectorAll('.text-reveal').forEach((el) => {
+    el.style.opacity = '1';
+    el.style.visibility = 'visible';
+    el.style.transform = 'none';
+    el.classList.add('revealed', 'revealed-init');
+  });
+}
+
 function initReveal() {
   if (!window.gsap || !window.ScrollTrigger) {
-    console.warn("GSAP not ready for text reveal.");
+    revealAllFallback();
     return;
   }
 
