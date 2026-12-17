@@ -7805,10 +7805,10 @@ body.light-mode .browser-header {
   overflow: hidden;
 }
 
-/* Hide text-reveal elements initially to prevent Flash of Unstyled Content (FOUC) */
-.text-reveal:not(.revealed-init) {
-  opacity: 0;
-  visibility: hidden;
+/* Fallback-safe text-reveal: visible by default unless JS animation attaches */
+.text-reveal {
+  opacity: 1;
+  visibility: visible;
 }
 
 

@@ -2393,11 +2393,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ── PWA SERVICE WORKER REGISTRATION ────────────────────────────────────────
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').catch(err => {
-        console.warn('SW registration skipped:', err);
+    const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if (isLocal) {
+      navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch(() => {});
+    } else {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(err => {
+          console.warn('SW registration skipped:', err);
+        });
       });
-    });
+    }
   }
 
   // ── MATRIX DIGITAL RAIN EFFECT ─────────────────────────────────────────────
