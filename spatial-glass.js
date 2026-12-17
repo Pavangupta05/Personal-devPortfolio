@@ -3218,6 +3218,72 @@
     });
   }
 
+  // ── 25. MACOS DESKTOP ICONS & TRAFFIC-LIGHT WINDOW COLLAPSE ─────────────
+  function initMacDesktopIconsAndLights() {
+    // Green dot expand on Terminal
+    const termOverlay = document.getElementById('terminalOverlay');
+    const termWin = termOverlay?.querySelector('.terminal-window');
+    const termGreen = termOverlay?.querySelector('.dot-green');
+    if (termGreen && termWin) {
+      termGreen.setAttribute('title', 'Toggle Full Size');
+      termGreen.addEventListener('click', () => {
+        termWin.classList.toggle('mac-term-maximized');
+      });
+    }
+
+    // Double-click titlebar to collapse/shade macOS window cards
+    document.querySelectorAll('.mac-window-titlebar').forEach((bar) => {
+      bar.addEventListener('dblclick', (e) => {
+        if (e.target.closest('button')) return;
+        const card = bar.closest('.mac-window-card, .exp-mac-window, .edu-mac-window');
+        if (card) card.classList.toggle('mac-win-minimized');
+      });
+    });
+
+    // Top-right macOS Desktop Icons on #home (desktop-only, never on mobile/touch)
+    const home = document.getElementById('home');
+    const isTouchOnly = window.matchMedia && window.matchMedia('(pointer: coarse)').matches &&
+      !window.matchMedia('(any-pointer: fine)').matches;
+    if (!home || document.getElementById('macDesktopIcons') || window.innerWidth <= 1024 || isTouchOnly) return;
+
+    const ICONS = [
+      { label: 'Macintosh HD', icon: 'fa-solid fa-hard-drive', bg: 'linear-gradient(145deg,#94a3b8,#475569)', act: () => window.openMacAboutDialog?.() },
+      { label: 'Projects', icon: 'fa-solid fa-folder', bg: 'linear-gradient(145deg,#60b8ff,#0284c7)', act: () => scrollToSection('#projects', 'projects.html') },
+      { label: 'Resume.pdf', icon: 'fa-solid fa-file-pdf', bg: 'linear-gradient(145deg,#fb7185,#e11d48)', act: () => window.openMacResumePreview?.() },
+      { label: 'GitHub', icon: 'fa-brands fa-github', bg: 'linear-gradient(145deg,#334155,#090d16)', act: () => window.open('https://github.com/Pavangupta05', '_blank', 'noopener') }
+    ];
+
+    const wrap = document.createElement('div');
+    wrap.id = 'macDesktopIcons';
+    wrap.className = 'mac-desktop-icons';
+    wrap.innerHTML = ICONS.map((ic, i) => `
+      <button type="button" class="mac-desk-icon" data-desk-idx="${i}" title="Double-click to open ${ic.label}">
+        <span class="mac-desk-glyph" style="background:${ic.bg};"><i class="${ic.icon}"></i></span>
+        <span class="mac-desk-label">${ic.label}</span>
+      </button>
+    `).join('');
+    home.appendChild(wrap);
+
+    const btns = Array.from(wrap.querySelectorAll('.mac-desk-icon'));
+    btns.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        btns.forEach((b) => b.classList.toggle('selected', b === btn));
+      });
+      btn.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        const item = ICONS[parseInt(btn.getAttribute('data-desk-idx'), 10)];
+        item?.act?.();
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.mac-desk-icon')) {
+        btns.forEach((b) => b.classList.remove('selected'));
+      }
+    });
+  }
+
   function initAll() {
     initAdaptiveViewportEngine();
     injectMacMenuBar();
@@ -3244,6 +3310,7 @@
     initMacStickyNote();
     initMacPrivacyFooter();
     initMacDockStack();
+    initMacDesktopIconsAndLights();
   }
 
   if (document.readyState === 'loading') {

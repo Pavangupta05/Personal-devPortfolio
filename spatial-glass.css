@@ -4047,13 +4047,52 @@ body.siri-listening .siri-edge-glow.active {
   transition: opacity 0.12s ease;
 }
 
-.mac-window-dots:hover .mac-dot::after { opacity: 1; }
-.mac-window-dots .dot-close { background: #ff5f57; }
-.mac-window-dots .dot-min { background: #febc2e; }
-.mac-window-dots .dot-max { background: #28c840; }
-.mac-window-dots .dot-close::after { content: "×"; }
-.mac-window-dots .dot-min::after { content: "−"; }
-.mac-window-dots .dot-max::after { content: "+"; }
+.mac-window-dots:hover .mac-dot::after,
+.terminal-titlebar:hover .traffic-dot::after { opacity: 1; }
+.mac-window-dots .dot-close,
+.mac-window-dots .dot-red,
+.terminal-titlebar .dot-red { background: #ff5f57; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.28); }
+.mac-window-dots .dot-min,
+.mac-window-dots .dot-yellow,
+.terminal-titlebar .dot-yellow { background: #febc2e; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.25); }
+.mac-window-dots .dot-max,
+.mac-window-dots .dot-green,
+.terminal-titlebar .dot-green { background: #28c840; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.25); }
+
+.terminal-titlebar .traffic-dot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.terminal-titlebar .traffic-dot::after {
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(15, 23, 42, 0.85);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.mac-window-dots .dot-close::after,
+.mac-window-dots .dot-red::after,
+.terminal-titlebar .dot-red::after { content: "×"; }
+.mac-window-dots .dot-min::after,
+.mac-window-dots .dot-yellow::after,
+.terminal-titlebar .dot-yellow::after { content: "−"; }
+.mac-window-dots .dot-max::after,
+.mac-window-dots .dot-green::after,
+.terminal-titlebar .dot-green::after { content: "+"; }
+
+.terminal-window.mac-term-maximized {
+  width: min(96vw, 1180px) !important;
+  height: 86vh !important;
+  max-width: none !important;
+  transition: width 0.28s ease, height 0.28s ease !important;
+}
 
 .mac-win-minimized {
   max-height: 52px !important;
@@ -6870,5 +6909,78 @@ section:not(#home) {
   .mac-dock-stack {
     bottom: 72px;
     left: 50% !important;
+  }
+}
+
+/* ── 4. MACOS DESKTOP ICONS (TOP-RIGHT HERO DESKTOP) ───────────────────── */
+.mac-desktop-icons {
+  position: absolute;
+  top: 58px;
+  right: 20px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.mac-desk-icon {
+  width: 82px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  color: #f8fafc;
+  user-select: none;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.mac-desk-icon:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mac-desk-icon.selected {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.mac-desk-glyph {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  color: #ffffff;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+.mac-desk-label {
+  font-size: 0.69rem;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 2px 6px;
+  border-radius: 5px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+  max-width: 78px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mac-desk-icon.selected .mac-desk-label {
+  background: #0a84ff;
+  color: #ffffff;
+  text-shadow: none;
+}
+
+@media (max-width: 1024px), (pointer: coarse) {
+  .mac-desktop-icons {
+    display: none !important;
   }
 }
