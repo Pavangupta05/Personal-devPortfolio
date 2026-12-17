@@ -1066,9 +1066,26 @@
         item.classList.remove('ios-bouncing');
         void item.offsetWidth;
         item.classList.add('ios-bouncing');
-        setTimeout(() => item.classList.remove('ios-bouncing'), 460);
+        setTimeout(() => item.classList.remove('ios-bouncing'), 740);
       });
     });
+
+    // Sync macOS Dock active indicator dots for open apps (Terminal & Control Center)
+    const termOverlayEl = document.getElementById('terminalOverlay');
+    const termDockBtn = document.getElementById('terminalNavBtn');
+    if (termOverlayEl && termDockBtn) {
+      const syncTermDot = () => termDockBtn.classList.toggle('active', termOverlayEl.classList.contains('open'));
+      new MutationObserver(syncTermDot).observe(termOverlayEl, { attributes: true, attributeFilter: ['class'] });
+      syncTermDot();
+    }
+
+    const ccPanelEl = document.getElementById('macControlCenter');
+    const ccDockBtn = document.getElementById('controlCenterDockBtn');
+    if (ccPanelEl && ccDockBtn) {
+      const syncCcDot = () => ccDockBtn.classList.toggle('active', ccPanelEl.classList.contains('open'));
+      new MutationObserver(syncCcDot).observe(ccPanelEl, { attributes: true, attributeFilter: ['class'] });
+      syncCcDot();
+    }
 
     const isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches &&
       !window.matchMedia('(any-pointer: fine)').matches;
@@ -1812,6 +1829,137 @@
     window.addEventListener('orientationchange', onResize, { passive: true });
   }
 
+  // ── 13. MACOS SONOMA / SEQUOIA DESKTOP WIDGETS SUITE ───────────────────────
+  function initMacDesktopWidgets() {
+    if (document.getElementById('macDesktopWidgets')) return;
+    const heroSection = document.getElementById('home') || document.querySelector('.hero');
+    if (!heroSection) return;
+    const anchorTarget = heroSection.querySelector('.hero-terminal-wrapper') || heroSection.querySelector('.hero-actions') || heroSection.querySelector('.hero-glass-links');
+    if (!anchorTarget) return;
+
+    const grid = document.createElement('section');
+    grid.id = 'macDesktopWidgets';
+    grid.className = 'mac-widgets-grid';
+    grid.setAttribute('aria-label', 'macOS Desktop Widgets');
+    grid.innerHTML = `
+      <article class="mac-widget mac-widget-clock">
+        <div class="mac-widget-head">
+          <span class="mac-widget-tag"><i class="fa-regular fa-clock"></i> JAIPUR · IST</span>
+          <span class="mac-widget-live-dot" title="Open to SDE"></span>
+        </div>
+        <div class="mac-widget-time" id="macWidgetTime">--:--</div>
+        <div class="mac-widget-sub" id="macWidgetDate">Open to SDE &amp; Full-Stack</div>
+      </article>
+
+      <article class="mac-widget mac-widget-project">
+        <div class="mac-widget-head">
+          <span class="mac-widget-tag"><i class="fa-solid fa-sparkles"></i> FEATURED BUILD</span>
+          <span class="mac-widget-badge">MERN + AI</span>
+        </div>
+        <div class="mac-widget-title">StarNote AI</div>
+        <div class="mac-widget-sub">Smart notes &amp; Gemini summaries</div>
+        <div class="mac-widget-actions">
+          <a href="https://starnote-ai.vercel.app" target="_blank" rel="noopener noreferrer" class="mac-widget-btn">Live App <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          <button type="button" class="mac-widget-btn ghost" data-widget-siri="Tell me about StarNote AI">Ask Siri</button>
+        </div>
+      </article>
+
+      <article class="mac-widget mac-widget-stack">
+        <div class="mac-widget-head">
+          <span class="mac-widget-tag"><i class="fa-solid fa-layer-group"></i> CORE STACK</span>
+        </div>
+        <div class="mac-widget-pills">
+          <button type="button" class="mac-w-pill" data-widget-siri="What does Pavan build with React?">React</button>
+          <button type="button" class="mac-w-pill" data-widget-siri="Tell me about Pavan's Node.js & Express backend work">Node.js</button>
+          <button type="button" class="mac-w-pill" data-widget-siri="How does Pavan use MongoDB?">MongoDB</button>
+          <button type="button" class="mac-w-pill" data-widget-siri="Tell me about Pavan's Express skills">Express</button>
+          <button type="button" class="mac-w-pill" data-widget-siri="What has Pavan built with Python?">Python</button>
+          <button type="button" class="mac-w-pill" data-widget-siri="Tell me about Pavan's C++ & DSA skills">C++</button>
+        </div>
+      </article>
+
+      <article class="mac-widget mac-widget-system">
+        <div class="mac-widget-head">
+          <span class="mac-widget-tag"><i class="fa-brands fa-apple"></i> MACOS SYSTEM</span>
+          <span class="mac-widget-badge" id="macWidgetWpName">Sequoia</span>
+        </div>
+        <div class="mac-widget-sub" id="macWidgetStyleMeta">Icons: Default · Liquid Glass</div>
+        <div class="mac-widget-actions">
+          <button type="button" class="mac-widget-btn" id="macWTermBtn"><i class="fa-solid fa-terminal"></i> Terminal</button>
+          <button type="button" class="mac-widget-btn ghost" id="macWSpotBtn"><i class="fa-solid fa-magnifying-glass"></i> ⌘K</button>
+          <button type="button" class="mac-widget-btn ghost" id="macWCcBtn"><i class="fa-solid fa-sliders"></i></button>
+        </div>
+      </article>
+    `;
+
+    anchorTarget.insertAdjacentElement('afterend', grid);
+
+    function syncWidgetTelemetry() {
+      const now = new Date();
+      const tEl = document.getElementById('macWidgetTime');
+      const dEl = document.getElementById('macWidgetDate');
+      if (tEl) {
+        try {
+          tEl.textContent = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true
+          }).format(now);
+        } catch (_) {
+          tEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+      }
+      if (dEl) {
+        try {
+          const dayStr = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'Asia/Kolkata', weekday: 'short', month: 'short', day: 'numeric'
+          }).format(now);
+          dEl.textContent = `${dayStr} · Open to SDE`;
+        } catch (_) {}
+      }
+      const wpEl = document.getElementById('macWidgetWpName');
+      if (wpEl && typeof window.getActiveMacWallpaper === 'function') {
+        const id = window.getActiveMacWallpaper();
+        wpEl.textContent = id.charAt(0).toUpperCase() + id.slice(1);
+      }
+      const stEl = document.getElementById('macWidgetStyleMeta');
+      if (stEl && typeof window.getMacIconStyle === 'function') {
+        const st = window.getMacIconStyle();
+        const label = st === 'normal' ? 'Default' : st.charAt(0).toUpperCase() + st.slice(1);
+        stEl.textContent = `Icons: ${label} · Interactive`;
+      }
+    }
+
+    syncWidgetTelemetry();
+    setInterval(syncWidgetTelemetry, 30000);
+    window.addEventListener('mac:wallpaperchange', syncWidgetTelemetry);
+    window.addEventListener('mac:iconstylechange', syncWidgetTelemetry);
+
+    grid.querySelectorAll('[data-widget-siri]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const prompt = btn.getAttribute('data-widget-siri');
+        if (typeof window.askSiriQuery === 'function') {
+          window.askSiriQuery(prompt);
+        } else {
+          if (typeof window.toggleAIChatWindow === 'function') {
+            const win = document.getElementById('ai-chat-window');
+            if (win && win.classList.contains('hidden')) window.toggleAIChatWindow();
+          }
+          const inp = document.getElementById('ai-chat-input');
+          if (inp) {
+            inp.value = prompt;
+            inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+          }
+        }
+      });
+    });
+
+    const wTerm = document.getElementById('macWTermBtn');
+    if (wTerm) wTerm.addEventListener('click', () => { if (typeof window.openTerminal === 'function') window.openTerminal(wTerm); });
+    const wSpot = document.getElementById('macWSpotBtn');
+    if (wSpot) wSpot.addEventListener('click', () => { if (typeof window.openSpatialPalette === 'function') window.openSpatialPalette(); });
+    const wCc = document.getElementById('macWCcBtn');
+    if (wCc) wCc.addEventListener('click', (e) => { e.stopPropagation(); toggleControlCenter(); });
+  }
+
   function initAll() {
     initAdaptiveViewportEngine();
     injectMacMenuBar();
@@ -1825,6 +1973,7 @@
     initAppleAndDesktopMenus();
     initTerminalLaunchOrigin();
     initMacAppSwitcher();
+    initMacDesktopWidgets();
   }
 
   if (document.readyState === 'loading') {

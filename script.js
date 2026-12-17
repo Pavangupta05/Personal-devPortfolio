@@ -1770,37 +1770,167 @@ document.addEventListener("DOMContentLoaded", () => {
 // FEATURE: AI VOICE ASSISTANT & CHATBOT
 // ========================================================
 (function initAIAssistantModule() {
-  // AI Brain / NLP Responses (Siri · Pavan AI)
-  const responses = {
-    greetings: [
-      "Hi! I'm Siri for Pavan's portfolio. Ask me about his projects, tech stack, experience, or how to contact him.",
-      "Hey there! Ready to help — want to see Pavan's featured projects, skills, or work experience?"
-    ],
-    skills: [
-      "Pavan builds with React.js, Next.js, Node.js, Express, MongoDB, Tailwind CSS, Python, and C++. Jumping to Skills for you!"
-    ],
-    projects: [
-      "Pavan engineered StarNote AI (MERN + Gemini), TalkNow Chat (Socket.io real-time messaging), Smart Civic Eye (AI issue routing), ArtSpace, and Weather App!"
-    ],
-    contact: [
-      "You can reach Pavan at pavangupta150605@gmail.com, use the interactive New Message composer in Contact, or call +91 93722 72998."
-    ],
-    experience: [
-      "Pavan is a Web Developer Intern at TechSaksham (Edunet Foundation × Microsoft & SAP) and has freelance UI engineering experience in React and Node.js."
-    ],
-    default: [
-      "Try asking me about Pavan's featured projects, tech stack, internship experience, or contact details!"
-    ]
-  };
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (ch) => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+    ));
+  }
 
-  function matchIntent(text) {
-    const lower = text.toLowerCase();
-    if (lower.includes('skill') || lower.includes('stack') || lower.includes('tech')) return 'skills';
-    if (lower.includes('project') || lower.includes('work') || lower.includes('portfolio') || lower.includes('starnote') || lower.includes('talknow')) return 'projects';
-    if (lower.includes('contact') || lower.includes('email') || lower.includes('reach') || lower.includes('hire')) return 'contact';
-    if (lower.includes('experience') || lower.includes('intern') || lower.includes('edunet') || lower.includes('education')) return 'experience';
-    if (lower.includes('hi') || lower.includes('hello') || lower.includes('hey') || lower.includes('siri')) return 'greetings';
-    return 'default';
+  function jumpOrNavigate(sectionId, fallbackPage) {
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (fallbackPage) {
+      window.location.href = fallbackPage;
+    }
+  }
+
+  function generateSiriReply(rawText) {
+    const q = rawText.toLowerCase().trim();
+
+    // ── Live OS & Wallpaper / Icon Style Commands ───────────────────────────
+    const wallpapers = ['sequoia', 'sonoma', 'ventura', 'monterey', 'obsidian'];
+    for (const wp of wallpapers) {
+      if (q.includes(wp)) {
+        if (typeof window.setMacWallpaper === 'function') window.setMacWallpaper(wp);
+        return `Switched your macOS dynamic wallpaper to <strong>${wp.charAt(0).toUpperCase() + wp.slice(1)}</strong>!`;
+      }
+    }
+
+    if (q.includes('dark icon') || (q.includes('dark') && (q.includes('icon') || q.includes('mode') || q.includes('style')))) {
+      if (typeof window.setMacIconStyle === 'function') window.setMacIconStyle('dark');
+      return 'Updated your Dock & icons to <strong>macOS Dark</strong> appearance.';
+    }
+    if (q.includes('liquid') && (q.includes('icon') || q.includes('glass') || q.includes('style'))) {
+      if (typeof window.setMacIconStyle === 'function') window.setMacIconStyle('liquid');
+      return 'Switched icons to <strong>Liquid Glass</strong> refraction mode.';
+    }
+    if ((q.includes('normal') || q.includes('default')) && q.includes('icon')) {
+      if (typeof window.setMacIconStyle === 'function') window.setMacIconStyle('normal');
+      return 'Restored Dock icons to <strong>Default Apple</strong> appearance.';
+    }
+
+    if (q.includes('open terminal') || q.includes('launch terminal') || q === 'terminal') {
+      if (typeof window.openTerminal === 'function') window.openTerminal();
+      return 'Opening <strong>Terminal</strong> — try typing <code>help</code>, <code>neofetch</code>, or <code>quest</code>!';
+    }
+    if (q.includes('control center') || q.includes('settings') || q.includes('wallpaper')) {
+      if (typeof window.toggleControlCenter === 'function') window.toggleControlCenter(true);
+      return 'Opening <strong>Control Center</strong> where you can switch wallpapers, icon styles, particles, and glow.';
+    }
+    if (q.includes('spotlight') || q.includes('search')) {
+      if (typeof window.openSpatialPalette === 'function') window.openSpatialPalette();
+      return 'Opening <strong>Spotlight Search (⌘K)</strong> across all sections, projects, and actions.';
+    }
+    if (q.includes('matrix')) {
+      if (typeof window.triggerMatrixRain === 'function') window.triggerMatrixRain();
+      return 'Entering the <strong>Matrix</strong>! Enjoy the digital rain.';
+    }
+
+    // ── Live Jaipur Time / Date ─────────────────────────────────────────────
+    if (q.includes('time') || q.includes('clock') || q.includes('date') || q.includes('today')) {
+      try {
+        const t = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date());
+        const d = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', month: 'short', day: 'numeric' }).format(new Date());
+        return `In <strong>Jaipur, India (IST)</strong> it's currently <strong>${t}</strong> on ${d}.`;
+      } catch (_) {}
+    }
+
+    // ── Specific Project Deep-Dives ─────────────────────────────────────────
+    if (q.includes('starnote') || q.includes('note') || q.includes('gemini')) {
+      jumpOrNavigate('projects', 'projects.html');
+      return `<strong>StarNote AI</strong> is Pavan's flagship full-stack AI notes platform built with <strong>React, Node.js, Express, MongoDB &amp; Gemini AI</strong> — featuring instant AI summaries, smart tagging, and rich search. <a href="https://starnote-ai.vercel.app" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">Open Live App ↗</a>`;
+    }
+    if (q.includes('talknow') || q.includes('chat') || q.includes('socket') || q.includes('messag')) {
+      jumpOrNavigate('projects', 'projects.html');
+      return `<strong>TalkNow Chat</strong> is a real-time messaging app engineered with <strong>React, Socket.io, Node.js &amp; MongoDB</strong> — supporting live rooms, typing indicators, and JWT authentication. <a href="https://chat-app-frontend-kappa-tan.vercel.app" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">Launch ChatApp ↗</a>`;
+    }
+    if (q.includes('civic') || q.includes('smart civic') || q.includes('city')) {
+      jumpOrNavigate('projects', 'projects.html');
+      return `<strong>Smart Civic Eye</strong> is an automated civic-issue reporting &amp; routing platform that classifies local problems and tracks resolution status cleanly.`;
+    }
+    if (q.includes('artspace') || q.includes('draw') || q.includes('canvas')) {
+      jumpOrNavigate('projects', 'projects.html');
+      return `<strong>ArtSpace</strong> is an interactive HTML5 Canvas drawing studio with custom brush tools, colors, and exportable artwork. <a href="https://art-space-drawing-app.vercel.app/" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">Try ArtSpace ↗</a>`;
+    }
+    if (q.includes('weather')) {
+      jumpOrNavigate('projects', 'projects.html');
+      return `<strong>Weather App</strong> delivers live forecasts, hourly metrics, and dynamic glass UI powered by REST weather APIs. <a href="https://weather-app-snowy-sigma-22.vercel.app/" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">Open Weather App ↗</a>`;
+    }
+    if (q.includes('pomodoro') || q.includes('timer')) {
+      jumpOrNavigate('projects', 'projects.html');
+      return `<strong>Pomodoro Timer</strong> is a focused productivity timer with custom work/break intervals and distraction-free aesthetics. <a href="https://pomodoro-timer-ten-ashen.vercel.app/" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">Launch Timer ↗</a>`;
+    }
+
+    // ── Tech Stack Details ──────────────────────────────────────────────────
+    if (q.includes('react') || q.includes('frontend')) {
+      jumpOrNavigate('skills', 'skills.html');
+      return `On the frontend, Pavan specializes in <strong>React.js, JavaScript (ES6+), HTML5, CSS3, Bootstrap, GSAP &amp; WebGL</strong> — crafting spatial glass interfaces and responsive web apps.`;
+    }
+    if (q.includes('node') || q.includes('express') || q.includes('backend') || q.includes('api')) {
+      jumpOrNavigate('skills', 'skills.html');
+      return `For backend engineering, Pavan builds scalable REST &amp; WebSocket APIs with <strong>Node.js, Express.js, Socket.io &amp; JWT auth</strong>.`;
+    }
+    if (q.includes('mongo') || q.includes('database')) {
+      jumpOrNavigate('skills', 'skills.html');
+      return `Pavan uses <strong>MongoDB &amp; Mongoose</strong> for schema modeling, indexing, and cloud persistence across MERN applications like StarNote AI and TalkNow Chat.`;
+    }
+    if (q.includes('python') || q.includes('c++') || q.includes('dsa')) {
+      jumpOrNavigate('skills', 'skills.html');
+      return `Alongside JavaScript, Pavan writes <strong>C++</strong> for DSA &amp; problem solving and <strong>Python</strong> for scripting, automation, and AI integrations.`;
+    }
+    if (q.includes('skill') || q.includes('stack') || q.includes('tech')) {
+      jumpOrNavigate('skills', 'skills.html');
+      return `Pavan's core stack is <strong>MERN + AI</strong>: React.js, Node.js, Express, MongoDB, JavaScript, Python, C++, Git, Postman, and Figma.`;
+    }
+
+    // ── Projects Overview ───────────────────────────────────────────────────
+    if (q.includes('project') || q.includes('build') || q.includes('portfolio')) {
+      jumpOrNavigate('projects', 'projects.html');
+      return `Pavan's top builds include <strong>StarNote AI</strong>, <strong>TalkNow Chat</strong>, <strong>Smart Civic Eye</strong>, <strong>ArtSpace</strong>, <strong>Weather App</strong>, and <strong>Pomodoro Timer</strong>. Ask me about any of them by name!`;
+    }
+
+    // ── Work Experience & Education ─────────────────────────────────────────
+    if (q.includes('work') || q.includes('experience') || q.includes('intern') || q.includes('techsaksham') || q.includes('edunet') || q.includes('sap') || q.includes('microsoft')) {
+      jumpOrNavigate('experience', 'experience.html');
+      return `Pavan completed a <strong>Web Developer Internship at TechSaksham</strong> (an Edunet Foundation × Microsoft &amp; SAP initiative), building full-stack web features, plus freelance UI engineering in React and Node.js.`;
+    }
+    if (q.includes('about') || q.includes('who') || q.includes('pavan') || q.includes('bio') || q.includes('education') || q.includes('college') || q.includes('jecrc')) {
+      jumpOrNavigate('about', 'about.html');
+      return `<strong>Pavan Kumar Gupta</strong> is a Full-Stack Web Developer (MERN + AI) and B.Tech CSE student at <strong>JECRC, Jaipur (2023–2027)</strong>, focused on fast, tactile product engineering.`;
+    }
+
+    // ── Resume, Contact, Hiring & Links ─────────────────────────────────────
+    if (q.includes('resume') || q.includes('cv')) {
+      return `You can view or download Pavan's latest CV here: <a href="https://drive.google.com/file/d/1lHUpTwmB_lh70vVUDstkVhUbc4LURoE6/view?usp=drive_link" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">Open Pavan's Resume (PDF) ↗</a>`;
+    }
+    if (q.includes('github')) {
+      return `Explore Pavan's repositories on GitHub: <a href="https://github.com/Pavangupta05" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">github.com/Pavangupta05 ↗</a>`;
+    }
+    if (q.includes('linkedin')) {
+      return `Connect with Pavan on LinkedIn: <a href="https://www.linkedin.com/in/pavan-kumar-gupta-837089290/" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">LinkedIn Profile ↗</a>`;
+    }
+    if (q.includes('phone') || q.includes('call') || q.includes('whatsapp') || q.includes('number')) {
+      jumpOrNavigate('contact', 'contact.html');
+      return `You can call or WhatsApp Pavan at <strong>+91 80058 72338</strong> — <a href="https://wa.me/918005872338" target="_blank" rel="noopener noreferrer" style="color:#6ee7b7;text-decoration:underline;">Chat on WhatsApp ↗</a>`;
+    }
+    if (q.includes('copy email')) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText('pavangupta150605@gmail.com').catch(() => {});
+      }
+      return `Copied <strong>pavangupta150605@gmail.com</strong> to your clipboard!`;
+    }
+    if (q.includes('contact') || q.includes('email') || q.includes('mail') || q.includes('reach') || q.includes('hire') || q.includes('available') || q.includes('freelance') || q.includes('job') || q.includes('jaipur')) {
+      jumpOrNavigate('contact', 'contact.html');
+      return `Pavan is <strong>open to SDE, Full-Stack &amp; Freelance roles</strong> (based in Jaipur, IST, remote-ready). Email <a href="mailto:pavangupta150605@gmail.com" style="color:#7dd3fc;text-decoration:underline;">pavangupta150605@gmail.com</a> or book a 30-min call via <a href="https://calendly.com/pavangupta150605/30min" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">Calendly ↗</a>.`;
+    }
+
+    // ── Greetings & Help ────────────────────────────────────────────────────
+    if (/^(hi|hello|hey|yo|hola|namaste|siri)\b/.test(q) || q.includes('what can you do') || q === 'help') {
+      return `Hi! Ask me about <strong>StarNote AI</strong>, <strong>TalkNow Chat</strong>, Pavan's <strong>Tech Stack</strong>, <strong>Work Experience</strong>, or <strong>Resume</strong> — or say <em>"change wallpaper to Sonoma"</em>, <em>"switch to dark icons"</em>, or <em>"open terminal"</em>!`;
+    }
+
+    return `I'm not sure about "${escapeHtml(rawText)}", but I can tell you about Pavan's <strong>projects</strong> (StarNote AI, TalkNow), <strong>skills</strong>, <strong>experience</strong>, <strong>resume</strong>, or run macOS actions like <em>"open terminal"</em> or <em>"wallpaper Sonoma"</em>.`;
   }
 
   function appendMessage(text, isUser = false) {
@@ -1810,7 +1940,7 @@ document.addEventListener("DOMContentLoaded", () => {
     msgDiv.className = `ai-message ${isUser ? 'user' : 'bot'}`;
 
     if (isUser) {
-      msgDiv.innerHTML = `<div class="msg-bubble">${text}</div>`;
+      msgDiv.innerHTML = `<div class="msg-bubble">${escapeHtml(text)}</div>`;
     } else {
       msgDiv.innerHTML = `
         <div class="msg-avatar">
@@ -1837,23 +1967,21 @@ document.addEventListener("DOMContentLoaded", () => {
     if (chatWin) chatWin.classList.add('siri-thinking');
     if (statusText) statusText.textContent = 'Thinking…';
 
-    // Show Siri thinking wave
     setTimeout(() => {
       if (chatWin) chatWin.classList.remove('siri-thinking');
       if (statusText) statusText.textContent = 'How can I help?';
-
-      const intent = matchIntent(text);
-      const possibleReplies = responses[intent];
-      const reply = possibleReplies[Math.floor(Math.random() * possibleReplies.length)];
+      const reply = generateSiriReply(text);
       appendMessage(reply, false);
-
-      // Scroll logic
-      if (intent === 'skills') document.getElementById('skills')?.scrollIntoView({ behavior: 'smooth' });
-      if (intent === 'projects') document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
-      if (intent === 'experience') document.getElementById('experience')?.scrollIntoView({ behavior: 'smooth' });
-      if (intent === 'contact') document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-    }, 520);
+    }, 420);
   }
+
+  window.askSiriQuery = function(prompt) {
+    const chatWin = document.getElementById('ai-chat-window');
+    if (chatWin && chatWin.classList.contains('hidden') && typeof window.toggleAIChatWindow === 'function') {
+      window.toggleAIChatWindow();
+    }
+    if (prompt) handleUserMessage(prompt);
+  };
 
   // Global Function for Direct Inline onclick="toggleAIChatWindow(event)"
   window.toggleAIChatWindow = function(e) {
