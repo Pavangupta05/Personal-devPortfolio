@@ -131,6 +131,9 @@
             <span class="siri-orb-core"></span>
           </span>
         </button>
+        <button type="button" class="mac-menubar-icon" id="macMenuLaunchpadBtn" title="Launchpad — All Apps" aria-label="Open Launchpad">
+          <i class="fa-solid fa-grip"></i>
+        </button>
         <button type="button" class="mac-menubar-icon" id="macMenuSpotlightBtn" title="Spotlight Search (⌘K)" aria-label="Spotlight Search">
           <i class="fa-solid fa-magnifying-glass"></i>
         </button>
@@ -172,6 +175,9 @@
         }
       });
     }
+
+    const lpBtn = document.getElementById('macMenuLaunchpadBtn');
+    if (lpBtn) lpBtn.addEventListener('click', () => { if (typeof window.openMacLaunchpad === 'function') window.openMacLaunchpad(); });
 
     const spotBtn = document.getElementById('macMenuSpotlightBtn');
     if (spotBtn) spotBtn.addEventListener('click', () => { if (window.openSpatialPalette) window.openSpatialPalette(); });
@@ -914,7 +920,10 @@
       if (act === 'switcher' && typeof window.openMacAppSwitcher === 'function') window.openMacAppSwitcher();
       if (act === 'terminal' && typeof window.openTerminal === 'function') window.openTerminal();
       if (act === 'siri' && typeof window.toggleAIChatWindow === 'function') window.toggleAIChatWindow();
-      if (act === 'resume') window.open('https://drive.google.com/file/d/1lHUpTwmB_lh70vVUDstkVhUbc4LURoE6/view?usp=drive_link', '_blank', 'noopener');
+      if (act === 'resume') {
+        if (typeof window.openMacResumePreview === 'function') window.openMacResumePreview();
+        else window.open('https://drive.google.com/file/d/1lHUpTwmB_lh70vVUDstkVhUbc4LURoE6/view?usp=drive_link', '_blank', 'noopener');
+      }
       if (act === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1008,7 +1017,10 @@
     { group: 'System Actions', icon: 'fa-solid fa-sliders', title: 'Open Control Center', hint: 'Icons & Wallpapers', action: () => toggleControlCenter() },
     { group: 'System Actions', icon: 'fa-solid fa-terminal', title: 'Open Interactive Terminal', hint: '⌘J', action: () => { if (typeof window.openTerminal === 'function') window.openTerminal(); } },
     { group: 'System Actions', icon: 'fa-regular fa-copy', title: 'Copy Email Address', hint: 'pavangupta150605@gmail.com', action: () => copyText('pavangupta150605@gmail.com', 'Email copied to clipboard!') },
-    { group: 'System Actions', icon: 'fa-solid fa-file-arrow-down', title: 'Open Resume / CV', hint: 'PDF', action: () => window.open('https://drive.google.com/file/d/1lHUpTwmB_lh70vVUDstkVhUbc4LURoE6/view?usp=drive_link', '_blank', 'noopener') },
+    { group: 'System Actions', icon: 'fa-solid fa-file-arrow-down', title: 'Open Resume / CV', hint: 'Preview', action: () => { if (typeof window.openMacResumePreview === 'function') window.openMacResumePreview(); else window.open('https://drive.google.com/file/d/1lHUpTwmB_lh70vVUDstkVhUbc4LURoE6/view?usp=drive_link', '_blank', 'noopener'); } },
+    { group: 'System Actions', icon: 'fa-solid fa-grip', title: 'Open Launchpad (All Apps)', hint: 'Apps', action: () => { if (typeof window.openMacLaunchpad === 'function') window.openMacLaunchpad(); } },
+    { group: 'System Actions', icon: 'fa-solid fa-calendar-check', title: 'Book a Call / Schedule Meeting', hint: 'Calendar', action: () => { if (typeof window.openMacBooking === 'function') window.openMacBooking(); } },
+    { group: 'System Actions', icon: 'fa-solid fa-note-sticky', title: 'Toggle Sticky Note Scratchpad', hint: 'Notes', action: () => { if (typeof window.toggleMacStickyNote === 'function') window.toggleMacStickyNote(); } },
     { group: 'System Actions', icon: 'fa-brands fa-github', title: 'Visit GitHub Profile', hint: '@Pavangupta05', action: () => window.open('https://github.com/Pavangupta05', '_blank', 'noopener') }
   ];
 
@@ -1272,10 +1284,6 @@
       syncCcDot();
     }
 
-    const isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches &&
-      !window.matchMedia('(any-pointer: fine)').matches;
-    if (isCoarse) return;
-
     // Cache resting layout coordinates so transform changes NEVER cause measurement feedback jitter
     let restCenters = [];
     let pillLeft = 0;
@@ -1334,14 +1342,13 @@
       if (!rafId) rafId = requestAnimationFrame(tick);
     }
 
-    pill.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'touch') return;
+    function applyDockWave(clientX) {
       if (!restCenters.length) measureRestCenters();
       const capsuleRect = capsule.getBoundingClientRect();
-      const localX = e.clientX - capsuleRect.left;
-      const maxRange = 115;
+      const localX = clientX - capsuleRect.left;
+      const maxRange = window.innerWidth <= 640 ? 95 : 115;
 
-      // Subtle Apple Dock rubber-band capsule drift toward hovered edge
+      // Subtle Apple Dock rubber-band capsule drift toward hovered/touched edge
       const rel = capsuleRect.width > 0 ? ((localX / capsuleRect.width) - 0.5) : 0;
       const shiftPx = Math.max(-5, Math.min(5, rel * 9));
       capsule.style.setProperty('--dock-shift', `${shiftPx.toFixed(2)}px`);
@@ -1377,9 +1384,9 @@
       }
 
       ensureTick();
-    }, { passive: true });
+    }
 
-    pill.addEventListener('pointerleave', () => {
+    function resetDockWave() {
       capsule.style.setProperty('--dock-shift', '0px');
       for (let i = 0; i < items.length; i++) {
         tgtScales[i] = 1;
@@ -1387,7 +1394,25 @@
       }
       dockTip.classList.remove('visible');
       ensureTick();
-    });
+    }
+
+    pill.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      applyDockWave(e.clientX);
+    }, { passive: true });
+
+    pill.addEventListener('pointerleave', resetDockWave, { passive: true });
+
+    pill.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches[0]) applyDockWave(e.touches[0].clientX);
+    }, { passive: true });
+
+    pill.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches[0]) applyDockWave(e.touches[0].clientX);
+    }, { passive: true });
+
+    pill.addEventListener('touchend', resetDockWave, { passive: true });
+    pill.addEventListener('touchcancel', resetDockWave, { passive: true });
   }
 
   // ── 8. INTERACTIVE CONTACT HUB & MAIL COMPOSE ENGINE ───────────────────────
@@ -2615,100 +2640,415 @@
     }
   }
 
-  // ── 18. MACOS PREVIEW RESUME VIEWER MODAL ───────────────────────────────
+  // ── 18. MACOS PREVIEW-STYLE RESUME VIEWER MODAL ─────────────────────────
   function initMacResumePreview() {
-    if (document.getElementById('macResumePreview')) return;
+    if (document.getElementById('macResumeOverlay')) return;
 
-    const DRIVE_VIEW = 'https://drive.google.com/file/d/1lHUpTwmB_lh70vVUDstkVhUbc4LURoE6/view?usp=drive_link';
-    const DRIVE_PREVIEW = 'https://drive.google.com/file/d/1lHUpTwmB_lh70vVUDstkVhUbc4LURoE6/preview';
+    const DRIVE_ID = '1lHUpTwmB_lh70vVUDstkVhUbc4LURoE6';
+    const PREVIEW_URL = `https://drive.google.com/file/d/${DRIVE_ID}/preview`;
+    const VIEW_URL = `https://drive.google.com/file/d/${DRIVE_ID}/view?usp=drive_link`;
+    const DOWNLOAD_URL = `https://drive.google.com/uc?export=download&id=${DRIVE_ID}`;
 
     const overlay = document.createElement('div');
-    overlay.id = 'macResumePreview';
-    overlay.className = 'mac-preview-overlay';
+    overlay.id = 'macResumeOverlay';
+    overlay.className = 'mac-resume-overlay';
     overlay.setAttribute('aria-hidden', 'true');
     overlay.setAttribute('data-lenis-prevent', '');
     overlay.innerHTML = `
-      <div class="mac-preview-window" id="macPreviewWin" role="dialog" aria-label="Resume Preview">
-        <div class="mac-preview-toolbar">
-          <div class="mac-window-dots">
-            <button type="button" class="mac-dot dot-red" id="macPrevClose" title="Close"></button>
-            <button type="button" class="mac-dot dot-yellow" id="macPrevMin" title="Minimize"></button>
-            <button type="button" class="mac-dot dot-green" id="macPrevExpand" title="Toggle Full Size"></button>
+      <div class="mac-resume-modal" id="macResumeModal" role="dialog" aria-label="Resume Preview">
+        <div class="mac-resume-toolbar">
+          <div class="mac-resume-left">
+            <div class="mac-window-dots">
+              <button type="button" class="mac-dot dot-red" id="macResumeCloseDot" title="Close"></button>
+              <button type="button" class="mac-dot dot-yellow" id="macResumeMinDot" title="Minimize"></button>
+              <button type="button" class="mac-dot dot-green" id="macResumeExpDot" title="Expand"></button>
+            </div>
+            <div class="mac-resume-title">
+              <i class="fa-solid fa-file-pdf" style="color:#f43f5e;"></i>
+              <span>Pavan_Kumar_Gupta_CV.pdf — Preview</span>
+            </div>
           </div>
-          <div class="mac-preview-title">Pavan_Kumar_Gupta_Resume.pdf — Preview</div>
-          <div class="mac-preview-actions">
-            <button type="button" class="mac-preview-btn" id="macPrevZoomOut" title="Zoom Out">−</button>
-            <span id="macPrevZoomVal" style="font-size:0.7rem;color:#94a3b8;min-width:36px;text-align:center;">100%</span>
-            <button type="button" class="mac-preview-btn" id="macPrevZoomIn" title="Zoom In">+</button>
-            <button type="button" class="mac-preview-btn" id="macPrevCopy"><i class="fa-solid fa-link"></i> Copy</button>
-            <a class="mac-preview-btn primary" href="${DRIVE_VIEW}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> Drive</a>
+          <div class="mac-resume-controls">
+            <button type="button" class="mac-preview-btn" id="macResumeZoomOut" title="Zoom Out"><i class="fa-solid fa-minus"></i></button>
+            <span class="mac-resume-zoom-val" id="macResumeZoomVal">100%</span>
+            <button type="button" class="mac-preview-btn" id="macResumeZoomIn" title="Zoom In"><i class="fa-solid fa-plus"></i></button>
+            <button type="button" class="mac-preview-btn" id="macResumeCopyBtn" title="Copy Resume Link"><i class="fa-solid fa-link"></i> Copy</button>
+            <a class="mac-preview-btn" href="${VIEW_URL}" target="_blank" rel="noopener noreferrer" title="Open in Google Drive"><i class="fa-solid fa-arrow-up-right-from-square"></i> Tab</a>
+            <a class="mac-preview-btn primary" href="${DOWNLOAD_URL}" target="_blank" rel="noopener noreferrer" title="Download PDF"><i class="fa-solid fa-download"></i> Download</a>
           </div>
         </div>
-        <div class="mac-preview-stage">
-          <iframe class="mac-preview-frame" id="macPreviewFrame" title="Pavan Kumar Gupta Resume"></iframe>
+        <div class="mac-resume-viewport" data-lenis-prevent>
+          <div class="mac-resume-frame-wrap" id="macResumeFrameWrap">
+            <iframe class="mac-resume-iframe" id="macResumeIframe" title="Pavan Kumar Gupta Resume" loading="lazy"></iframe>
+          </div>
         </div>
       </div>
     `;
     document.body.appendChild(overlay);
 
-    const win = document.getElementById('macPreviewWin');
-    const frame = document.getElementById('macPreviewFrame');
-    const zoomVal = document.getElementById('macPrevZoomVal');
+    const modal = document.getElementById('macResumeModal');
+    const iframe = document.getElementById('macResumeIframe');
+    const frameWrap = document.getElementById('macResumeFrameWrap');
+    const zoomVal = document.getElementById('macResumeZoomVal');
     let zoom = 1;
-    let loaded = false;
+
+    function applyZoom() {
+      if (frameWrap) frameWrap.style.transform = `scale(${zoom.toFixed(2)})`;
+      if (zoomVal) zoomVal.textContent = `${Math.round(zoom * 100)}%`;
+    }
 
     window.openMacResumePreview = function () {
-      if (!loaded && frame) {
-        frame.src = DRIVE_PREVIEW;
-        loaded = true;
+      if (iframe && !iframe.getAttribute('src')) {
+        iframe.setAttribute('src', PREVIEW_URL);
       }
       overlay.classList.add('open');
       overlay.setAttribute('aria-hidden', 'false');
+      if (typeof window.triggerDynamicIsland === 'function') {
+        window.triggerDynamicIsland({
+          icon: 'fa-solid fa-file-pdf',
+          title: 'Preview · Resume.pdf',
+          subtitle: 'Pavan Kumar Gupta CV'
+        });
+      }
     };
 
-    function closePreview() {
+    window.closeMacResumePreview = function () {
       overlay.classList.remove('open');
       overlay.setAttribute('aria-hidden', 'true');
-    }
+    };
 
-    document.getElementById('macPrevClose').addEventListener('click', closePreview);
-    document.getElementById('macPrevMin').addEventListener('click', closePreview);
-    document.getElementById('macPrevExpand').addEventListener('click', () => {
-      if (win) win.classList.toggle('expanded');
+    document.getElementById('macResumeCloseDot')?.addEventListener('click', () => window.closeMacResumePreview());
+    document.getElementById('macResumeMinDot')?.addEventListener('click', () => window.closeMacResumePreview());
+    document.getElementById('macResumeExpDot')?.addEventListener('click', () => modal?.classList.toggle('expanded'));
+
+    document.getElementById('macResumeZoomOut')?.addEventListener('click', () => {
+      zoom = Math.max(0.75, zoom - 0.1);
+      applyZoom();
     });
+    document.getElementById('macResumeZoomIn')?.addEventListener('click', () => {
+      zoom = Math.min(1.5, zoom + 0.1);
+      applyZoom();
+    });
+
+    document.getElementById('macResumeCopyBtn')?.addEventListener('click', () => {
+      navigator.clipboard?.writeText(VIEW_URL);
+      if (typeof window.showMacNotification === 'function') {
+        window.showMacNotification({ app: 'Preview', icon: 'fa-solid fa-link', title: 'Resume Link Copied', body: 'Ready to share with recruiters.' });
+      }
+    });
+
     overlay.addEventListener('click', (e) => {
-      if (e.target === overlay) closePreview();
+      if (e.target === overlay) window.closeMacResumePreview();
     });
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && overlay.classList.contains('open')) closePreview();
+      if (e.key === 'Escape' && overlay.classList.contains('open')) window.closeMacResumePreview();
     });
 
-    function applyZoom(next) {
-      zoom = Math.max(0.8, Math.min(1.4, next));
-      if (frame) frame.style.transform = `scale(${zoom})`;
-      if (zoomVal) zoomVal.textContent = `${Math.round(zoom * 100)}%`;
-    }
-    document.getElementById('macPrevZoomOut').addEventListener('click', () => applyZoom(zoom - 0.1));
-    document.getElementById('macPrevZoomIn').addEventListener('click', () => applyZoom(zoom + 0.1));
-
-    document.getElementById('macPrevCopy').addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(DRIVE_VIEW);
-        if (typeof window.triggerDynamicIsland === 'function') {
-          window.triggerDynamicIsland({ icon: 'fa-solid fa-link', title: 'Resume Link Copied', subtitle: 'Ready to paste' });
-        }
-        if (typeof window.showMacNotification === 'function') {
-          window.showMacNotification({ app: 'Preview', icon: 'fa-solid fa-file-pdf', title: 'Resume Link Copied', body: 'Google Drive link copied to clipboard.' });
-        }
-      } catch (_) {}
-    });
-
-    document.querySelectorAll('a[href*="1lHUpTwmB_lh70vVUDstkVhUbc4LURoE6"], a[aria-label="Resume"]').forEach((link) => {
-      link.addEventListener('click', (e) => {
+    // Wire in-page Resume links to open Preview modal (except links inside the modal itself)
+    document.querySelectorAll('a[href*="1lHUpTwmB_lh70vVUDstkVhUbc4LURoE6/view"]').forEach((lnk) => {
+      if (lnk.closest('#macResumeOverlay')) return;
+      lnk.addEventListener('click', (e) => {
         e.preventDefault();
         window.openMacResumePreview();
       });
     });
+  }
+
+  // ── 19. MACOS CENTER BEZEL HUD (BRIGHTNESS / PARTICLES / WALLPAPER OSD) ─
+  function initMacBezelHud() {
+    if (document.getElementById('macBezelHud')) return;
+
+    const hud = document.createElement('div');
+    hud.id = 'macBezelHud';
+    hud.className = 'mac-bezel-hud';
+    hud.setAttribute('aria-hidden', 'true');
+    hud.innerHTML = `
+      <div class="mac-bezel-icon" id="macBezelIcon"><i class="fa-solid fa-sun"></i></div>
+      <div class="mac-bezel-label" id="macBezelLabel">Aurora Glow</div>
+      <div class="mac-bezel-bars" id="macBezelBars">${'<span></span>'.repeat(12)}</div>
+    `;
+    document.body.appendChild(hud);
+
+    const iconEl = document.getElementById('macBezelIcon');
+    const labelEl = document.getElementById('macBezelLabel');
+    const barsEl = document.getElementById('macBezelBars');
+    let timer = null;
+
+    window.showMacBezelHud = function ({ icon = 'fa-solid fa-sun', label = 'Display', progress = null } = {}) {
+      if (iconEl) iconEl.innerHTML = `<i class="${icon}"></i>`;
+      if (labelEl) labelEl.textContent = label;
+      if (barsEl) {
+        if (typeof progress === 'number') {
+          barsEl.style.display = 'grid';
+          const lit = Math.round(Math.max(0, Math.min(1, progress)) * 12);
+          Array.from(barsEl.children).forEach((b, i) => b.classList.toggle('on', i < lit));
+        } else {
+          barsEl.style.display = 'none';
+        }
+      }
+      hud.classList.add('show');
+      clearTimeout(timer);
+      timer = setTimeout(() => hud.classList.remove('show'), 1400);
+    };
+
+    const range = document.getElementById('ccIntensityRange');
+    if (range) {
+      range.addEventListener('input', () => {
+        const min = parseFloat(range.min || '45');
+        const max = parseFloat(range.max || '140');
+        const val = parseFloat(range.value || '100');
+        window.showMacBezelHud({
+          icon: 'fa-solid fa-sun',
+          label: `Aurora ${Math.round(val)}%`,
+          progress: (val - min) / (max - min)
+        });
+      });
+    }
+
+    const pBtn = document.getElementById('ccParticlesToggle');
+    if (pBtn) {
+      pBtn.addEventListener('click', () => {
+        setTimeout(() => {
+          const on = typeof window.getMacParticlesEnabled === 'function' ? window.getMacParticlesEnabled() : true;
+          window.showMacBezelHud({
+            icon: 'fa-solid fa-sparkles',
+            label: on ? 'Particles · On' : 'Particles · Off',
+            progress: on ? 1 : 0
+          });
+        }, 20);
+      });
+    }
+  }
+
+  // ── 20. MACOS LAUNCHPAD / IOS APP LIBRARY ───────────────────────────────
+  function initMacLaunchpad() {
+    if (document.getElementById('macLaunchpadOverlay')) return;
+
+    const APPS = [
+      { name: 'Siri AI', icon: 'fa-solid fa-wand-magic-sparkles', bg: 'linear-gradient(145deg,#a855f7,#ec4899)', act: () => window.toggleAIChatWindow?.() },
+      { name: 'Terminal', icon: 'fa-solid fa-terminal', bg: 'linear-gradient(145deg,#34d399,#065f46)', act: () => window.openTerminal?.() },
+      { name: 'Resume PDF', icon: 'fa-solid fa-file-pdf', bg: 'linear-gradient(145deg,#fb7185,#e11d48)', act: () => window.openMacResumePreview?.() },
+      { name: 'Book a Call', icon: 'fa-solid fa-calendar-check', bg: 'linear-gradient(145deg,#38bdf8,#0284c7)', act: () => window.openMacBooking?.() },
+      { name: 'Sticky Note', icon: 'fa-solid fa-note-sticky', bg: 'linear-gradient(145deg,#facc15,#ca8a04)', act: () => window.toggleMacStickyNote?.() },
+      { name: 'Control Ctr', icon: 'fa-solid fa-sliders', bg: 'linear-gradient(145deg,#64748b,#1e293b)', act: () => toggleControlCenter() },
+      { name: 'Spotlight', icon: 'fa-solid fa-magnifying-glass', bg: 'linear-gradient(145deg,#60a5fa,#2563eb)', act: () => window.openSpatialPalette?.() },
+      { name: 'Lock Screen', icon: 'fa-solid fa-lock', bg: 'linear-gradient(145deg,#475569,#0f172a)', act: () => window.lockMacScreen?.() },
+      { name: 'StarNote AI', icon: 'fa-solid fa-star', bg: 'linear-gradient(145deg,#818cf8,#4f46e5)', url: 'https://starnote-ai.vercel.app' },
+      { name: 'TalkNow Chat', icon: 'fa-solid fa-comments', bg: 'linear-gradient(145deg,#2dd4bf,#0d9488)', url: 'https://chat-app-frontend-kappa-tan.vercel.app' },
+      { name: 'Civic Eye', icon: 'fa-solid fa-eye', bg: 'linear-gradient(145deg,#fb923c,#ea580c)', url: 'https://smart-civic-eye.vercel.app' },
+      { name: 'ArtSpace', icon: 'fa-solid fa-palette', bg: 'linear-gradient(145deg,#f472b6,#db2777)', url: 'https://artspacedrawing.vercel.app' },
+      { name: 'GitHub', icon: 'fa-brands fa-github', bg: 'linear-gradient(145deg,#334155,#090d16)', url: 'https://github.com/Pavangupta05' },
+      { name: 'LinkedIn', icon: 'fa-brands fa-linkedin-in', bg: 'linear-gradient(145deg,#0ea5e9,#0369a1)', url: 'https://www.linkedin.com/in/pavan-kumar-gupta-837089290/' }
+    ];
+
+    const overlay = document.createElement('div');
+    overlay.id = 'macLaunchpadOverlay';
+    overlay.className = 'mac-launchpad-overlay';
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.setAttribute('data-lenis-prevent', '');
+    overlay.innerHTML = `
+      <div class="mac-lp-search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="macLpSearch" class="mac-lp-search" placeholder="Search apps & projects..." autocomplete="off">
+      </div>
+      <div class="mac-lp-grid" id="macLpGrid"></div>
+    `;
+    document.body.appendChild(overlay);
+
+    const grid = document.getElementById('macLpGrid');
+    const search = document.getElementById('macLpSearch');
+
+    function renderApps(q = '') {
+      const term = q.trim().toLowerCase();
+      const filtered = APPS.filter((a) => a.name.toLowerCase().includes(term));
+      grid.innerHTML = filtered.map((a, idx) => `
+        <button type="button" class="mac-lp-app" data-lp-idx="${APPS.indexOf(a)}">
+          <span class="mac-lp-icon" style="background:${a.bg};"><i class="${a.icon}"></i></span>
+          <span class="mac-lp-label">${a.name}</span>
+        </button>
+      `).join('');
+
+      grid.querySelectorAll('.mac-lp-app').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const app = APPS[parseInt(btn.getAttribute('data-lp-idx'), 10)];
+          window.closeMacLaunchpad();
+          if (app.act) app.act();
+          else if (app.url) window.open(app.url, '_blank', 'noopener');
+        });
+      });
+    }
+
+    window.openMacLaunchpad = function () {
+      if (search) search.value = '';
+      renderApps('');
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+      setTimeout(() => search?.focus(), 140);
+    };
+
+    window.closeMacLaunchpad = function () {
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+    };
+
+    search?.addEventListener('input', () => renderApps(search.value));
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay || e.target === grid) window.closeMacLaunchpad();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && overlay.classList.contains('open')) window.closeMacLaunchpad();
+    });
+  }
+
+  // ── 21. APPLE CALENDAR-STYLE BOOKING SHEET ──────────────────────────────
+  function initMacCalendarBooking() {
+    if (document.getElementById('macBookingOverlay')) return;
+
+    const days = [];
+    const cur = new Date();
+    while (days.length < 5) {
+      cur.setDate(cur.getDate() + 1);
+      if (cur.getDay() !== 0) {
+        days.push(cur.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }));
+      }
+    }
+    const slots = ['10:30 AM IST', '2:00 PM IST', '5:00 PM IST', '8:00 PM IST'];
+    let selDay = days[0];
+    let selSlot = slots[1];
+
+    const overlay = document.createElement('div');
+    overlay.id = 'macBookingOverlay';
+    overlay.className = 'mac-booking-overlay';
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.innerHTML = `
+      <div class="mac-booking-card" role="dialog" aria-label="Schedule a Call">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#f43f5e,#e11d48);display:grid;place-items:center;font-size:0.78rem;"><i class="fa-solid fa-calendar-days"></i></span>
+            <strong style="font-size:0.92rem;">Schedule Intro Call · Pavan</strong>
+          </div>
+          <button type="button" class="mac-notif-mini-btn" id="macBookCloseBtn"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="mac-pop-title" style="margin-bottom:4px;">Select Day</div>
+        <div class="mac-book-days" id="macBookDays">
+          ${days.map((d, i) => `<button type="button" class="mac-book-chip${i === 0 ? ' active' : ''}" data-day="${d}">${d.replace(', ', '<br>')}</button>`).join('')}
+        </div>
+        <div class="mac-pop-title" style="margin:12px 0 4px;">Select Time Slot</div>
+        <div class="mac-book-slots" id="macBookSlots">
+          ${slots.map((s, i) => `<button type="button" class="mac-book-chip${i === 1 ? ' active' : ''}" data-slot="${s}">${s}</button>`).join('')}
+        </div>
+        <input type="text" id="macBookNote" class="mac-book-note" placeholder="Your Name / Role / Topic (optional)...">
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button type="button" class="mac-preview-btn" id="macBookEmailBtn" style="flex:1;justify-content:center;padding:9px;"><i class="fa-solid fa-envelope"></i> Email Invite</button>
+          <button type="button" class="mac-preview-btn primary" id="macBookWaBtn" style="flex:1;justify-content:center;padding:9px;"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    window.openMacBooking = () => {
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+    };
+    window.closeMacBooking = () => {
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+    };
+
+    document.getElementById('macBookCloseBtn')?.addEventListener('click', window.closeMacBooking);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) window.closeMacBooking(); });
+
+    overlay.querySelectorAll('[data-day]').forEach((b) => {
+      b.addEventListener('click', () => {
+        selDay = b.getAttribute('data-day');
+        overlay.querySelectorAll('[data-day]').forEach((x) => x.classList.toggle('active', x === b));
+      });
+    });
+    overlay.querySelectorAll('[data-slot]').forEach((b) => {
+      b.addEventListener('click', () => {
+        selSlot = b.getAttribute('data-slot');
+        overlay.querySelectorAll('[data-slot]').forEach((x) => x.classList.toggle('active', x === b));
+      });
+    });
+
+    function buildMsg() {
+      const note = document.getElementById('macBookNote')?.value.trim();
+      return `Hi Pavan! I'd like to schedule an intro call on ${selDay} at ${selSlot}.${note ? ` (${note})` : ''}`;
+    }
+
+    document.getElementById('macBookEmailBtn')?.addEventListener('click', () => {
+      const sub = encodeURIComponent(`Intro Call Request — ${selDay} (${selSlot})`);
+      const body = encodeURIComponent(buildMsg());
+      window.open(`mailto:pavangupta150605@gmail.com?subject=${sub}&body=${body}`, '_blank');
+      window.closeMacBooking();
+    });
+    document.getElementById('macBookWaBtn')?.addEventListener('click', () => {
+      window.open(`https://wa.me/918005872338?text=${encodeURIComponent(buildMsg())}`, '_blank', 'noopener');
+      window.closeMacBooking();
+    });
+  }
+
+  // ── 22. FLOATING MACOS STICKY NOTE / SCRATCHPAD ─────────────────────────
+  function initMacStickyNote() {
+    if (document.getElementById('macStickyNote')) return;
+
+    const note = document.createElement('aside');
+    note.id = 'macStickyNote';
+    note.className = 'mac-sticky-note';
+    note.setAttribute('aria-hidden', 'true');
+    note.innerHTML = `
+      <div class="mac-sticky-head" id="macStickyHead">
+        <span><i class="fa-solid fa-note-sticky" style="margin-right:6px;"></i>Quick Note</span>
+        <button type="button" class="mac-notif-mini-btn" id="macStickyCloseBtn" style="padding:2px 7px;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <textarea id="macStickyText" class="mac-sticky-textarea" placeholder="Jot down interview notes, links, or feedback (auto-saved)..."></textarea>
+      <div class="mac-sticky-foot">
+        <span>Auto-saved locally</span>
+        <button type="button" class="mac-notif-mini-btn" id="macStickyPitchBtn">Copy Pitch</button>
+      </div>
+    `;
+    document.body.appendChild(note);
+
+    const ta = document.getElementById('macStickyText');
+    const saved = localStorage.getItem('mac_sticky_note');
+    if (ta) {
+      ta.value = saved !== null ? saved : 'Pavan Kumar Gupta — MERN + AI Full Stack Developer (JECRC 2027).';
+      ta.addEventListener('input', () => localStorage.setItem('mac_sticky_note', ta.value));
+    }
+
+    window.toggleMacStickyNote = (force) => {
+      const open = typeof force === 'boolean' ? force : !note.classList.contains('open');
+      note.classList.toggle('open', open);
+      note.setAttribute('aria-hidden', String(!open));
+    };
+
+    document.getElementById('macStickyCloseBtn')?.addEventListener('click', () => window.toggleMacStickyNote(false));
+    document.getElementById('macStickyPitchBtn')?.addEventListener('click', () => {
+      const pitch = 'Pavan Kumar Gupta — Full Stack & AI Developer | MERN, React, Node.js | github.com/Pavangupta05 | pavangupta150605@gmail.com';
+      navigator.clipboard?.writeText(pitch);
+      window.showMacNotification?.({ app: 'Notes', icon: 'fa-solid fa-note-sticky', title: 'Pitch Copied', body: 'Pavan summary copied to clipboard.' });
+    });
+
+    const head = document.getElementById('macStickyHead');
+    let drag = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    head?.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      drag = true;
+      const r = note.getBoundingClientRect();
+      sx = e.clientX; sy = e.clientY;
+      ox = r.left; oy = r.top;
+      note.style.right = 'auto';
+      note.style.bottom = 'auto';
+      note.style.left = `${ox}px`;
+      note.style.top = `${oy}px`;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      note.style.left = `${Math.max(8, Math.min(window.innerWidth - 120, ox + e.clientX - sx))}px`;
+      note.style.top = `${Math.max(38, Math.min(window.innerHeight - 100, oy + e.clientY - sy))}px`;
+    });
+    window.addEventListener('pointerup', () => { drag = false; });
   }
 
   function initAll() {
@@ -2731,6 +3071,10 @@
     initMacDynamicIsland();
     initMotionPolish();
     initMacResumePreview();
+    initMacBezelHud();
+    initMacLaunchpad();
+    initMacCalendarBooking();
+    initMacStickyNote();
   }
 
   if (document.readyState === 'loading') {

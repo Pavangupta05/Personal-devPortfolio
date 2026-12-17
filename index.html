@@ -1300,6 +1300,11 @@
         linkedin: 'https://www.linkedin.com/in/pavan-kumar-gupta-837089290/',
         resume: 'assets/Pavan_Gupta_Resume.pdf'
       };
+      if (target === 'resume' && typeof window.openMacResumePreview === 'function') {
+        closeTerminal();
+        window.openMacResumePreview();
+        return '<span class="term-green">Opening Resume in macOS Preview...</span>';
+      }
       if (map[target]) {
         window.open(map[target], '_blank', 'noopener');
         return `<span class="term-green">Opening ${target}...</span>`;
