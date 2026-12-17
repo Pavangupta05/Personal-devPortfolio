@@ -59,7 +59,7 @@
           minute: '2-digit',
           hour12: true
         }).format(now);
-        menuClock.textContent = `${datePart}  ${timePart}`;
+        menuClock.textContent = window.innerWidth <= 520 ? timePart : `${datePart}  ${timePart}`;
       } catch (_) {
         menuClock.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       }
