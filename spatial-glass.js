@@ -2615,6 +2615,102 @@
     }
   }
 
+  // ── 18. MACOS PREVIEW RESUME VIEWER MODAL ───────────────────────────────
+  function initMacResumePreview() {
+    if (document.getElementById('macResumePreview')) return;
+
+    const DRIVE_VIEW = 'https://drive.google.com/file/d/1lHUpTwmB_lh70vVUDstkVhUbc4LURoE6/view?usp=drive_link';
+    const DRIVE_PREVIEW = 'https://drive.google.com/file/d/1lHUpTwmB_lh70vVUDstkVhUbc4LURoE6/preview';
+
+    const overlay = document.createElement('div');
+    overlay.id = 'macResumePreview';
+    overlay.className = 'mac-preview-overlay';
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.setAttribute('data-lenis-prevent', '');
+    overlay.innerHTML = `
+      <div class="mac-preview-window" id="macPreviewWin" role="dialog" aria-label="Resume Preview">
+        <div class="mac-preview-toolbar">
+          <div class="mac-window-dots">
+            <button type="button" class="mac-dot dot-red" id="macPrevClose" title="Close"></button>
+            <button type="button" class="mac-dot dot-yellow" id="macPrevMin" title="Minimize"></button>
+            <button type="button" class="mac-dot dot-green" id="macPrevExpand" title="Toggle Full Size"></button>
+          </div>
+          <div class="mac-preview-title">Pavan_Kumar_Gupta_Resume.pdf — Preview</div>
+          <div class="mac-preview-actions">
+            <button type="button" class="mac-preview-btn" id="macPrevZoomOut" title="Zoom Out">−</button>
+            <span id="macPrevZoomVal" style="font-size:0.7rem;color:#94a3b8;min-width:36px;text-align:center;">100%</span>
+            <button type="button" class="mac-preview-btn" id="macPrevZoomIn" title="Zoom In">+</button>
+            <button type="button" class="mac-preview-btn" id="macPrevCopy"><i class="fa-solid fa-link"></i> Copy</button>
+            <a class="mac-preview-btn primary" href="${DRIVE_VIEW}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> Drive</a>
+          </div>
+        </div>
+        <div class="mac-preview-stage">
+          <iframe class="mac-preview-frame" id="macPreviewFrame" title="Pavan Kumar Gupta Resume"></iframe>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    const win = document.getElementById('macPreviewWin');
+    const frame = document.getElementById('macPreviewFrame');
+    const zoomVal = document.getElementById('macPrevZoomVal');
+    let zoom = 1;
+    let loaded = false;
+
+    window.openMacResumePreview = function () {
+      if (!loaded && frame) {
+        frame.src = DRIVE_PREVIEW;
+        loaded = true;
+      }
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+    };
+
+    function closePreview() {
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+    }
+
+    document.getElementById('macPrevClose').addEventListener('click', closePreview);
+    document.getElementById('macPrevMin').addEventListener('click', closePreview);
+    document.getElementById('macPrevExpand').addEventListener('click', () => {
+      if (win) win.classList.toggle('expanded');
+    });
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) closePreview();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && overlay.classList.contains('open')) closePreview();
+    });
+
+    function applyZoom(next) {
+      zoom = Math.max(0.8, Math.min(1.4, next));
+      if (frame) frame.style.transform = `scale(${zoom})`;
+      if (zoomVal) zoomVal.textContent = `${Math.round(zoom * 100)}%`;
+    }
+    document.getElementById('macPrevZoomOut').addEventListener('click', () => applyZoom(zoom - 0.1));
+    document.getElementById('macPrevZoomIn').addEventListener('click', () => applyZoom(zoom + 0.1));
+
+    document.getElementById('macPrevCopy').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(DRIVE_VIEW);
+        if (typeof window.triggerDynamicIsland === 'function') {
+          window.triggerDynamicIsland({ icon: 'fa-solid fa-link', title: 'Resume Link Copied', subtitle: 'Ready to paste' });
+        }
+        if (typeof window.showMacNotification === 'function') {
+          window.showMacNotification({ app: 'Preview', icon: 'fa-solid fa-file-pdf', title: 'Resume Link Copied', body: 'Google Drive link copied to clipboard.' });
+        }
+      } catch (_) {}
+    });
+
+    document.querySelectorAll('a[href*="1lHUpTwmB_lh70vVUDstkVhUbc4LURoE6"], a[aria-label="Resume"]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.openMacResumePreview();
+      });
+    });
+  }
+
   function initAll() {
     initAdaptiveViewportEngine();
     injectMacMenuBar();
@@ -2634,6 +2730,7 @@
     initMacLockScreen();
     initMacDynamicIsland();
     initMotionPolish();
+    initMacResumePreview();
   }
 
   if (document.readyState === 'loading') {
