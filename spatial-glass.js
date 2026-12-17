@@ -1021,6 +1021,7 @@
     { group: 'System Actions', icon: 'fa-solid fa-grip', title: 'Open Launchpad (All Apps)', hint: 'Apps', action: () => { if (typeof window.openMacLaunchpad === 'function') window.openMacLaunchpad(); } },
     { group: 'System Actions', icon: 'fa-solid fa-calendar-check', title: 'Book a Call / Schedule Meeting', hint: 'Calendar', action: () => { if (typeof window.openMacBooking === 'function') window.openMacBooking(); } },
     { group: 'System Actions', icon: 'fa-solid fa-note-sticky', title: 'Toggle Sticky Note Scratchpad', hint: 'Notes', action: () => { if (typeof window.toggleMacStickyNote === 'function') window.toggleMacStickyNote(); } },
+    { group: 'System Actions', icon: 'fa-solid fa-clock', title: 'Open iOS StandBy Mode', hint: 'Clock', action: () => { if (typeof window.openIosStandBy === 'function') window.openIosStandBy(); } },
     { group: 'System Actions', icon: 'fa-brands fa-github', title: 'Visit GitHub Profile', hint: '@Pavangupta05', action: () => window.open('https://github.com/Pavangupta05', '_blank', 'noopener') }
   ];
 
@@ -2350,6 +2351,7 @@
       </div>
       <div style="display:flex;gap:6px;">
         <button type="button" class="mac-notif-mini-btn" id="macStatusSpecsBtn" style="flex:1;">About Mac</button>
+        <button type="button" class="mac-notif-mini-btn" id="macStatusStandByBtn" style="flex:1;"><i class="fa-solid fa-clock"></i> StandBy</button>
         <button type="button" class="mac-notif-mini-btn" id="macStatusLockBtn" style="flex:1;"><i class="fa-solid fa-lock"></i> Lock</button>
       </div>
     `;
@@ -2430,6 +2432,13 @@
       specsBtn.addEventListener('click', () => {
         statusPop.classList.remove('open');
         if (typeof window.openMacAboutDialog === 'function') window.openMacAboutDialog();
+      });
+    }
+    const standByFromStatus = document.getElementById('macStatusStandByBtn');
+    if (standByFromStatus) {
+      standByFromStatus.addEventListener('click', () => {
+        statusPop.classList.remove('open');
+        if (typeof window.openIosStandBy === 'function') window.openIosStandBy();
       });
     }
     const lockFromStatus = document.getElementById('macStatusLockBtn');
@@ -2833,6 +2842,7 @@
       { name: 'Control Ctr', icon: 'fa-solid fa-sliders', bg: 'linear-gradient(145deg,#64748b,#1e293b)', act: () => toggleControlCenter() },
       { name: 'Spotlight', icon: 'fa-solid fa-magnifying-glass', bg: 'linear-gradient(145deg,#60a5fa,#2563eb)', act: () => window.openSpatialPalette?.() },
       { name: 'Lock Screen', icon: 'fa-solid fa-lock', bg: 'linear-gradient(145deg,#475569,#0f172a)', act: () => window.lockMacScreen?.() },
+      { name: 'StandBy', icon: 'fa-solid fa-clock', bg: 'linear-gradient(145deg,#0f172a,#1e293b)', act: () => window.openIosStandBy?.() },
       { name: 'StarNote AI', icon: 'fa-solid fa-star', bg: 'linear-gradient(145deg,#818cf8,#4f46e5)', url: 'https://starnote-ai.vercel.app' },
       { name: 'TalkNow Chat', icon: 'fa-solid fa-comments', bg: 'linear-gradient(145deg,#2dd4bf,#0d9488)', url: 'https://chat-app-frontend-kappa-tan.vercel.app' },
       { name: 'Civic Eye', icon: 'fa-solid fa-eye', bg: 'linear-gradient(145deg,#fb923c,#ea580c)', url: 'https://smart-civic-eye.vercel.app' },
@@ -3284,6 +3294,152 @@
     });
   }
 
+  // ── 26. IOS STANDBY MODE (RESPONSIVE FULL-SCREEN WIDGET CLOCK) ───────────
+  function initIosStandByMode() {
+    if (document.getElementById('iosStandByOverlay')) return;
+
+    const WIDGETS = [
+      {
+        tag: 'CAREER · AVAILABILITY',
+        title: 'Open to SDE / Full-Stack',
+        sub: 'Jaipur, IN · Remote · Immediate',
+        ctaLabel: 'Schedule Intro Call',
+        ctaAct: () => { window.closeIosStandBy(); window.openMacBooking?.(); }
+      },
+      {
+        tag: 'FEATURED PROJECT',
+        title: 'StarNote AI',
+        sub: 'AI-Powered Smart Study Platform (MERN + Gemini)',
+        ctaLabel: 'Open Live App',
+        ctaAct: () => window.open('https://starnote-ai.vercel.app', '_blank', 'noopener')
+      },
+      {
+        tag: 'DEVELOPER TELEMETRY',
+        title: 'MERN + AI Full-Stack',
+        sub: '7+ Production Apps · JECRC B.Tech IT (2023–2027)',
+        ctaLabel: 'Preview Resume PDF',
+        ctaAct: () => { window.closeIosStandBy(); window.openMacResumePreview?.(); }
+      }
+    ];
+
+    let wIdx = 0;
+    let tickTimer = null;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'iosStandByOverlay';
+    overlay.className = 'ios-standby-overlay';
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.innerHTML = `
+      <div class="ios-standby-bar">
+        <div class="ios-sb-tones" aria-label="StandBy Color Tone">
+          <button type="button" class="ios-sb-tone-dot active" data-sb-tone="default" style="background:linear-gradient(135deg,#38bdf8,#a855f7);" title="Spatial Blue"></button>
+          <button type="button" class="ios-sb-tone-dot" data-sb-tone="night-red" style="background:#ff453a;" title="iOS Night Red"></button>
+        </div>
+        <button type="button" class="ios-sb-pill" id="iosSbCloseBtn"><i class="fa-solid fa-xmark"></i> Exit StandBy</button>
+      </div>
+      <div class="ios-sb-stage">
+        <div class="ios-sb-clock-pane">
+          <div class="ios-sb-date" id="iosSbDate"></div>
+          <div class="ios-sb-time-row">
+            <div class="ios-sb-time" id="iosSbTime"></div>
+            <div class="ios-sb-ampm" id="iosSbAmPm"></div>
+          </div>
+        </div>
+        <div class="ios-sb-widget-pane" id="iosSbSwipeArea">
+          <div class="ios-sb-widget" id="iosSbWidgetCard"></div>
+          <div class="ios-sb-dots" id="iosSbDots">
+            ${WIDGETS.map((_, i) => `<button type="button" class="${i === 0 ? 'active' : ''}" data-sb-dot="${i}" aria-label="Widget ${i + 1}"></button>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;font-size:0.7rem;opacity:0.55;">Swipe or tap dots to switch widget · Press Esc to exit</div>
+    `;
+    document.body.appendChild(overlay);
+
+    const dateEl = document.getElementById('iosSbDate');
+    const timeEl = document.getElementById('iosSbTime');
+    const ampmEl = document.getElementById('iosSbAmPm');
+    const cardEl = document.getElementById('iosSbWidgetCard');
+    const dotsWrap = document.getElementById('iosSbDots');
+
+    function updateStandByClock() {
+      const now = new Date();
+      if (dateEl) {
+        dateEl.textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      }
+      if (timeEl) {
+        const hrs24 = now.getHours();
+        const hrs12 = hrs24 % 12 || 12;
+        const mins = String(now.getMinutes()).padStart(2, '0');
+        timeEl.textContent = `${hrs12}:${mins}`;
+        if (ampmEl) ampmEl.textContent = hrs24 >= 12 ? 'PM' : 'AM';
+      }
+    }
+
+    function renderWidget(idx) {
+      wIdx = (idx + WIDGETS.length) % WIDGETS.length;
+      const w = WIDGETS[wIdx];
+      if (cardEl) {
+        cardEl.innerHTML = `
+          <div style="font-size:0.68rem;font-weight:750;letter-spacing:0.08em;opacity:0.75;">${w.tag}</div>
+          <div>
+            <div style="font-size:clamp(1.15rem,2.6vw,1.45rem);font-weight:760;line-height:1.18;">${w.title}</div>
+            <div style="font-size:0.82rem;opacity:0.8;margin-top:5px;">${w.sub}</div>
+          </div>
+          <div>
+            <button type="button" class="ios-sb-pill" id="iosSbCtaBtn">${w.ctaLabel} <i class="fa-solid fa-arrow-right"></i></button>
+          </div>
+        `;
+        document.getElementById('iosSbCtaBtn')?.addEventListener('click', w.ctaAct);
+      }
+      dotsWrap?.querySelectorAll('button').forEach((b, i) => b.classList.toggle('active', i === wIdx));
+    }
+
+    window.openIosStandBy = function () {
+      updateStandByClock();
+      renderWidget(wIdx);
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+      clearInterval(tickTimer);
+      tickTimer = setInterval(updateStandByClock, 1000);
+    };
+
+    window.closeIosStandBy = function () {
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      clearInterval(tickTimer);
+    };
+
+    document.getElementById('iosSbCloseBtn')?.addEventListener('click', window.closeIosStandBy);
+    dotsWrap?.querySelectorAll('[data-sb-dot]').forEach((b) => {
+      b.addEventListener('click', () => renderWidget(parseInt(b.getAttribute('data-sb-dot'), 10)));
+    });
+
+    overlay.querySelectorAll('[data-sb-tone]').forEach((t) => {
+      t.addEventListener('click', () => {
+        const tone = t.getAttribute('data-sb-tone');
+        overlay.classList.toggle('night-red', tone === 'night-red');
+        overlay.querySelectorAll('[data-sb-tone]').forEach((x) => x.classList.toggle('active', x === t));
+      });
+    });
+
+    let sx = 0;
+    const swipeArea = document.getElementById('iosSbSwipeArea');
+    swipeArea?.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches[0]) sx = e.touches[0].clientX;
+    }, { passive: true });
+    swipeArea?.addEventListener('touchend', (e) => {
+      if (!sx || !e.changedTouches || !e.changedTouches[0]) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      sx = 0;
+      if (Math.abs(dx) > 40) renderWidget(dx < 0 ? wIdx + 1 : wIdx - 1);
+    }, { passive: true });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && overlay.classList.contains('open')) window.closeIosStandBy();
+    });
+  }
+
   function initAll() {
     initAdaptiveViewportEngine();
     injectMacMenuBar();
@@ -3311,6 +3467,7 @@
     initMacPrivacyFooter();
     initMacDockStack();
     initMacDesktopIconsAndLights();
+    initIosStandByMode();
   }
 
   if (document.readyState === 'loading') {
